@@ -1,0 +1,185 @@
+{
+  "signal_date": "2026-11-16",
+  "generated_at": "2026-11-16T09:28:39+08:00",
+  "status": "ok",
+  "schedule": "Monday 09:25 auction completed; exit at final close of week",
+  "sector_rank_metric": "5-day main-fund net inflow amount (CNY)",
+  "top_sectors": [
+    {
+      "name": "元件",
+      "main_net_inflow": 4678000000.0,
+      "period": "5日",
+      "source": "同花顺行业资金流"
+    },
+    {
+      "name": "银行",
+      "main_net_inflow": 3336000000.0,
+      "period": "5日",
+      "source": "同花顺行业资金流"
+    },
+    {
+      "name": "通信设备",
+      "main_net_inflow": 2486000000.0,
+      "period": "5日",
+      "source": "同花顺行业资金流"
+    },
+    {
+      "name": "煤炭开采加工",
+      "main_net_inflow": 1691000000.0,
+      "period": "5日",
+      "source": "同花顺行业资金流"
+    },
+    {
+      "name": "消费电子",
+      "main_net_inflow": 1331000000.0,
+      "period": "5日",
+      "source": "同花顺行业资金流"
+    }
+  ],
+  "score_weights": {
+    "boll": 0.043,
+    "macd": 0.159,
+    "ema": 0.04,
+    "kdj": 0.018,
+    "adx": 0.024,
+    "auction": 0.716
+  },
+  "picks": [
+    {
+      "rank": 1,
+      "symbol": "300843",
+      "name": "胜蓝股份",
+      "sector": "消费电子",
+      "auction_price": 101.01,
+      "auction_gap": 0.006076,
+      "auction_volume": 638.0,
+      "auction_amount": 6444438.0,
+      "auction_unmatched": 7.0,
+      "auction_turnover_pct": 0.0378,
+      "auction_yesterday_ratio_pct": 0.6714,
+      "auction_volume_ratio": 0.9594,
+      "open_price": 101.01,
+      "score": 0.962849,
+      "components": {
+        "boll": 0.697417,
+        "macd": 0.035078,
+        "ema": -0.058804,
+        "kdj": 0.708577,
+        "adx": -0.024395
+      },
+      "market_cap": 17046225681.03,
+      "pe_ttm": 68.59
+    },
+    {
+      "rank": 2,
+      "symbol": "300136",
+      "name": "信维通信",
+      "sector": "消费电子",
+      "auction_price": 47.39,
+      "auction_gap": 0.016735,
+      "auction_volume": 3134.0,
+      "auction_amount": 14852026.0,
+      "auction_unmatched": 9.0,
+      "auction_turnover_pct": 0.038,
+      "auction_yesterday_ratio_pct": 0.5175,
+      "auction_volume_ratio": 1.0032,
+      "open_price": 47.39,
+      "score": 0.948706,
+      "components": {
+        "boll": 0.33413,
+        "macd": 0.019385,
+        "ema": -0.063088,
+        "kdj": -0.268522,
+        "adx": 0.024182
+      },
+      "market_cap": 39102565369.07,
+      "pe_ttm": 72.27
+    },
+    {
+      "rank": 3,
+      "symbol": "601528",
+      "name": "瑞丰银行",
+      "sector": "银行",
+      "auction_price": 5.49,
+      "auction_gap": 0.003656,
+      "auction_volume": 1262.0,
+      "auction_amount": 692838.0,
+      "auction_unmatched": -36.0,
+      "auction_turnover_pct": 0.0068,
+      "auction_yesterday_ratio_pct": 0.6296,
+      "auction_volume_ratio": 3.4108,
+      "open_price": 5.49,
+      "score": 0.863548,
+      "components": {
+        "boll": 0.470236,
+        "macd": 0.000693,
+        "ema": 0.033687,
+        "kdj": 0.558765,
+        "adx": 0.189436
+      },
+      "market_cap": 10188182164.14,
+      "pe_ttm": 5.22
+    },
+    {
+      "rank": 4,
+      "symbol": "601963",
+      "name": "重庆银行",
+      "sector": "银行",
+      "auction_price": 11.31,
+      "auction_gap": 0.001771,
+      "auction_volume": 308.0,
+      "auction_amount": 348348.0,
+      "auction_unmatched": 138.0,
+      "auction_turnover_pct": 0.0015,
+      "auction_yesterday_ratio_pct": 0.2071,
+      "auction_volume_ratio": 0.4369,
+      "open_price": 11.31,
+      "score": 0.83946,
+      "components": {
+        "boll": 0.459543,
+        "macd": 0.001492,
+        "ema": 0.008016,
+        "kdj": 0.720455,
+        "adx": 0.107036
+      },
+      "market_cap": 23005294557.96,
+      "pe_ttm": 5.67
+    },
+    {
+      "rank": 5,
+      "symbol": "002948",
+      "name": "青岛银行",
+      "sector": "银行",
+      "auction_price": 6.53,
+      "auction_gap": 0.0,
+      "auction_volume": 4851.0,
+      "auction_amount": 3167703.0,
+      "auction_unmatched": -678.6,
+      "auction_turnover_pct": 0.0138,
+      "auction_yesterday_ratio_pct": 0.7615,
+      "auction_volume_ratio": 7.5093,
+      "open_price": 6.53,
+      "score": 0.838286,
+      "components": {
+        "boll": 0.83155,
+        "macd": 0.007525,
+        "ema": 0.030876,
+        "kdj": 0.798254,
+        "adx": 0.331016
+      },
+      "market_cap": 22999931756.68,
+      "pe_ttm": 6.17
+    }
+  ],
+  "data_sources": {
+    "auction": "Fuyao /api/a-share/auction/snapshot?stage=final",
+    "history": "Fuyao marketdb SDK，日线 forward adjust",
+    "sector_flow": "同花顺 5 日行业主力净流入金额",
+    "market_cap_pe": "同花顺行业成分页当前流通市值与市盈率"
+  },
+  "limitations": [
+    "仿真在 09:26 按最新行情撮合，实际成交价仍可能与 09:25 竞价价不同。",
+    "行业成分页未给出点时历史行业归属，实盘信号使用当前行业归属。",
+    "PE 使用同花顺行业成分页当前口径；历史回测使用当时可用 EPS。"
+  ]
+}

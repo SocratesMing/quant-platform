@@ -1,0 +1,196 @@
+# 白糖（SR）多模型日频信号系统配置
+#
+# 说明：
+# - 本目录是 research/soybean_meal（豆粕）多模型框架的白糖适配版：模型结构相同，参数重新标定。
+# - 所有模型在「交易日收盘前（默认 14:45）」基于截至该时点的行情给出 4 类信号：
+#   空仓信号 / 做多信号 / 做空信号 / 持仓不动信号。
+# - 回测使用日线，信号在 T 日收盘（或 14:45 盘中价）产生，T+1 开盘成交（保守口径）。
+# - 金额单位：元；价格单位：元/吨；1 手 = 10 吨（郑商所白糖）。
+
+symbol: SR0
+name: 白糖
+exchange: CZCE
+timezone: Asia/Shanghai
+
+data:
+  # 主数据模式：
+  #   self_built_continuous = 用真实合约自建后复权主连（推荐，已剔除换月跳空与异常价）
+  #   raw_main              = 直接使用新浪主连原始数据（含换月跳空，仅作兼容）
+  mode: self_built_continuous
+  adjust_mode: ratio                     # 换月复权方式：difference（价差法）/ ratio（比率法）
+  daily_csv: data/raw/SR0_daily.csv            # 原始新浪主连（兼容 / 对照）
+  continuous_csv: data/raw/SR_continuous.csv   # 自建后复权主连
+  contract_cache_dir: data/raw/contracts      # 各真实合约日线缓存
+  rolls_csv: data/raw/SR_rolls.csv             # 换月记录（审计用）
+  intraday_5m_csv: data/raw/SR0_5m_cache.csv
+  cross_daily:
+    CF0: data/raw/CF0_daily.csv    # 棉花（软商品情绪/宏观）
+    C0: data/raw/C0_daily.csv      # 玉米（淀粉糖替代链）
+    CS0: data/raw/CS0_daily.csv    # 玉米淀粉（淀粉糖替代链）
+  refresh_on_daily_run: true
+  refresh_lookback_days: 15
+  intraday_refresh: true
+  source: akshare.futures_main_sina / futures_zh_daily_sina
+
+contract:
+  multiplier: 10          # 合约乘数：10 吨/手（郑商所白糖）
+  tick_size: 1.0          # 最小变动价位：1 元/吨
+  fee_rate_side: 0.0      # 白糖手续费为固定值（元/手），按成交额部分为 0
+  fee_fixed_side: 3.0     # 单边固定手续费：3 元/手（交易所口径，未含期货公司加收）
+  margin_rate: 0.09       # 保证金率（交易所 5% + 期货公司加收，保守取 9%）
+  slippage_ticks: 0.5     # 单边滑点（跳）
+
+account:
+  capital: 50000          # 初始权益（元）
+  lots: 1                 # 固定手数（1 手），便于跨模型对比
+
+evaluation:
+  start: "2019-09-02"     # 绩效统计起点（自建主连从 2019-05 起，留出指标预热）
+  is_end: "2022-12-31"    # 样本内（参数标定）截止
+  oos_start: "2023-01-02" # 样本外起点
+  ml_start: "2021-01-04"  # 机器学习 walk-forward 预测起点（此前仅用于训练）
+  risk_free: 0.0
+
+signal:
+  decision_time: "14:45"  # 收盘前信号生成时点（白糖日盘 15:00 收盘，夜盘 21:00-23:00）
+  history_days: 10        # 日报展示最近 N 个交易日的信号历史
+  min_score: 0.20         # 兜底阈值（无综合模型时使用；与 ensemble.enter_threshold 一致）
+
+models:
+  trend:
+    enabled: true
+    params:
+      ema_fast: 30
+      ema_slow: 90
+      adx_min: 18.0
+      chand_mult: 5.0
+      slope_n: 20
+      min_hold: 3
+  swing:
+    enabled: true
+    params:
+      entry: 20
+      exit: 16
+      atr_stop: 3.0
+      max_hold: 20
+      trend_ma: 120
+      adx_min: 15.0
+  oscillation:
+    enabled: true
+    params:
+      boll_n: 15
+      boll_k: 2.0
+      rsi_n: 14
+      rsi_low: 45.0
+      rsi_high: 60.0
+      adx_max: 30.0
+      atr_stop: 2.0
+      max_hold: 8
+  ml_svm:
+    enabled: true
+    params:
+      horizon: 10                  # 标签远期周期（初值沿用豆粕 v2，ML 标定后覆盖）
+      threshold: 0.003             # ATR 归一化方向阈值
+      train_min: 600
+      train_window: 500
+      retrain_days: 63
+      embargo: 6
+      C: 1.0
+      gamma: 0.01
+      temperature: 1.0
+      class_weight: null
+      enter_score: 0.22
+      exit_score: 0.05
+      min_hold: 4
+      force_score: 0.45
+      prob_min: 0.40
+  ml_lstm:
+    enabled: true
+    params:
+      horizon: 10
+      threshold: 0.003
+      window: 20
+      hidden: 32
+      dropout: 0.3
+      epochs: 20
+      batch_size: 64
+      lr: 0.001
+      retrain_days: 126
+      embargo: 6
+      train_min: 700
+      train_window: 500
+      enter_score: 0.12
+      exit_score: 0.05
+      min_hold: 3
+      force_score: 0.45
+      prob_min: 0.32
+  ml_gbdt:
+    enabled: true
+    params:
+      horizon: 10
+      threshold: 0.003
+      train_min: 600
+      train_window: 500
+      retrain_days: 63
+      embargo: 6
+      n_estimators: 200
+      max_depth: 3
+      learning_rate: 0.03
+      subsample: 0.85
+      colsample_bytree: 0.85
+      min_child_weight: 10.0
+      enter_score: 0.30
+      exit_score: 0.05
+      min_hold: 6
+      force_score: 0.45
+      prob_min: 0.46
+  ml_rf:
+    enabled: true
+    params:
+      horizon: 10
+      threshold: 0.003
+      train_min: 600
+      train_window: 500
+      retrain_days: 63
+      embargo: 6
+      n_estimators: 300
+      max_depth: 3
+      min_samples_leaf: 50
+      max_features: sqrt
+      enter_score: 0.17
+      exit_score: 0.05
+      min_hold: 5
+      force_score: 0.45
+      prob_min: 0.36
+
+ensemble:
+  enabled: true
+  # 白糖综合信号采用「IS 夏普筛选」：只有 IS 夏普为正的规则模型才进入综合。
+  # 标定结果（output/tuning/rule_models.json）：趋势 -0.13、波段 -0.13、震荡 +1.37
+  # → 仅震荡模型入综合（权重 1），趋势/波段/ML 仍逐日给出独立观察信号。
+  # 阈值在 IS 上搜索（0.10~0.50），OOS 只报告。
+  trend_weights:
+    trend: 0.0
+    swing: 0.0
+    oscillation: 1.0
+    ml_svm: 0.0
+    ml_lstm: 0.0
+    ml_gbdt: 0.0
+    ml_rf: 0.0
+  range_weights:
+    trend: 0.0
+    swing: 0.0
+    oscillation: 1.0
+    ml_svm: 0.0
+    ml_lstm: 0.0
+    ml_gbdt: 0.0
+    ml_rf: 0.0
+  adx_trend: 23.0
+  enter_threshold: 0.20
+  min_agree: 1
+
+report:
+  output_dir: output
+  title: 白糖（SR）多模型信号日报
+  filename_prefix: 白糖多模型信号日报
+  top_n_history: 10

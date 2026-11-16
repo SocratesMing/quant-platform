@@ -1,0 +1,93 @@
+{
+  "alternative_windows": [
+    {
+      "window": "2019-10-28 ~ 2024-10-28",
+      "bars": 1212,
+      "total_return": 0.286778,
+      "annual_return": 0.053824,
+      "max_drawdown": -0.243852,
+      "sharpe": 0.2786,
+      "trades": 59,
+      "exposure": 0.43745495049504957
+    },
+    {
+      "window": "2020-10-28 ~ 2025-10-28",
+      "bars": 1212,
+      "total_return": 0.288337,
+      "annual_return": 0.054089,
+      "max_drawdown": -0.142674,
+      "sharpe": 0.2952,
+      "trades": 59,
+      "exposure": 0.442138201320132
+    },
+    {
+      "window": "2021-04-28 ~ 2026-04-28",
+      "bars": 1210,
+      "total_return": 0.610924,
+      "annual_return": 0.1044,
+      "max_drawdown": -0.123992,
+      "sharpe": 0.6048,
+      "trades": 58,
+      "exposure": 0.44845917355371906
+    },
+    {
+      "window": "2021-10-28 ~ 2026-10-27",
+      "bars": 1210,
+      "total_return": 0.602512,
+      "annual_return": 0.103196,
+      "max_drawdown": -0.123989,
+      "sharpe": 0.5985,
+      "trades": 56,
+      "exposure": 0.4170421487603305
+    },
+    {
+      "window": "2022-10-28 ~ 2026-10-27",
+      "bars": 968,
+      "total_return": 0.513199,
+      "annual_return": 0.113865,
+      "max_drawdown": -0.123991,
+      "sharpe": 0.6533,
+      "trades": 45,
+      "exposure": 0.4052053719008264
+    }
+  ],
+  "halves": [
+    {
+      "window": "2021-10-28 ~ 2024-04-30",
+      "bars": 608,
+      "total_return": 0.116464,
+      "annual_return": 0.04672,
+      "max_drawdown": -0.106992,
+      "sharpe": 0.2805,
+      "trades": 26,
+      "exposure": 0.36792911184210525
+    },
+    {
+      "window": "2024-05-01 ~ 2026-10-27",
+      "bars": 602,
+      "total_return": 0.448492,
+      "annual_return": 0.167778,
+      "max_drawdown": -0.124,
+      "sharpe": 0.8563,
+      "trades": 29,
+      "exposure": 0.44768388704318934
+    }
+  ],
+  "trade_stats": {
+    "trade_count": 56,
+    "win_rate": 0.3392857142857143,
+    "avg_win": 66710.19789473685,
+    "avg_loss": -17972.47837837838,
+    "best_trade_return": 0.241086,
+    "worst_trade_return": -0.046532,
+    "avg_holding_bars": 9.464285714285714,
+    "median_holding_bars": 6.0
+  },
+  "monthly_stats": {
+    "months": 60,
+    "positive_months": 24,
+    "monthly_win_rate": 0.4,
+    "best_month": 0.20579950649604073,
+    "worst_month": -0.054624976132902736
+  }
+}

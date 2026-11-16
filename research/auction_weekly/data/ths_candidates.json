@@ -1,0 +1,2781 @@
+{
+  "generated_at": "2026-11-15T21:26:05",
+  "symbols": [
+    "000026",
+    "000034",
+    "000088",
+    "000089",
+    "000099",
+    "000157",
+    "000400",
+    "000415",
+    "000420",
+    "000426",
+    "000429",
+    "000506",
+    "000513",
+    "000528",
+    "000551",
+    "000560",
+    "000563",
+    "000582",
+    "000595",
+    "000596",
+    "000598",
+    "000603",
+    "000620",
+    "000629",
+    "000656",
+    "000680",
+    "000683",
+    "000690",
+    "000703",
+    "000709",
+    "000766",
+    "000778",
+    "000799",
+    "000801",
+    "000810",
+    "000828",
+    "000830",
+    "000833",
+    "000878",
+    "000905",
+    "000921",
+    "000922",
+    "000932",
+    "000949",
+    "000959",
+    "000963",
+    "000967",
+    "001203",
+    "001258",
+    "001286",
+    "001337",
+    "001399",
+    "002003",
+    "002011",
+    "002014",
+    "002015",
+    "002039",
+    "002042",
+    "002049",
+    "002056",
+    "002064",
+    "002083",
+    "002127",
+    "002150",
+    "002155",
+    "002185",
+    "002202",
+    "002203",
+    "002206",
+    "002222",
+    "002237",
+    "002244",
+    "002245",
+    "002246",
+    "002249",
+    "002254",
+    "002262",
+    "002270",
+    "002273",
+    "002276",
+    "002290",
+    "002293",
+    "002294",
+    "002315",
+    "002318",
+    "002402",
+    "002429",
+    "002430",
+    "002487",
+    "002497",
+    "002508",
+    "002531",
+    "002532",
+    "002549",
+    "002563",
+    "002597",
+    "002645",
+    "002647",
+    "002668",
+    "002674",
+    "002683",
+    "002685",
+    "002701",
+    "002706",
+    "002709",
+    "002716",
+    "002724",
+    "002741",
+    "002745",
+    "002812",
+    "002831",
+    "002832",
+    "002860",
+    "002867",
+    "002928",
+    "002969",
+    "003010",
+    "003018",
+    "003021",
+    "300017",
+    "300054",
+    "300139",
+    "300185",
+    "300199",
+    "300201",
+    "300207",
+    "300209",
+    "300217",
+    "300236",
+    "300260",
+    "300285",
+    "300296",
+    "300316",
+    "300331",
+    "300339",
+    "300342",
+    "300346",
+    "300390",
+    "300398",
+    "300438",
+    "300440",
+    "300450",
+    "300458",
+    "300496",
+    "300497",
+    "300558",
+    "300568",
+    "300576",
+    "300592",
+    "300660",
+    "300666",
+    "300684",
+    "300692",
+    "300724",
+    "300751",
+    "300763",
+    "300773",
+    "300776",
+    "300827",
+    "300842",
+    "300850",
+    "300872",
+    "300910",
+    "300918",
+    "300953",
+    "300979",
+    "301048",
+    "301069",
+    "301071",
+    "301127",
+    "301190",
+    "301209",
+    "301248",
+    "301265",
+    "301316",
+    "301319",
+    "301358",
+    "301381",
+    "301558",
+    "301611",
+    "301717",
+    "600004",
+    "600007",
+    "600008",
+    "600012",
+    "600020",
+    "600027",
+    "600033",
+    "600060",
+    "600063",
+    "600064",
+    "600120",
+    "600157",
+    "600177",
+    "600196",
+    "600206",
+    "600208",
+    "600210",
+    "600219",
+    "600221",
+    "600269",
+    "600282",
+    "600295",
+    "600312",
+    "600352",
+    "600367",
+    "600368",
+    "600388",
+    "600390",
+    "600398",
+    "600416",
+    "600428",
+    "600460",
+    "600461",
+    "600497",
+    "600521",
+    "600528",
+    "600552",
+    "600559",
+    "600577",
+    "600580",
+    "600619",
+    "600663",
+    "600702",
+    "600707",
+    "600711",
+    "600722",
+    "600728",
+    "600761",
+    "600779",
+    "600783",
+    "600839",
+    "600845",
+    "600863",
+    "600873",
+    "600888",
+    "600895",
+    "600897",
+    "600901",
+    "600916",
+    "600930",
+    "600961",
+    "601000",
+    "601021",
+    "601069",
+    "601107",
+    "601155",
+    "601188",
+    "601212",
+    "601216",
+    "601222",
+    "601333",
+    "601339",
+    "601599",
+    "601678",
+    "601866",
+    "601880",
+    "601968",
+    "601969",
+    "601975",
+    "603002",
+    "603005",
+    "603063",
+    "603067",
+    "603092",
+    "603093",
+    "603112",
+    "603130",
+    "603160",
+    "603162",
+    "603198",
+    "603218",
+    "603225",
+    "603297",
+    "603298",
+    "603300",
+    "603338",
+    "603366",
+    "603369",
+    "603379",
+    "603489",
+    "603530",
+    "603565",
+    "603587",
+    "603588",
+    "603589",
+    "603606",
+    "603608",
+    "603612",
+    "603613",
+    "603638",
+    "603663",
+    "603680",
+    "603686",
+    "603687",
+    "603688",
+    "603728",
+    "603806",
+    "603826",
+    "603885",
+    "603889",
+    "603919",
+    "603938",
+    "603979",
+    "603985",
+    "605222",
+    "605298",
+    "605305"
+  ],
+  "metadata": {
+    "000596": {
+      "name": "古井贡酒",
+      "sector": "白酒",
+      "current_market_cap": 45763000000.0,
+      "current_pe": 19.65,
+      "current_amount": 946000000.0000001
+    },
+    "603198": {
+      "name": "迎驾贡酒",
+      "sector": "白酒",
+      "current_market_cap": 35960000000.0,
+      "current_pe": 17.12,
+      "current_amount": 616000000.0
+    },
+    "603369": {
+      "name": "今世缘",
+      "sector": "白酒",
+      "current_market_cap": 41481000000.0,
+      "current_pe": 12.43,
+      "current_amount": 484999999.99999994
+    },
+    "600702": {
+      "name": "舍得酒业",
+      "sector": "白酒",
+      "current_market_cap": 10679000000.0,
+      "current_pe": 41.16,
+      "current_amount": 224000000.00000003
+    },
+    "600559": {
+      "name": "老白干酒",
+      "sector": "白酒",
+      "current_market_cap": 10593000000.0,
+      "current_pe": 24.19,
+      "current_amount": 196000000.0
+    },
+    "000799": {
+      "name": "酒鬼酒",
+      "sector": "白酒",
+      "current_market_cap": 11017000000.0,
+      "current_pe": 1559.1,
+      "current_amount": 189000000.0
+    },
+    "600779": {
+      "name": "水井坊",
+      "sector": "白酒",
+      "current_market_cap": 13412000000.0,
+      "current_pe": 46.97,
+      "current_amount": 147000000.0
+    },
+    "603919": {
+      "name": "金徽酒",
+      "sector": "白酒",
+      "current_market_cap": 8106000000.0,
+      "current_pe": 34.08,
+      "current_amount": 134000000.00000001
+    },
+    "603589": {
+      "name": "口子窖",
+      "sector": "白酒",
+      "current_market_cap": 10587000000.0,
+      "current_pe": 20.67,
+      "current_amount": 124000000.0
+    },
+    "603366": {
+      "name": "日出东方",
+      "sector": "厨卫电器",
+      "current_market_cap": 11301000000.0,
+      "current_pe": 99.8,
+      "current_amount": 2845000000.0
+    },
+    "002508": {
+      "name": "老板电器",
+      "sector": "厨卫电器",
+      "current_market_cap": 14546000000.0,
+      "current_pe": 13.17,
+      "current_amount": 83000000.0
+    },
+    "002249": {
+      "name": "大洋电机",
+      "sector": "电机",
+      "current_market_cap": 13297999999.999998,
+      "current_pe": 26.97,
+      "current_amount": 1145000000.0
+    },
+    "003021": {
+      "name": "兆威机电",
+      "sector": "电机",
+      "current_market_cap": 19969000000.0,
+      "current_pe": 157.2,
+      "current_amount": 743000000.0
+    },
+    "600580": {
+      "name": "卧龙电驱",
+      "sector": "电机",
+      "current_market_cap": 35950000000.0,
+      "current_pe": 61.85,
+      "current_amount": 674000000.0
+    },
+    "603728": {
+      "name": "鸣志电器",
+      "sector": "电机",
+      "current_market_cap": 23751000000.0,
+      "current_pe": 177.78,
+      "current_amount": 391000000.0
+    },
+    "300660": {
+      "name": "江苏雷利",
+      "sector": "电机",
+      "current_market_cap": 13071000000.0,
+      "current_pe": 72.71,
+      "current_amount": 327000000.0
+    },
+    "600416": {
+      "name": "湘电股份",
+      "sector": "电机",
+      "current_market_cap": 11673000000.0,
+      "current_pe": 727.26,
+      "current_amount": 87000000.0
+    },
+    "000922": {
+      "name": "佳电股份",
+      "sector": "电机",
+      "current_market_cap": 6704000000.000001,
+      "current_pe": 25.07,
+      "current_amount": 61000000.0
+    },
+    "603489": {
+      "name": "八方股份",
+      "sector": "电机",
+      "current_market_cap": 5765000000.0,
+      "current_pe": 27.31,
+      "current_amount": 56000000.00000001
+    },
+    "603687": {
+      "name": "大胜达",
+      "sector": "包装印刷",
+      "current_market_cap": 7673000000.0,
+      "current_pe": 82.69,
+      "current_amount": 1018000000.0
+    },
+    "300260": {
+      "name": "新莱应材",
+      "sector": "包装印刷",
+      "current_market_cap": 13197000000.0,
+      "current_pe": 91.32,
+      "current_amount": 961000000.0
+    },
+    "002969": {
+      "name": "嘉美包装",
+      "sector": "包装印刷",
+      "current_market_cap": 10785000000.0,
+      "current_pe": 107.03,
+      "current_amount": 583000000.0
+    },
+    "002831": {
+      "name": "裕同科技",
+      "sector": "包装印刷",
+      "current_market_cap": 18120000000.0,
+      "current_pe": 21.2,
+      "current_amount": 524000000.0
+    },
+    "003018": {
+      "name": "金富科技",
+      "sector": "包装印刷",
+      "current_market_cap": 8520999999.999999,
+      "current_pe": 38.76,
+      "current_amount": 278000000.0
+    },
+    "600210": {
+      "name": "紫江企业",
+      "sector": "包装印刷",
+      "current_market_cap": 10117000000.0,
+      "current_pe": 10.06,
+      "current_amount": 142000000.0
+    },
+    "002701": {
+      "name": "奥瑞金",
+      "sector": "包装印刷",
+      "current_market_cap": 10460000000.0,
+      "current_pe": 8.55,
+      "current_amount": 95000000.0
+    },
+    "002014": {
+      "name": "永新股份",
+      "sector": "包装印刷",
+      "current_market_cap": 7119000000.0,
+      "current_pe": 17.16,
+      "current_amount": 31000000.0
+    },
+    "601968": {
+      "name": "宝钢包装",
+      "sector": "包装印刷",
+      "current_market_cap": 5218000000.0,
+      "current_pe": 17.11,
+      "current_amount": 23000000.0
+    },
+    "300342": {
+      "name": "天银机电",
+      "sector": "白色家电",
+      "current_market_cap": 11320000000.0,
+      "current_pe": 570.91,
+      "current_amount": 533000000.0
+    },
+    "002290": {
+      "name": "禾盛新材",
+      "sector": "白色家电",
+      "current_market_cap": 10232000000.0,
+      "current_pe": 44.51,
+      "current_amount": 433000000.0
+    },
+    "002402": {
+      "name": "和而泰",
+      "sector": "白色家电",
+      "current_market_cap": 13300000000.0,
+      "current_pe": 44.86,
+      "current_amount": 294000000.0
+    },
+    "002011": {
+      "name": "盾安环境",
+      "sector": "白色家电",
+      "current_market_cap": 11475000000.0,
+      "current_pe": 11.96,
+      "current_amount": 266000000.0
+    },
+    "300217": {
+      "name": "东方电热",
+      "sector": "白色家电",
+      "current_market_cap": 5065000000.0,
+      "current_pe": 124.81,
+      "current_amount": 249000000.00000003
+    },
+    "600619": {
+      "name": "海立股份",
+      "sector": "白色家电",
+      "current_market_cap": 9391000000.0,
+      "current_pe": 42.58,
+      "current_amount": 247000000.00000003
+    },
+    "002860": {
+      "name": "星帅尔",
+      "sector": "白色家电",
+      "current_market_cap": 5559000000.0,
+      "current_pe": 31.76,
+      "current_amount": 215000000.0
+    },
+    "603112": {
+      "name": "华翔股份",
+      "sector": "白色家电",
+      "current_market_cap": 8613000000.0,
+      "current_pe": 19.5,
+      "current_amount": 181000000.0
+    },
+    "000921": {
+      "name": "海信家电",
+      "sector": "白色家电",
+      "current_market_cap": 20277000000.0,
+      "current_pe": 12.32,
+      "current_amount": 119000000.0
+    },
+    "002668": {
+      "name": "TCL智家",
+      "sector": "白色家电",
+      "current_market_cap": 8738000000.0,
+      "current_pe": 8.45,
+      "current_amount": 77000000.0
+    },
+    "002647": {
+      "name": "仁东控股",
+      "sector": "多元金融",
+      "current_market_cap": 8153000000.0,
+      "current_pe": 117.0,
+      "current_amount": 742000000.0
+    },
+    "300773": {
+      "name": "拉卡拉",
+      "sector": "多元金融",
+      "current_market_cap": 14431000000.0,
+      "current_pe": 13.22,
+      "current_amount": 343000000.0
+    },
+    "600901": {
+      "name": "江苏金租",
+      "sector": "多元金融",
+      "current_market_cap": 45061000000.0,
+      "current_pe": 12.54,
+      "current_amount": 278000000.0
+    },
+    "000415": {
+      "name": "渤海租赁",
+      "sector": "多元金融",
+      "current_market_cap": 25131000000.0,
+      "current_pe": 4.81,
+      "current_amount": 273000000.0
+    },
+    "600120": {
+      "name": "浙江东方",
+      "sector": "多元金融",
+      "current_market_cap": 14003000000.0,
+      "current_pe": 15.3,
+      "current_amount": 133000000.0
+    },
+    "603093": {
+      "name": "南华期货",
+      "sector": "多元金融",
+      "current_market_cap": 11070000000.0,
+      "current_pe": 16.61,
+      "current_amount": 123000000.0
+    },
+    "600390": {
+      "name": "五矿资本",
+      "sector": "多元金融",
+      "current_market_cap": 20061000000.0,
+      "current_pe": 14.51,
+      "current_amount": 109000000.00000001
+    },
+    "603300": {
+      "name": "海南华铁",
+      "sector": "多元金融",
+      "current_market_cap": 8656000000.0,
+      "current_pe": 17.86,
+      "current_amount": 102000000.0
+    },
+    "600783": {
+      "name": "鲁信创投",
+      "sector": "多元金融",
+      "current_market_cap": 9491000000.0,
+      "current_pe": 44.64,
+      "current_amount": 99000000.0
+    },
+    "000563": {
+      "name": "陕国投A",
+      "sector": "多元金融",
+      "current_market_cap": 14063000000.0,
+      "current_pe": 12.88,
+      "current_amount": 95000000.0
+    },
+    "301071": {
+      "name": "力量钻石",
+      "sector": "非金属材料",
+      "current_market_cap": 10409000000.0,
+      "current_pe": 58.73,
+      "current_amount": 774000000.0
+    },
+    "603663": {
+      "name": "三祥新材",
+      "sector": "非金属材料",
+      "current_market_cap": 17427000000.0,
+      "current_pe": 123.4,
+      "current_amount": 338000000.0
+    },
+    "000833": {
+      "name": "粤桂股份",
+      "sector": "非金属材料",
+      "current_market_cap": 7195999999.999999,
+      "current_pe": 8.76,
+      "current_amount": 314000000.0
+    },
+    "603688": {
+      "name": "石英股份",
+      "sector": "非金属材料",
+      "current_market_cap": 18157000000.0,
+      "current_pe": 102.58,
+      "current_amount": 266000000.0
+    },
+    "603612": {
+      "name": "索通发展",
+      "sector": "非金属材料",
+      "current_market_cap": 7447000000.0,
+      "current_pe": 8.5,
+      "current_amount": 163000000.0
+    },
+    "603826": {
+      "name": "坤彩科技",
+      "sector": "非金属材料",
+      "current_market_cap": 10613000000.0,
+      "current_pe": 45.05,
+      "current_amount": 83000000.0
+    },
+    "002487": {
+      "name": "大金重工",
+      "sector": "风电设备",
+      "current_market_cap": 19615000000.0,
+      "current_pe": 24.3,
+      "current_amount": 936000000.0
+    },
+    "002202": {
+      "name": "金风科技",
+      "sector": "风电设备",
+      "current_market_cap": 48153000000.0,
+      "current_pe": 15.76,
+      "current_amount": 846000000.0000001
+    },
+    "603063": {
+      "name": "禾望电气",
+      "sector": "风电设备",
+      "current_market_cap": 10517000000.0,
+      "current_pe": 57.54,
+      "current_amount": 693000000.0
+    },
+    "002531": {
+      "name": "天顺风能",
+      "sector": "风电设备",
+      "current_market_cap": 12758000000.0,
+      "current_pe": 47.11,
+      "current_amount": 424000000.0
+    },
+    "300850": {
+      "name": "新强联",
+      "sector": "风电设备",
+      "current_market_cap": 7700000000.0,
+      "current_pe": 12.96,
+      "current_amount": 235000000.0
+    },
+    "300185": {
+      "name": "通裕重工",
+      "sector": "风电设备",
+      "current_market_cap": 9462000000.0,
+      "current_pe": 81.86,
+      "current_amount": 119000000.0
+    },
+    "603985": {
+      "name": "恒润股份",
+      "sector": "风电设备",
+      "current_market_cap": 6137000000.0,
+      "current_pe": 42.8,
+      "current_amount": 82000000.0
+    },
+    "603092": {
+      "name": "德力佳",
+      "sector": "风电设备",
+      "current_market_cap": 9123000000.0,
+      "current_pe": 17.43,
+      "current_amount": 63000000.0
+    },
+    "603218": {
+      "name": "日月股份",
+      "sector": "风电设备",
+      "current_market_cap": 8962000000.0,
+      "current_pe": 32.02,
+      "current_amount": 47000000.0
+    },
+    "300285": {
+      "name": "国瓷材料",
+      "sector": "电子化学品",
+      "current_market_cap": 32951000000.0,
+      "current_pe": 52.92,
+      "current_amount": 1855000000.0
+    },
+    "300684": {
+      "name": "中石科技",
+      "sector": "电子化学品",
+      "current_market_cap": 12843000000.0,
+      "current_pe": 49.53,
+      "current_amount": 1636000000.0
+    },
+    "300054": {
+      "name": "鼎龙股份",
+      "sector": "电子化学品",
+      "current_market_cap": 43878000000.0,
+      "current_pe": 49.54,
+      "current_amount": 1519000000.0
+    },
+    "300346": {
+      "name": "南大光电",
+      "sector": "电子化学品",
+      "current_market_cap": 26658999999.999996,
+      "current_pe": 58.1,
+      "current_amount": 1038000000.0000001
+    },
+    "300398": {
+      "name": "飞凯材料",
+      "sector": "电子化学品",
+      "current_market_cap": 16500000000.0,
+      "current_pe": 29.84,
+      "current_amount": 856000000.0
+    },
+    "603002": {
+      "name": "宏昌电子",
+      "sector": "电子化学品",
+      "current_market_cap": 14063000000.0,
+      "current_pe": 41.24,
+      "current_amount": 663000000.0
+    },
+    "300236": {
+      "name": "上海新阳",
+      "sector": "电子化学品",
+      "current_market_cap": 21123000000.0,
+      "current_pe": 53.6,
+      "current_amount": 476999999.99999994
+    },
+    "301319": {
+      "name": "唯特偶",
+      "sector": "电子化学品",
+      "current_market_cap": 7590000000.000001,
+      "current_pe": 87.88,
+      "current_amount": 443000000.0
+    },
+    "002741": {
+      "name": "光华科技",
+      "sector": "电子化学品",
+      "current_market_cap": 8123000000.0,
+      "current_pe": 51.62,
+      "current_amount": 413000000.0
+    },
+    "300576": {
+      "name": "容大感光",
+      "sector": "电子化学品",
+      "current_market_cap": 6038000000.0,
+      "current_pe": 88.79,
+      "current_amount": 297000000.0
+    },
+    "300390": {
+      "name": "天华新能",
+      "sector": "电池",
+      "current_market_cap": 26147000000.000004,
+      "current_pe": 9.12,
+      "current_amount": 1348000000.0
+    },
+    "300438": {
+      "name": "鹏辉能源",
+      "sector": "电池",
+      "current_market_cap": 15731000000.0,
+      "current_pe": 12.46,
+      "current_amount": 1252000000.0
+    },
+    "300450": {
+      "name": "先导智能",
+      "sector": "电池",
+      "current_market_cap": 46892000000.0,
+      "current_pe": 23.77,
+      "current_amount": 1109000000.0
+    },
+    "002709": {
+      "name": "天赐材料",
+      "sector": "电池",
+      "current_market_cap": 40020000000.0,
+      "current_pe": 10.39,
+      "current_amount": 1031000000.0
+    },
+    "300953": {
+      "name": "震裕科技",
+      "sector": "电池",
+      "current_market_cap": 18209000000.0,
+      "current_pe": 28.32,
+      "current_amount": 963000000.0000001
+    },
+    "002245": {
+      "name": "蔚蓝锂芯",
+      "sector": "电池",
+      "current_market_cap": 17426000000.0,
+      "current_pe": 16.42,
+      "current_amount": 907000000.0
+    },
+    "002812": {
+      "name": "恩捷股份",
+      "sector": "电池",
+      "current_market_cap": 37945000000.0,
+      "current_pe": 18.91,
+      "current_amount": 844999999.9999999
+    },
+    "300207": {
+      "name": "欣旺达",
+      "sector": "电池",
+      "current_market_cap": 29227999999.999996,
+      "current_pe": 38.55,
+      "current_amount": 762000000.0
+    },
+    "301358": {
+      "name": "湖南裕能",
+      "sector": "电池",
+      "current_market_cap": 38738000000.0,
+      "current_pe": 6.84,
+      "current_amount": 615000000.0
+    },
+    "300568": {
+      "name": "星源材质",
+      "sector": "电池",
+      "current_market_cap": 13919000000.0,
+      "current_pe": 36.48,
+      "current_amount": 554000000.0
+    },
+    "002685": {
+      "name": "华东重机",
+      "sector": "工程机械",
+      "current_market_cap": 5582000000.0,
+      "current_pe": 66.19,
+      "current_amount": 618000000.0
+    },
+    "300201": {
+      "name": "海伦哲",
+      "sector": "工程机械",
+      "current_market_cap": 9977000000.0,
+      "current_pe": 37.6,
+      "current_amount": 293000000.0
+    },
+    "000157": {
+      "name": "中联重科",
+      "sector": "工程机械",
+      "current_market_cap": 41362000000.0,
+      "current_pe": 12.81,
+      "current_amount": 239000000.0
+    },
+    "000528": {
+      "name": "柳工",
+      "sector": "工程机械",
+      "current_market_cap": 16360000000.0,
+      "current_pe": 9.28,
+      "current_amount": 186000000.0
+    },
+    "000680": {
+      "name": "山推股份",
+      "sector": "工程机械",
+      "current_market_cap": 11108000000.0,
+      "current_pe": 9.4,
+      "current_amount": 140000000.0
+    },
+    "603338": {
+      "name": "浙江鼎力",
+      "sector": "工程机械",
+      "current_market_cap": 29287000000.0,
+      "current_pe": 13.83,
+      "current_amount": 113999999.99999999
+    },
+    "603638": {
+      "name": "艾迪精密",
+      "sector": "工程机械",
+      "current_market_cap": 15465000000.0,
+      "current_pe": 26.65,
+      "current_amount": 110000000.00000001
+    },
+    "603298": {
+      "name": "杭叉集团",
+      "sector": "工程机械",
+      "current_market_cap": 31029000000.000004,
+      "current_pe": 13.0,
+      "current_amount": 108000000.0
+    },
+    "600761": {
+      "name": "安徽合力",
+      "sector": "工程机械",
+      "current_market_cap": 13191000000.0,
+      "current_pe": 10.62,
+      "current_amount": 103000000.0
+    },
+    "605305": {
+      "name": "中际联合",
+      "sector": "工程机械",
+      "current_market_cap": 5753000000.0,
+      "current_pe": 11.93,
+      "current_amount": 94000000.0
+    },
+    "600895": {
+      "name": "张江高科",
+      "sector": "房地产",
+      "current_market_cap": 40808000000.0,
+      "current_pe": 62.02,
+      "current_amount": 1161000000.0
+    },
+    "000560": {
+      "name": "我爱我家",
+      "sector": "房地产",
+      "current_market_cap": 6278000000.0,
+      "current_pe": 43.8,
+      "current_amount": 655000000.0
+    },
+    "000620": {
+      "name": "盈新发展",
+      "sector": "房地产",
+      "current_market_cap": 12520000000.0,
+      "current_pe": 182.57,
+      "current_amount": 424000000.0
+    },
+    "000656": {
+      "name": "金科股份",
+      "sector": "房地产",
+      "current_market_cap": 9667000000.0,
+      "current_pe": 488.99,
+      "current_amount": 209000000.0
+    },
+    "002244": {
+      "name": "滨江集团",
+      "sector": "房地产",
+      "current_market_cap": 24101000000.0,
+      "current_pe": 10.71,
+      "current_amount": 174000000.0
+    },
+    "600208": {
+      "name": "衢州发展",
+      "sector": "房地产",
+      "current_market_cap": 20759000000.0,
+      "current_pe": 76.27,
+      "current_amount": 152000000.0
+    },
+    "601155": {
+      "name": "新城控股",
+      "sector": "房地产",
+      "current_market_cap": 26436000000.0,
+      "current_pe": 20.55,
+      "current_amount": 113999999.99999999
+    },
+    "600064": {
+      "name": "南京高科",
+      "sector": "房地产",
+      "current_market_cap": 12856000000.0,
+      "current_pe": 5.5,
+      "current_amount": 110000000.00000001
+    },
+    "600663": {
+      "name": "陆家嘴",
+      "sector": "房地产",
+      "current_market_cap": 27816000000.000004,
+      "current_pe": 20.18,
+      "current_amount": 93000000.0
+    },
+    "600007": {
+      "name": "中国国贸",
+      "sector": "房地产",
+      "current_market_cap": 22211000000.0,
+      "current_pe": 17.22,
+      "current_amount": 62000000.0
+    },
+    "000426": {
+      "name": "兴业银锡",
+      "sector": "贵金属",
+      "current_market_cap": 40545000000.0,
+      "current_pe": 12.03,
+      "current_amount": 1002000000.0
+    },
+    "300139": {
+      "name": "晓程科技",
+      "sector": "贵金属",
+      "current_market_cap": 8671000000.0,
+      "current_pe": 116.01,
+      "current_amount": 664000000.0
+    },
+    "002716": {
+      "name": "湖南白银",
+      "sector": "贵金属",
+      "current_market_cap": 16652000000.000002,
+      "current_pe": 47.39,
+      "current_amount": 606000000.0
+    },
+    "002155": {
+      "name": "湖南黄金",
+      "sector": "贵金属",
+      "current_market_cap": 29125000000.0,
+      "current_pe": 18.81,
+      "current_amount": 498000000.00000006
+    },
+    "000506": {
+      "name": "招金黄金",
+      "sector": "贵金属",
+      "current_market_cap": 12547000000.0,
+      "current_pe": 40.12,
+      "current_amount": 447000000.0
+    },
+    "001337": {
+      "name": "四川黄金",
+      "sector": "贵金属",
+      "current_market_cap": 15809000000.0,
+      "current_pe": 21.43,
+      "current_amount": 355000000.0
+    },
+    "601069": {
+      "name": "西部黄金",
+      "sector": "贵金属",
+      "current_market_cap": 19651000000.0,
+      "current_pe": 13.38,
+      "current_amount": 318000000.0
+    },
+    "600961": {
+      "name": "株冶集团",
+      "sector": "贵金属",
+      "current_market_cap": 18089000000.0,
+      "current_pe": 5.83,
+      "current_amount": 312000000.0
+    },
+    "002237": {
+      "name": "恒邦股份",
+      "sector": "贵金属",
+      "current_market_cap": 12949000000.0,
+      "current_pe": 11.97,
+      "current_amount": 174000000.0
+    },
+    "000026": {
+      "name": "飞亚达",
+      "sector": "服装家纺",
+      "current_market_cap": 8969000000.0,
+      "current_pe": 50.07,
+      "current_amount": 1662000000.0
+    },
+    "603608": {
+      "name": "天创股份",
+      "sector": "服装家纺",
+      "current_market_cap": 7145000000.0,
+      "current_pe": 330.42,
+      "current_amount": 247000000.00000003
+    },
+    "600398": {
+      "name": "海澜之家",
+      "sector": "服装家纺",
+      "current_market_cap": 29633000000.0,
+      "current_pe": 12.86,
+      "current_amount": 227000000.0
+    },
+    "600177": {
+      "name": "雅戈尔",
+      "sector": "服装家纺",
+      "current_market_cap": 37829000000.0,
+      "current_pe": 9.45,
+      "current_amount": 204999999.99999997
+    },
+    "002832": {
+      "name": "比音勒芬",
+      "sector": "服装家纺",
+      "current_market_cap": 11039000000.0,
+      "current_pe": 16.36,
+      "current_amount": 190000000.0
+    },
+    "603587": {
+      "name": "地素时尚",
+      "sector": "服装家纺",
+      "current_market_cap": 7100000000.0,
+      "current_pe": 18.84,
+      "current_amount": 170000000.0
+    },
+    "002867": {
+      "name": "周大生",
+      "sector": "服装家纺",
+      "current_market_cap": 12378000000.0,
+      "current_pe": 14.34,
+      "current_amount": 107000000.0
+    },
+    "600916": {
+      "name": "中国黄金",
+      "sector": "服装家纺",
+      "current_market_cap": 11626000000.0,
+      "current_pe": 26.02,
+      "current_amount": 99000000.0
+    },
+    "002293": {
+      "name": "罗莱生活",
+      "sector": "服装家纺",
+      "current_market_cap": 10275000000.0,
+      "current_pe": 17.87,
+      "current_amount": 98000000.0
+    },
+    "002563": {
+      "name": "森马服饰",
+      "sector": "服装家纺",
+      "current_market_cap": 13082000000.0,
+      "current_pe": 17.27,
+      "current_amount": 94000000.0
+    },
+    "001258": {
+      "name": "立新能源",
+      "sector": "电力",
+      "current_market_cap": 8988000000.0,
+      "current_pe": 28.25,
+      "current_amount": 1389000000.0
+    },
+    "600930": {
+      "name": "华电新能",
+      "sector": "电力",
+      "current_market_cap": 42865000000.0,
+      "current_pe": 25.05,
+      "current_amount": 1088000000.0
+    },
+    "600863": {
+      "name": "华能蒙电",
+      "sector": "电力",
+      "current_market_cap": 38354000000.0,
+      "current_pe": 15.99,
+      "current_amount": 605000000.0
+    },
+    "002039": {
+      "name": "黔源电力",
+      "sector": "电力",
+      "current_market_cap": 8273000000.0,
+      "current_pe": 15.2,
+      "current_amount": 405999999.99999994
+    },
+    "000690": {
+      "name": "宝新能源",
+      "sector": "电力",
+      "current_market_cap": 12373000000.0,
+      "current_pe": 12.27,
+      "current_amount": 403000000.0
+    },
+    "600027": {
+      "name": "华电国际",
+      "sector": "电力",
+      "current_market_cap": 47829000000.0,
+      "current_pe": 11.56,
+      "current_amount": 380000000.0
+    },
+    "600157": {
+      "name": "永泰能源",
+      "sector": "电力",
+      "current_market_cap": 29454000000.000004,
+      "current_pe": 1424.65,
+      "current_amount": 353000000.0
+    },
+    "002015": {
+      "name": "协鑫能科",
+      "sector": "电力",
+      "current_market_cap": 21103000000.0,
+      "current_pe": 19.98,
+      "current_amount": 333000000.0
+    },
+    "000595": {
+      "name": "新能股份",
+      "sector": "电力",
+      "current_market_cap": 6297000000.0,
+      "current_pe": 119.68,
+      "current_amount": 331000000.0
+    },
+    "001286": {
+      "name": "陕西能源",
+      "sector": "电力",
+      "current_market_cap": 37688000000.0,
+      "current_pe": 14.19,
+      "current_amount": 299000000.0
+    },
+    "601599": {
+      "name": "浙文影业",
+      "sector": "纺织制造",
+      "current_market_cap": 5849000000.0,
+      "current_pe": 30.77,
+      "current_amount": 1698000000.0
+    },
+    "002042": {
+      "name": "华孚时尚",
+      "sector": "纺织制造",
+      "current_market_cap": 6156000000.0,
+      "current_pe": 22.32,
+      "current_amount": 461000000.00000006
+    },
+    "300979": {
+      "name": "华利集团",
+      "sector": "纺织制造",
+      "current_market_cap": 43074000000.0,
+      "current_pe": 20.54,
+      "current_amount": 211000000.0
+    },
+    "300918": {
+      "name": "南山智尚",
+      "sector": "纺织制造",
+      "current_market_cap": 5613000000.0,
+      "current_pe": 42.69,
+      "current_amount": 152000000.0
+    },
+    "002674": {
+      "name": "兴业科技",
+      "sector": "纺织制造",
+      "current_market_cap": 5263000000.0,
+      "current_pe": 54.09,
+      "current_amount": 150000000.0
+    },
+    "002083": {
+      "name": "孚日股份",
+      "sector": "纺织制造",
+      "current_market_cap": 7968000000.000001,
+      "current_pe": 8.59,
+      "current_amount": 137000000.0
+    },
+    "002003": {
+      "name": "伟星股份",
+      "sector": "纺织制造",
+      "current_market_cap": 13025000000.0,
+      "current_pe": 16.91,
+      "current_amount": 127000000.0
+    },
+    "603130": {
+      "name": "云中马",
+      "sector": "纺织制造",
+      "current_market_cap": 6173000000.0,
+      "current_pe": 59.69,
+      "current_amount": 97000000.0
+    },
+    "601339": {
+      "name": "百隆东方",
+      "sector": "纺织制造",
+      "current_market_cap": 11622000000.0,
+      "current_pe": 10.95,
+      "current_amount": 93000000.0
+    },
+    "603889": {
+      "name": "新澳股份",
+      "sector": "纺织制造",
+      "current_market_cap": 5926000000.0,
+      "current_pe": 9.52,
+      "current_amount": 65000000.0
+    },
+    "603680": {
+      "name": "今创集团",
+      "sector": "轨交设备",
+      "current_market_cap": 8025000000.0,
+      "current_pe": 10.24,
+      "current_amount": 77000000.0
+    },
+    "600528": {
+      "name": "中铁工业",
+      "sector": "轨交设备",
+      "current_market_cap": 15084000000.0,
+      "current_pe": 12.7,
+      "current_amount": 54000000.0
+    },
+    "301048": {
+      "name": "金鹰重工",
+      "sector": "轨交设备",
+      "current_market_cap": 5072000000.0,
+      "current_pe": 22.16,
+      "current_amount": 37000000.0
+    },
+    "605298": {
+      "name": "必得科技",
+      "sector": "轨交设备",
+      "current_market_cap": 7338000000.0,
+      "current_pe": 134.92,
+      "current_amount": 19000000.0
+    },
+    "300666": {
+      "name": "江丰电子",
+      "sector": "半导体",
+      "current_market_cap": 46291000000.0,
+      "current_pe": 53.35,
+      "current_amount": 3458000000.0
+    },
+    "600206": {
+      "name": "有研新材",
+      "sector": "半导体",
+      "current_market_cap": 31627000000.0,
+      "current_pe": 90.09,
+      "current_amount": 2420000000.0
+    },
+    "002185": {
+      "name": "华天科技",
+      "sector": "半导体",
+      "current_market_cap": 47787000000.0,
+      "current_pe": 35.06,
+      "current_amount": 2095000000.0
+    },
+    "301717": {
+      "name": "超纯应材",
+      "sector": "半导体",
+      "current_market_cap": 5396000000.0,
+      "current_pe": 127.08,
+      "current_amount": 1156000000.0
+    },
+    "300458": {
+      "name": "全志科技",
+      "sector": "半导体",
+      "current_market_cap": 23087000000.0,
+      "current_pe": 32.05,
+      "current_amount": 1095000000.0
+    },
+    "600460": {
+      "name": "士兰微",
+      "sector": "半导体",
+      "current_market_cap": 38756000000.0,
+      "current_pe": 54.46,
+      "current_amount": 1024000000.0
+    },
+    "301611": {
+      "name": "珂玛科技",
+      "sector": "半导体",
+      "current_market_cap": 9777000000.0,
+      "current_pe": 144.04,
+      "current_amount": 593000000.0
+    },
+    "603005": {
+      "name": "晶方科技",
+      "sector": "半导体",
+      "current_market_cap": 13927000000.000002,
+      "current_pe": 51.39,
+      "current_amount": 511000000.00000006
+    },
+    "002049": {
+      "name": "紫光国微",
+      "sector": "半导体",
+      "current_market_cap": 42865000000.0,
+      "current_pe": 30.77,
+      "current_amount": 443000000.0
+    },
+    "603160": {
+      "name": "汇顶科技",
+      "sector": "半导体",
+      "current_market_cap": 27467000000.0,
+      "current_pe": 57.73,
+      "current_amount": 381000000.0
+    },
+    "603606": {
+      "name": "东方电缆",
+      "sector": "电网设备",
+      "current_market_cap": 31104000000.000004,
+      "current_pe": 22.35,
+      "current_amount": 544000000.0
+    },
+    "605222": {
+      "name": "起帆电缆",
+      "sector": "电网设备",
+      "current_market_cap": 8378000000.0,
+      "current_pe": 23.35,
+      "current_amount": 509999999.99999994
+    },
+    "000400": {
+      "name": "许继电气",
+      "sector": "电网设备",
+      "current_market_cap": 24859000000.0,
+      "current_pe": 31.14,
+      "current_amount": 507000000.0
+    },
+    "600577": {
+      "name": "精达股份",
+      "sector": "电网设备",
+      "current_market_cap": 15422000000.0,
+      "current_pe": 23.23,
+      "current_amount": 333000000.0
+    },
+    "600312": {
+      "name": "平高电气",
+      "sector": "电网设备",
+      "current_market_cap": 28156000000.0,
+      "current_pe": 17.15,
+      "current_amount": 325000000.0
+    },
+    "002270": {
+      "name": "华明装备",
+      "sector": "电网设备",
+      "current_market_cap": 16991999999.999998,
+      "current_pe": 20.61,
+      "current_amount": 200000000.0
+    },
+    "002706": {
+      "name": "良信股份",
+      "sector": "电网设备",
+      "current_market_cap": 7430000000.0,
+      "current_pe": 27.93,
+      "current_amount": 163000000.0
+    },
+    "601222": {
+      "name": "林洋能源",
+      "sector": "电网设备",
+      "current_market_cap": 10696000000.0,
+      "current_pe": 18.23,
+      "current_amount": 159000000.0
+    },
+    "002276": {
+      "name": "万马股份",
+      "sector": "电网设备",
+      "current_market_cap": 9370000000.0,
+      "current_pe": 19.51,
+      "current_amount": 125000000.0
+    },
+    "603530": {
+      "name": "神马电力",
+      "sector": "电网设备",
+      "current_market_cap": 14119000000.0,
+      "current_pe": 34.22,
+      "current_amount": 122000000.0
+    },
+    "601188": {
+      "name": "龙江交通",
+      "sector": "公路铁路运输",
+      "current_market_cap": 5614000000.0,
+      "current_pe": 24.43,
+      "current_amount": 1233000000.0
+    },
+    "601333": {
+      "name": "广深铁路",
+      "sector": "公路铁路运输",
+      "current_market_cap": 18545000000.0,
+      "current_pe": 12.84,
+      "current_amount": 276000000.0
+    },
+    "600033": {
+      "name": "福建高速",
+      "sector": "公路铁路运输",
+      "current_market_cap": 10072000000.0,
+      "current_pe": 10.11,
+      "current_amount": 140000000.0
+    },
+    "000429": {
+      "name": "粤高速A",
+      "sector": "公路铁路运输",
+      "current_market_cap": 17973000000.0,
+      "current_pe": 16.55,
+      "current_amount": 128000000.0
+    },
+    "600368": {
+      "name": "五洲交通",
+      "sector": "公路铁路运输",
+      "current_market_cap": 7034000000.0,
+      "current_pe": 10.74,
+      "current_amount": 114999999.99999999
+    },
+    "601107": {
+      "name": "四川成渝",
+      "sector": "公路铁路运输",
+      "current_market_cap": 15637000000.0,
+      "current_pe": 11.91,
+      "current_amount": 103000000.0
+    },
+    "600012": {
+      "name": "皖通高速",
+      "sector": "公路铁路运输",
+      "current_market_cap": 20340000000.0,
+      "current_pe": 12.8,
+      "current_amount": 98000000.0
+    },
+    "600269": {
+      "name": "赣粤高速",
+      "sector": "公路铁路运输",
+      "current_market_cap": 9388000000.0,
+      "current_pe": 13.09,
+      "current_amount": 64000000.0
+    },
+    "600020": {
+      "name": "中原高速",
+      "sector": "公路铁路运输",
+      "current_market_cap": 9372000000.0,
+      "current_pe": 6.34,
+      "current_amount": 61000000.0
+    },
+    "000828": {
+      "name": "东莞控股",
+      "sector": "公路铁路运输",
+      "current_market_cap": 10156000000.0,
+      "current_pe": 9.28,
+      "current_amount": 54000000.0
+    },
+    "601975": {
+      "name": "招商南油",
+      "sector": "港口航运",
+      "current_market_cap": 16007000000.0,
+      "current_pe": 10.55,
+      "current_amount": 476000000.0
+    },
+    "600428": {
+      "name": "中远海特",
+      "sector": "港口航运",
+      "current_market_cap": 28372000000.000004,
+      "current_pe": 8.13,
+      "current_amount": 299000000.0
+    },
+    "601000": {
+      "name": "唐山港",
+      "sector": "港口航运",
+      "current_market_cap": 29630000000.0,
+      "current_pe": 14.85,
+      "current_amount": 278000000.0
+    },
+    "603162": {
+      "name": "海通发展",
+      "sector": "港口航运",
+      "current_market_cap": 12963000000.0,
+      "current_pe": 12.08,
+      "current_amount": 216000000.0
+    },
+    "603565": {
+      "name": "中谷物流",
+      "sector": "港口航运",
+      "current_market_cap": 25369000000.0,
+      "current_pe": 9.87,
+      "current_amount": 180000000.0
+    },
+    "601866": {
+      "name": "中远海发",
+      "sector": "港口航运",
+      "current_market_cap": 22431000000.0,
+      "current_pe": 15.1,
+      "current_amount": 138000000.0
+    },
+    "000088": {
+      "name": "盐田港",
+      "sector": "港口航运",
+      "current_market_cap": 14422999999.999998,
+      "current_pe": 15.44,
+      "current_amount": 134000000.00000001
+    },
+    "000582": {
+      "name": "北部湾港",
+      "sector": "港口航运",
+      "current_market_cap": 17169000000.0,
+      "current_pe": 19.0,
+      "current_amount": 133000000.0
+    },
+    "000905": {
+      "name": "厦门港务",
+      "sector": "港口航运",
+      "current_market_cap": 5883000000.0,
+      "current_pe": 18.19,
+      "current_amount": 130000000.0
+    },
+    "601880": {
+      "name": "辽港股份",
+      "sector": "港口航运",
+      "current_market_cap": 26331000000.0,
+      "current_pe": 18.35,
+      "current_amount": 98000000.0
+    },
+    "300751": {
+      "name": "迈为股份",
+      "sector": "光伏设备",
+      "current_market_cap": 27022000000.000004,
+      "current_pe": 102.48,
+      "current_amount": 1514000000.0
+    },
+    "300776": {
+      "name": "帝尔激光",
+      "sector": "光伏设备",
+      "current_market_cap": 13610000000.0,
+      "current_pe": 38.32,
+      "current_amount": 555000000.0
+    },
+    "300724": {
+      "name": "捷佳伟创",
+      "sector": "光伏设备",
+      "current_market_cap": 16025000000.0,
+      "current_pe": 22.78,
+      "current_amount": 479000000.0
+    },
+    "300763": {
+      "name": "锦浪科技",
+      "sector": "光伏设备",
+      "current_market_cap": 14674000000.0,
+      "current_pe": 24.29,
+      "current_amount": 417000000.0
+    },
+    "300827": {
+      "name": "上能电气",
+      "sector": "光伏设备",
+      "current_market_cap": 11363000000.0,
+      "current_pe": 27.16,
+      "current_amount": 336000000.0
+    },
+    "300316": {
+      "name": "晶盛机电",
+      "sector": "光伏设备",
+      "current_market_cap": 40937000000.0,
+      "current_pe": 115.56,
+      "current_amount": 306000000.0
+    },
+    "300842": {
+      "name": "帝科股份",
+      "sector": "光伏设备",
+      "current_market_cap": 6086000000.0,
+      "current_pe": 118.23,
+      "current_amount": 290000000.0
+    },
+    "002056": {
+      "name": "横店东磁",
+      "sector": "光伏设备",
+      "current_market_cap": 26389999999.999996,
+      "current_pe": 14.87,
+      "current_amount": 286000000.0
+    },
+    "603806": {
+      "name": "福斯特",
+      "sector": "光伏设备",
+      "current_market_cap": 31748000000.0,
+      "current_pe": 21.05,
+      "current_amount": 256000000.0
+    },
+    "002150": {
+      "name": "正泰电源",
+      "sector": "光伏设备",
+      "current_market_cap": 7153000000.0,
+      "current_pe": 59.43,
+      "current_amount": 183000000.0
+    },
+    "300209": {
+      "name": "行云科技",
+      "sector": "互联网电商",
+      "current_market_cap": 16337000000.0,
+      "current_pe": 56.91,
+      "current_amount": 1712000000.0
+    },
+    "002315": {
+      "name": "焦点科技",
+      "sector": "互联网电商",
+      "current_market_cap": 7428000000.0,
+      "current_pe": 20.37,
+      "current_amount": 268000000.00000003
+    },
+    "301381": {
+      "name": "赛维时代",
+      "sector": "互联网电商",
+      "current_market_cap": 10254000000.0,
+      "current_pe": 31.73,
+      "current_amount": 167000000.0
+    },
+    "603613": {
+      "name": "国联股份",
+      "sector": "互联网电商",
+      "current_market_cap": 13160000000.0,
+      "current_pe": 8.92,
+      "current_amount": 166000000.0
+    },
+    "003010": {
+      "name": "若羽臣",
+      "sector": "互联网电商",
+      "current_market_cap": 6174000000.0,
+      "current_pe": 27.52,
+      "current_amount": 129000000.0
+    },
+    "002127": {
+      "name": "南极电商",
+      "sector": "互联网电商",
+      "current_market_cap": 5645000000.0,
+      "current_pe": 70.05,
+      "current_amount": 93000000.0
+    },
+    "301558": {
+      "name": "三态股份",
+      "sector": "互联网电商",
+      "current_market_cap": 5191000000.0,
+      "current_pe": 243.57,
+      "current_amount": 87000000.0
+    },
+    "300592": {
+      "name": "华凯易佰",
+      "sector": "互联网电商",
+      "current_market_cap": 5485000000.0,
+      "current_pe": 16.21,
+      "current_amount": 80000000.0
+    },
+    "000810": {
+      "name": "创维数字",
+      "sector": "黑色家电",
+      "current_market_cap": 12166000000.0,
+      "current_pe": 38.43,
+      "current_amount": 473000000.00000006
+    },
+    "002429": {
+      "name": "兆驰股份",
+      "sector": "黑色家电",
+      "current_market_cap": 28820000000.0,
+      "current_pe": 28.3,
+      "current_amount": 308000000.0
+    },
+    "600060": {
+      "name": "海信视像",
+      "sector": "黑色家电",
+      "current_market_cap": 33512000000.0,
+      "current_pe": 13.63,
+      "current_amount": 301000000.0
+    },
+    "600839": {
+      "name": "四川长虹",
+      "sector": "黑色家电",
+      "current_market_cap": 23259000000.0,
+      "current_pe": 295.81,
+      "current_amount": 214000000.0
+    },
+    "000801": {
+      "name": "四川九洲",
+      "sector": "黑色家电",
+      "current_market_cap": 10505000000.0,
+      "current_pe": 78.37,
+      "current_amount": 128000000.0
+    },
+    "000967": {
+      "name": "盈峰环境",
+      "sector": "环保设备",
+      "current_market_cap": 20415000000.0,
+      "current_pe": 25.07,
+      "current_amount": 262000000.0
+    },
+    "600388": {
+      "name": "紫金龙净",
+      "sector": "环保设备",
+      "current_market_cap": 21083000000.0,
+      "current_pe": 18.64,
+      "current_amount": 129000000.0
+    },
+    "000551": {
+      "name": "创元科技",
+      "sector": "环保设备",
+      "current_market_cap": 5560000000.0,
+      "current_pe": 15.57,
+      "current_amount": 100000000.0
+    },
+    "000703": {
+      "name": "恒逸石化",
+      "sector": "化学纤维",
+      "current_market_cap": 48068000000.0,
+      "current_pe": 4.52,
+      "current_amount": 459000000.0
+    },
+    "000420": {
+      "name": "吉林化纤",
+      "sector": "化学纤维",
+      "current_market_cap": 8901000000.0,
+      "current_pe": 302.57,
+      "current_amount": 332000000.0
+    },
+    "002064": {
+      "name": "华峰化学",
+      "sector": "化学纤维",
+      "current_market_cap": 43280000000.0,
+      "current_pe": 10.49,
+      "current_amount": 231999999.99999997
+    },
+    "000949": {
+      "name": "新乡化纤",
+      "sector": "化学纤维",
+      "current_market_cap": 8829000000.0,
+      "current_pe": 12.1,
+      "current_amount": 212000000.0
+    },
+    "603225": {
+      "name": "新凤鸣",
+      "sector": "化学纤维",
+      "current_market_cap": 28095000000.0,
+      "current_pe": 8.09,
+      "current_amount": 180000000.0
+    },
+    "600063": {
+      "name": "皖维高新",
+      "sector": "化学纤维",
+      "current_market_cap": 9228000000.0,
+      "current_pe": 17.96,
+      "current_amount": 127000000.0
+    },
+    "002254": {
+      "name": "泰和新材",
+      "sector": "化学纤维",
+      "current_market_cap": 8004000000.000001,
+      "current_pe": 93.79,
+      "current_amount": 115999999.99999999
+    },
+    "002206": {
+      "name": "海利得",
+      "sector": "化学纤维",
+      "current_market_cap": 5223000000.0,
+      "current_pe": 10.27,
+      "current_amount": 20000000.0
+    },
+    "000603": {
+      "name": "盛达资源",
+      "sector": "工业金属",
+      "current_market_cap": 17535000000.0,
+      "current_pe": 19.88,
+      "current_amount": 817000000.0
+    },
+    "603979": {
+      "name": "金诚信",
+      "sector": "工业金属",
+      "current_market_cap": 31220999999.999996,
+      "current_pe": 9.42,
+      "current_amount": 570000000.0
+    },
+    "002532": {
+      "name": "天山铝业",
+      "sector": "工业金属",
+      "current_market_cap": 45586000000.0,
+      "current_pe": 6.0,
+      "current_amount": 558000000.0
+    },
+    "600711": {
+      "name": "盛屯矿业",
+      "sector": "工业金属",
+      "current_market_cap": 24045000000.0,
+      "current_pe": 7.92,
+      "current_amount": 519000000.00000006
+    },
+    "002203": {
+      "name": "海亮股份",
+      "sector": "工业金属",
+      "current_market_cap": 30200000000.0,
+      "current_pe": 20.1,
+      "current_amount": 494000000.00000006
+    },
+    "600497": {
+      "name": "驰宏锌锗",
+      "sector": "工业金属",
+      "current_market_cap": 36089000000.0,
+      "current_pe": 11.76,
+      "current_amount": 451999999.99999994
+    },
+    "601212": {
+      "name": "白银有色",
+      "sector": "工业金属",
+      "current_market_cap": 34580000000.0,
+      "current_pe": 36.17,
+      "current_amount": 396000000.0
+    },
+    "600219": {
+      "name": "南山铝业",
+      "sector": "工业金属",
+      "current_market_cap": 47772000000.0,
+      "current_pe": 10.62,
+      "current_amount": 371000000.0
+    },
+    "600888": {
+      "name": "新疆众和",
+      "sector": "工业金属",
+      "current_market_cap": 12782000000.0,
+      "current_pe": 11.69,
+      "current_amount": 318000000.0
+    },
+    "000878": {
+      "name": "云南铜业",
+      "sector": "工业金属",
+      "current_market_cap": 26067000000.0,
+      "current_pe": 9.1,
+      "current_amount": 314000000.0
+    },
+    "001203": {
+      "name": "大中矿业",
+      "sector": "钢铁",
+      "current_market_cap": 22554000000.0,
+      "current_pe": 38.33,
+      "current_amount": 200999999.99999997
+    },
+    "002318": {
+      "name": "久立特材",
+      "sector": "钢铁",
+      "current_market_cap": 16313999999.999998,
+      "current_pe": 27.64,
+      "current_amount": 167000000.0
+    },
+    "000932": {
+      "name": "华菱钢铁",
+      "sector": "钢铁",
+      "current_market_cap": 22271000000.0,
+      "current_pe": 66.84,
+      "current_amount": 163000000.0
+    },
+    "000629": {
+      "name": "钒钛股份",
+      "sector": "钢铁",
+      "current_market_cap": 24248000000.0,
+      "current_pe": 67.91,
+      "current_amount": 145000000.0
+    },
+    "600282": {
+      "name": "南钢股份",
+      "sector": "钢铁",
+      "current_market_cap": 26202000000.0,
+      "current_pe": 10.93,
+      "current_amount": 141000000.0
+    },
+    "000709": {
+      "name": "河钢股份",
+      "sector": "钢铁",
+      "current_market_cap": 19534000000.0,
+      "current_pe": 21.09,
+      "current_amount": 114999999.99999999
+    },
+    "601969": {
+      "name": "海南矿业",
+      "sector": "钢铁",
+      "current_market_cap": 15018000000.0,
+      "current_pe": 17.46,
+      "current_amount": 103000000.0
+    },
+    "000778": {
+      "name": "新兴铸管",
+      "sector": "钢铁",
+      "current_market_cap": 13043000000.0,
+      "current_pe": 22.42,
+      "current_amount": 94000000.0
+    },
+    "600295": {
+      "name": "鄂尔多斯",
+      "sector": "钢铁",
+      "current_market_cap": 29436000000.0,
+      "current_pe": 14.08,
+      "current_amount": 76000000.0
+    },
+    "000959": {
+      "name": "首钢股份",
+      "sector": "钢铁",
+      "current_market_cap": 21312000000.0,
+      "current_pe": 57.58,
+      "current_amount": 76000000.0
+    },
+    "601021": {
+      "name": "春秋航空",
+      "sector": "机场航运",
+      "current_market_cap": 43634000000.0,
+      "current_pe": 17.75,
+      "current_amount": 233000000.0
+    },
+    "600221": {
+      "name": "海航控股",
+      "sector": "机场航运",
+      "current_market_cap": 49701000000.0,
+      "current_pe": 45.86,
+      "current_amount": 225999999.99999997
+    },
+    "002928": {
+      "name": "华夏航空",
+      "sector": "机场航运",
+      "current_market_cap": 8666000000.0,
+      "current_pe": 51.85,
+      "current_amount": 128000000.0
+    },
+    "600004": {
+      "name": "白云机场",
+      "sector": "机场航运",
+      "current_market_cap": 19218000000.0,
+      "current_pe": 22.72,
+      "current_amount": 107000000.0
+    },
+    "000099": {
+      "name": "中信海直",
+      "sector": "机场航运",
+      "current_market_cap": 9077000000.0,
+      "current_pe": 51.64,
+      "current_amount": 84000000.0
+    },
+    "603885": {
+      "name": "吉祥航空",
+      "sector": "机场航运",
+      "current_market_cap": 22623000000.0,
+      "current_pe": 51.81,
+      "current_amount": 78000000.0
+    },
+    "000089": {
+      "name": "深圳机场",
+      "sector": "机场航运",
+      "current_market_cap": 13638000000.0,
+      "current_pe": 11.39,
+      "current_amount": 67000000.00000001
+    },
+    "600897": {
+      "name": "厦门空港",
+      "sector": "机场航运",
+      "current_market_cap": 5858000000.0,
+      "current_pe": 10.97,
+      "current_amount": 21000000.0
+    },
+    "603067": {
+      "name": "振华股份",
+      "sector": "化学原料",
+      "current_market_cap": 15730000000.000002,
+      "current_pe": 28.55,
+      "current_amount": 986999999.9999999
+    },
+    "301069": {
+      "name": "凯盛新材",
+      "sector": "化学原料",
+      "current_market_cap": 8100000000.0,
+      "current_pe": 52.28,
+      "current_amount": 572000000.0
+    },
+    "600722": {
+      "name": "金牛化工",
+      "sector": "化学原料",
+      "current_market_cap": 7613000000.0,
+      "current_pe": 112.8,
+      "current_amount": 425000000.0
+    },
+    "301190": {
+      "name": "善水科技",
+      "sector": "化学原料",
+      "current_market_cap": 5237000000.0,
+      "current_pe": 36.28,
+      "current_amount": 304000000.0
+    },
+    "600367": {
+      "name": "红星发展",
+      "sector": "化学原料",
+      "current_market_cap": 8859000000.0,
+      "current_pe": 43.46,
+      "current_amount": 276000000.0
+    },
+    "000830": {
+      "name": "鲁西化工",
+      "sector": "化学原料",
+      "current_market_cap": 19308000000.0,
+      "current_pe": 12.86,
+      "current_amount": 231999999.99999997
+    },
+    "000683": {
+      "name": "博源化工",
+      "sector": "化学原料",
+      "current_market_cap": 19757000000.0,
+      "current_pe": 14.51,
+      "current_amount": 224000000.00000003
+    },
+    "603938": {
+      "name": "三孚股份",
+      "sector": "化学原料",
+      "current_market_cap": 11310000000.0,
+      "current_pe": 47.92,
+      "current_amount": 215000000.0
+    },
+    "601216": {
+      "name": "君正集团",
+      "sector": "化学原料",
+      "current_market_cap": 38393000000.0,
+      "current_pe": 12.17,
+      "current_amount": 187000000.0
+    },
+    "601678": {
+      "name": "滨化股份",
+      "sector": "化学原料",
+      "current_market_cap": 8889000000.0,
+      "current_pe": 21.93,
+      "current_amount": 166000000.0
+    },
+    "002222": {
+      "name": "福晶科技",
+      "sector": "光学光电子",
+      "current_market_cap": 23735000000.0,
+      "current_pe": 55.15,
+      "current_amount": 1604000000.0
+    },
+    "002724": {
+      "name": "海洋王",
+      "sector": "光学光电子",
+      "current_market_cap": 7370000000.0,
+      "current_pe": 120.18,
+      "current_amount": 955000000.0000001
+    },
+    "300296": {
+      "name": "利亚德",
+      "sector": "光学光电子",
+      "current_market_cap": 12354000000.0,
+      "current_pe": 86.74,
+      "current_amount": 828999999.9999999
+    },
+    "002273": {
+      "name": "水晶光电",
+      "sector": "光学光电子",
+      "current_market_cap": 31952999999.999996,
+      "current_pe": 23.36,
+      "current_amount": 703000000.0
+    },
+    "603297": {
+      "name": "永新光学",
+      "sector": "光学光电子",
+      "current_market_cap": 12800000000.0,
+      "current_pe": 62.23,
+      "current_amount": 642000000.0
+    },
+    "300331": {
+      "name": "苏大维格",
+      "sector": "光学光电子",
+      "current_market_cap": 7441000000.0,
+      "current_pe": 87.86,
+      "current_amount": 397000000.0
+    },
+    "001399": {
+      "name": "惠科股份",
+      "sector": "光学光电子",
+      "current_market_cap": 6906000000.0,
+      "current_pe": 34.41,
+      "current_amount": 338000000.0
+    },
+    "600552": {
+      "name": "凯盛科技",
+      "sector": "光学光电子",
+      "current_market_cap": 11647000000.0,
+      "current_pe": 67.61,
+      "current_amount": 330000000.0
+    },
+    "600707": {
+      "name": "彩虹股份",
+      "sector": "光学光电子",
+      "current_market_cap": 24073000000.0,
+      "current_pe": 145.43,
+      "current_amount": 319000000.0
+    },
+    "002745": {
+      "name": "木林森",
+      "sector": "光学光电子",
+      "current_market_cap": 10631000000.0,
+      "current_pe": 12.52,
+      "current_amount": 314000000.0
+    },
+    "603686": {
+      "name": "福龙马",
+      "sector": "环境治理",
+      "current_market_cap": 5650000000.0,
+      "current_pe": 33.36,
+      "current_amount": 701000000.0
+    },
+    "300692": {
+      "name": "中赋科技",
+      "sector": "环境治理",
+      "current_market_cap": 5159000000.0,
+      "current_pe": 56.44,
+      "current_amount": 593000000.0
+    },
+    "603588": {
+      "name": "高能时代",
+      "sector": "环境治理",
+      "current_market_cap": 16313999999.999998,
+      "current_pe": 10.17,
+      "current_amount": 329000000.0
+    },
+    "002645": {
+      "name": "华宏科技",
+      "sector": "环境治理",
+      "current_market_cap": 9074000000.0,
+      "current_pe": 16.04,
+      "current_amount": 324000000.0
+    },
+    "600461": {
+      "name": "洪城环境",
+      "sector": "环境治理",
+      "current_market_cap": 11764000000.0,
+      "current_pe": 9.92,
+      "current_amount": 218000000.00000003
+    },
+    "301265": {
+      "name": "华新科技",
+      "sector": "环境治理",
+      "current_market_cap": 5757000000.0,
+      "current_pe": 98.17,
+      "current_amount": 208000000.0
+    },
+    "002549": {
+      "name": "凯美特气",
+      "sector": "环境治理",
+      "current_market_cap": 7678000000.0,
+      "current_pe": 325.29,
+      "current_amount": 202000000.0
+    },
+    "301127": {
+      "name": "武汉天源",
+      "sector": "环境治理",
+      "current_market_cap": 8448999999.999999,
+      "current_pe": 43.17,
+      "current_amount": 192000000.0
+    },
+    "600008": {
+      "name": "首创环保",
+      "sector": "环境治理",
+      "current_market_cap": 20333000000.0,
+      "current_pe": 12.47,
+      "current_amount": 183000000.0
+    },
+    "000598": {
+      "name": "兴蓉环境",
+      "sector": "环境治理",
+      "current_market_cap": 21988000000.0,
+      "current_pe": 9.13,
+      "current_amount": 166000000.0
+    },
+    "300017": {
+      "name": "网宿科技",
+      "sector": "IT服务",
+      "current_market_cap": 36207000000.0,
+      "current_pe": 49.61,
+      "current_amount": 1206000000.0
+    },
+    "000034": {
+      "name": "神州数码",
+      "sector": "IT服务",
+      "current_market_cap": 18528000000.0,
+      "current_pe": 21.33,
+      "current_amount": 1019000000.0
+    },
+    "300339": {
+      "name": "润和软件",
+      "sector": "IT服务",
+      "current_market_cap": 23766000000.0,
+      "current_pe": 237.33,
+      "current_amount": 590000000.0
+    },
+    "300496": {
+      "name": "中科创达",
+      "sector": "IT服务",
+      "current_market_cap": 20398000000.0,
+      "current_pe": 56.98,
+      "current_amount": 513000000.0
+    },
+    "600845": {
+      "name": "宝信软件",
+      "sector": "IT服务",
+      "current_market_cap": 35831000000.0,
+      "current_pe": 36.49,
+      "current_amount": 504000000.0
+    },
+    "301316": {
+      "name": "慧博云通",
+      "sector": "IT服务",
+      "current_market_cap": 12191000000.0,
+      "current_pe": 212.73,
+      "current_amount": 448000000.00000006
+    },
+    "300440": {
+      "name": "运达科技",
+      "sector": "IT服务",
+      "current_market_cap": 8138000000.0,
+      "current_pe": 343.42,
+      "current_amount": 374000000.0
+    },
+    "301248": {
+      "name": "杰创智能",
+      "sector": "IT服务",
+      "current_market_cap": 5078000000.0,
+      "current_pe": 122.01,
+      "current_amount": 212000000.0
+    },
+    "600728": {
+      "name": "佳都科技",
+      "sector": "IT服务",
+      "current_market_cap": 10023000000.0,
+      "current_pe": 253.5,
+      "current_amount": 171000000.0
+    },
+    "300872": {
+      "name": "天阳科技",
+      "sector": "IT服务",
+      "current_market_cap": 6001000000.0,
+      "current_pe": 75.24,
+      "current_amount": 166000000.0
+    },
+    "301209": {
+      "name": "联合化学",
+      "sector": "化学制品",
+      "current_market_cap": 6443000000.000001,
+      "current_pe": 8308.54,
+      "current_amount": 484000000.0
+    },
+    "002497": {
+      "name": "雅化集团",
+      "sector": "化学制品",
+      "current_market_cap": 13213000000.0,
+      "current_pe": 7.24,
+      "current_amount": 469000000.00000006
+    },
+    "002683": {
+      "name": "广东宏大",
+      "sector": "化学制品",
+      "current_market_cap": 23533000000.0,
+      "current_pe": 27.86,
+      "current_amount": 400000000.0
+    },
+    "002430": {
+      "name": "杭氧股份",
+      "sector": "化学制品",
+      "current_market_cap": 24928000000.0,
+      "current_pe": 18.94,
+      "current_amount": 305000000.0
+    },
+    "002246": {
+      "name": "北化股份",
+      "sector": "化学制品",
+      "current_market_cap": 10723000000.0,
+      "current_pe": 26.14,
+      "current_amount": 274000000.0
+    },
+    "600352": {
+      "name": "浙江龙盛",
+      "sector": "化学制品",
+      "current_market_cap": 35169000000.0,
+      "current_pe": 15.99,
+      "current_amount": 254000000.0
+    },
+    "603379": {
+      "name": "三美股份",
+      "sector": "化学制品",
+      "current_market_cap": 28686000000.0,
+      "current_pe": 13.21,
+      "current_amount": 229000000.0
+    },
+    "300910": {
+      "name": "瑞丰新材",
+      "sector": "化学制品",
+      "current_market_cap": 6259000000.0,
+      "current_pe": 13.28,
+      "current_amount": 212000000.0
+    },
+    "600873": {
+      "name": "梅花生物",
+      "sector": "化学制品",
+      "current_market_cap": 19181000000.0,
+      "current_pe": 20.2,
+      "current_amount": 178000000.0
+    },
+    "002597": {
+      "name": "金禾实业",
+      "sector": "化学制品",
+      "current_market_cap": 12033000000.0,
+      "current_pe": 25.32,
+      "current_amount": 162000000.0
+    },
+    "300199": {
+      "name": "翰宇药业",
+      "sector": "化学制药",
+      "current_market_cap": 16972000000.0,
+      "current_pe": 34.58,
+      "current_amount": 886999999.9999999
+    },
+    "000766": {
+      "name": "通化金马",
+      "sector": "化学制药",
+      "current_market_cap": 15933000000.000002,
+      "current_pe": 6064.52,
+      "current_amount": 810000000.0
+    },
+    "000963": {
+      "name": "华东医药",
+      "sector": "化学制药",
+      "current_market_cap": 45421000000.0,
+      "current_pe": 12.29,
+      "current_amount": 492000000.0
+    },
+    "600521": {
+      "name": "华海药业",
+      "sector": "化学制药",
+      "current_market_cap": 25193000000.0,
+      "current_pe": 17.83,
+      "current_amount": 293000000.0
+    },
+    "600196": {
+      "name": "复星医药",
+      "sector": "化学制药",
+      "current_market_cap": 47730000000.0,
+      "current_pe": 16.92,
+      "current_amount": 254000000.0
+    },
+    "002262": {
+      "name": "恩华药业",
+      "sector": "化学制药",
+      "current_market_cap": 20000000000.0,
+      "current_pe": 15.0,
+      "current_amount": 252000000.0
+    },
+    "000513": {
+      "name": "丽珠集团",
+      "sector": "化学制药",
+      "current_market_cap": 17978000000.0,
+      "current_pe": 16.37,
+      "current_amount": 231999999.99999997
+    },
+    "300558": {
+      "name": "贝达药业",
+      "sector": "化学制药",
+      "current_market_cap": 18964000000.0,
+      "current_pe": 51.25,
+      "current_amount": 231999999.99999997
+    },
+    "002294": {
+      "name": "信立泰",
+      "sector": "化学制药",
+      "current_market_cap": 33047000000.000004,
+      "current_pe": 38.48,
+      "current_amount": 221000000.0
+    },
+    "300497": {
+      "name": "富祥股份",
+      "sector": "化学制药",
+      "current_market_cap": 6206000000.0,
+      "current_pe": 13.64,
+      "current_amount": 202999999.99999997
+    }
+  },
+  "industry_sizes": {
+    "保险": 0,
+    "白酒": 9,
+    "厨卫电器": 2,
+    "电机": 8,
+    "包装印刷": 9,
+    "白色家电": 12,
+    "多元金融": 19,
+    "非金属材料": 6,
+    "风电设备": 9,
+    "电子化学品": 16,
+    "电池": 36,
+    "工程机械": 12,
+    "房地产": 17,
+    "贵金属": 9,
+    "服装家纺": 16,
+    "电力": 56,
+    "纺织制造": 12,
+    "轨交设备": 4,
+    "半导体": 18,
+    "电网设备": 26,
+    "公路铁路运输": 19,
+    "港口航运": 18,
+    "光伏设备": 12,
+    "互联网电商": 8,
+    "黑色家电": 5,
+    "环保设备": 3,
+    "化学纤维": 8,
+    "工业金属": 31,
+    "钢铁": 15,
+    "机场航运": 8,
+    "化学原料": 22,
+    "光学光电子": 23,
+    "军工装备": 0,
+    "军工电子": 0,
+    "环境治理": 27,
+    "计算机设备": 0,
+    "家居用品": 0,
+    "IT服务": 20,
+    "金属新材料": 0,
+    "教育": 0,
+    "化学制品": 24,
+    "化学制药": 34,
+    "建筑材料": 0,
+    "零售": 0,
+    "美容护理": 0,
+    "旅游及酒店": 0,
+    "建筑装饰": 0,
+    "贸易": 0,
+    "农产品加工": 0,
+    "煤炭开采加工": 0,
+    "农化制品": 0,
+    "汽车整车": 0,
+    "汽车服务及其他": 0,
+    "能源金属": 0,
+    "汽车零部件": 0,
+    "其他电源设备": 0,
+    "其他电子": 0,
+    "燃气": 0,
+    "其他社会服务": 0,
+    "食品加工制造": 0,
+    "塑料制品": 0,
+    "生物制品": 0,
+    "软件开发": 0,
+    "石油加工贸易": 0,
+    "通信设备": 0,
+    "通信服务": 0,
+    "通用设备": 0,
+    "小家电": 0,
+    "消费电子": 0,
+    "文化传媒": 0,
+    "小金属": 0,
+    "物流": 0,
+    "元件": 0,
+    "医疗服务": 0,
+    "医疗器械": 0,
+    "橡胶制品": 0,
+    "饮料制造": 0,
+    "油气开采及服务": 0,
+    "游戏": 0,
+    "银行": 0,
+    "影视院线": 0,
+    "医药商业": 0,
+    "养殖业": 0,
+    "综合": 0,
+    "自动化设备": 0,
+    "证券": 0,
+    "专用设备": 0,
+    "造纸": 0,
+    "中药": 0,
+    "种植业与林业": 0
+  },
+  "failures": [
+    {
+      "industry": "军工装备",
+      "error": "RuntimeError: 401 Client Error: Unauthorized for url: https://q.10jqka.com.cn/thshy/detail/code/881166/"
+    },
+    {
+      "industry": "军工电子",
+      "error": "RuntimeError: 401 Client Error: Unauthorized for url: https://q.10jqka.com.cn/thshy/detail/code/881276/"
+    },
+    {
+      "industry": "计算机设备",
+      "error": "RuntimeError: 401 Client Error: Unauthorized for url: https://q.10jqka.com.cn/thshy/detail/code/881130/"
+    },
+    {
+      "industry": "家居用品",
+      "error": "RuntimeError: 401 Client Error: Unauthorized for url: https://q.10jqka.com.cn/thshy/detail/code/881139/"
+    },
+    {
+      "industry": "金属新材料",
+      "error": "RuntimeError: 401 Client Error: Unauthorized for url: https://q.10jqka.com.cn/thshy/detail/code/881114/"
+    },
+    {
+      "industry": "教育",
+      "error": "RuntimeError: 401 Client Error: Unauthorized for url: https://q.10jqka.com.cn/thshy/detail/code/881178/"
+    },
+    {
+      "industry": "建筑材料",
+      "error": "RuntimeError: 401 Client Error: Unauthorized for url: https://q.10jqka.com.cn/thshy/detail/code/881115/"
+    },
+    {
+      "industry": "零售",
+      "error": "RuntimeError: 401 Client Error: Unauthorized for url: https://q.10jqka.com.cn/thshy/detail/code/881158/"
+    },
+    {
+      "industry": "美容护理",
+      "error": "RuntimeError: 403 Client Error: Forbidden for url: https://q.10jqka.com.cn/thshy/detail/code/881182/"
+    },
+    {
+      "industry": "旅游及酒店",
+      "error": "RuntimeError: 403 Client Error: Forbidden for url: https://q.10jqka.com.cn/thshy/detail/code/881160/"
+    },
+    {
+      "industry": "建筑装饰",
+      "error": "RuntimeError: 403 Client Error: Forbidden for url: https://q.10jqka.com.cn/thshy/detail/code/881116/"
+    },
+    {
+      "industry": "贸易",
+      "error": "RuntimeError: 403 Client Error: Forbidden for url: https://q.10jqka.com.cn/thshy/detail/code/881159/"
+    },
+    {
+      "industry": "农产品加工",
+      "error": "RuntimeError: 403 Client Error: Forbidden for url: https://q.10jqka.com.cn/thshy/detail/code/881103/"
+    },
+    {
+      "industry": "煤炭开采加工",
+      "error": "RuntimeError: 403 Client Error: Forbidden for url: https://q.10jqka.com.cn/thshy/detail/code/881105/"
+    },
+    {
+      "industry": "农化制品",
+      "error": "RuntimeError: 403 Client Error: Forbidden for url: https://q.10jqka.com.cn/thshy/detail/code/881263/"
+    },
+    {
+      "industry": "汽车整车",
+      "error": "RuntimeError: 403 Client Error: Forbidden for url: https://q.10jqka.com.cn/thshy/detail/code/881125/"
+    },
+    {
+      "industry": "汽车服务及其他",
+      "error": "RuntimeError: 403 Client Error: Forbidden for url: https://q.10jqka.com.cn/thshy/detail/code/881128/"
+    },
+    {
+      "industry": "能源金属",
+      "error": "RuntimeError: 403 Client Error: Forbidden for url: https://q.10jqka.com.cn/thshy/detail/code/881267/"
+    },
+    {
+      "industry": "汽车零部件",
+      "error": "RuntimeError: 403 Client Error: Forbidden for url: https://q.10jqka.com.cn/thshy/detail/code/881126/"
+    },
+    {
+      "industry": "其他电源设备",
+      "error": "RuntimeError: 403 Client Error: Forbidden for url: https://q.10jqka.com.cn/thshy/detail/code/881282/"
+    },
+    {
+      "industry": "其他电子",
+      "error": "RuntimeError: 403 Client Error: Forbidden for url: https://q.10jqka.com.cn/thshy/detail/code/881123/"
+    },
+    {
+      "industry": "燃气",
+      "error": "RuntimeError: 403 Client Error: Forbidden for url: https://q.10jqka.com.cn/thshy/detail/code/881146/"
+    },
+    {
+      "industry": "其他社会服务",
+      "error": "RuntimeError: 403 Client Error: Forbidden for url: https://q.10jqka.com.cn/thshy/detail/code/881179/"
+    },
+    {
+      "industry": "食品加工制造",
+      "error": "RuntimeError: 403 Client Error: Forbidden for url: https://q.10jqka.com.cn/thshy/detail/code/881134/"
+    },
+    {
+      "industry": "塑料制品",
+      "error": "RuntimeError: 403 Client Error: Forbidden for url: https://q.10jqka.com.cn/thshy/detail/code/881265/"
+    },
+    {
+      "industry": "生物制品",
+      "error": "RuntimeError: 403 Client Error: Forbidden for url: https://q.10jqka.com.cn/thshy/detail/code/881142/"
+    },
+    {
+      "industry": "软件开发",
+      "error": "RuntimeError: 403 Client Error: Forbidden for url: https://q.10jqka.com.cn/thshy/detail/code/881272/page/2/"
+    },
+    {
+      "industry": "石油加工贸易",
+      "error": "RuntimeError: 403 Client Error: Forbidden for url: https://q.10jqka.com.cn/thshy/detail/code/881180/"
+    },
+    {
+      "industry": "通信设备",
+      "error": "RuntimeError: 403 Client Error: Forbidden for url: https://q.10jqka.com.cn/thshy/detail/code/881129/"
+    },
+    {
+      "industry": "通信服务",
+      "error": "RuntimeError: 403 Client Error: Forbidden for url: https://q.10jqka.com.cn/thshy/detail/code/881162/"
+    },
+    {
+      "industry": "通用设备",
+      "error": "RuntimeError: HTTPSConnectionPool(host='q.10jqka.com.cn', port=443): Max retries exceeded with url: /thshy/detail/code/881117/ (Caused by SSLError(SSLEOFError(8, '[SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1006)')))"
+    },
+    {
+      "industry": "小家电",
+      "error": "RuntimeError: 403 Client Error: Forbidden for url: https://q.10jqka.com.cn/thshy/detail/code/881173/"
+    },
+    {
+      "industry": "消费电子",
+      "error": "RuntimeError: 403 Client Error: Forbidden for url: https://q.10jqka.com.cn/thshy/detail/code/881124/"
+    },
+    {
+      "industry": "文化传媒",
+      "error": "RuntimeError: 403 Client Error: Forbidden for url: https://q.10jqka.com.cn/thshy/detail/code/881164/"
+    },
+    {
+      "industry": "小金属",
+      "error": "RuntimeError: 403 Client Error: Forbidden for url: https://q.10jqka.com.cn/thshy/detail/code/881170/"
+    },
+    {
+      "industry": "物流",
+      "error": "RuntimeError: 403 Client Error: Forbidden for url: https://q.10jqka.com.cn/thshy/detail/code/881152/"
+    },
+    {
+      "industry": "元件",
+      "error": "RuntimeError: 403 Client Error: Forbidden for url: https://q.10jqka.com.cn/thshy/detail/code/881270/"
+    },
+    {
+      "industry": "医疗服务",
+      "error": "RuntimeError: 403 Client Error: Forbidden for url: https://q.10jqka.com.cn/thshy/detail/code/881175/"
+    },
+    {
+      "industry": "医疗器械",
+      "error": "RuntimeError: 403 Client Error: Forbidden for url: https://q.10jqka.com.cn/thshy/detail/code/881144/"
+    },
+    {
+      "industry": "橡胶制品",
+      "error": "RuntimeError: 403 Client Error: Forbidden for url: https://q.10jqka.com.cn/thshy/detail/code/881266/"
+    },
+    {
+      "industry": "饮料制造",
+      "error": "RuntimeError: 403 Client Error: Forbidden for url: https://q.10jqka.com.cn/thshy/detail/code/881133/"
+    },
+    {
+      "industry": "油气开采及服务",
+      "error": "RuntimeError: 403 Client Error: Forbidden for url: https://q.10jqka.com.cn/thshy/detail/code/881107/"
+    },
+    {
+      "industry": "游戏",
+      "error": "RuntimeError: 403 Client Error: Forbidden for url: https://q.10jqka.com.cn/thshy/detail/code/881275/"
+    },
+    {
+      "industry": "银行",
+      "error": "RuntimeError: 403 Client Error: Forbidden for url: https://q.10jqka.com.cn/thshy/detail/code/881155/"
+    },
+    {
+      "industry": "影视院线",
+      "error": "RuntimeError: 403 Client Error: Forbidden for url: https://q.10jqka.com.cn/thshy/detail/code/881274/"
+    },
+    {
+      "industry": "医药商业",
+      "error": "RuntimeError: 403 Client Error: Forbidden for url: https://q.10jqka.com.cn/thshy/detail/code/881143/"
+    },
+    {
+      "industry": "养殖业",
+      "error": "RuntimeError: 403 Client Error: Forbidden for url: https://q.10jqka.com.cn/thshy/detail/code/881102/"
+    },
+    {
+      "industry": "综合",
+      "error": "RuntimeError: 403 Client Error: Forbidden for url: https://q.10jqka.com.cn/thshy/detail/code/881165/"
+    },
+    {
+      "industry": "自动化设备",
+      "error": "RuntimeError: 403 Client Error: Forbidden for url: https://q.10jqka.com.cn/thshy/detail/code/881171/"
+    },
+    {
+      "industry": "证券",
+      "error": "RuntimeError: 403 Client Error: Forbidden for url: https://q.10jqka.com.cn/thshy/detail/code/881157/"
+    },
+    {
+      "industry": "专用设备",
+      "error": "RuntimeError: 403 Client Error: Forbidden for url: https://q.10jqka.com.cn/thshy/detail/code/881118/"
+    },
+    {
+      "industry": "造纸",
+      "error": "RuntimeError: 403 Client Error: Forbidden for url: https://q.10jqka.com.cn/thshy/detail/code/881137/"
+    },
+    {
+      "industry": "中药",
+      "error": "RuntimeError: 403 Client Error: Forbidden for url: https://q.10jqka.com.cn/thshy/detail/code/881141/"
+    },
+    {
+      "industry": "种植业与林业",
+      "error": "RuntimeError: 403 Client Error: Forbidden for url: https://q.10jqka.com.cn/thshy/detail/code/881101/"
+    }
+  ]
+}

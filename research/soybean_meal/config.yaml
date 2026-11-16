@@ -1,0 +1,194 @@
+# 豆粕（M）多模型日频信号系统配置
+#
+# 说明：
+# - 所有模型在「交易日收盘前（默认 14:45）」基于截至该时点的行情给出 4 类信号：
+#   空仓信号 / 做多信号 / 做空信号 / 持仓不动信号。
+# - 回测使用日线，信号在 T 日收盘（或 14:45 盘中价）产生，T+1 开盘成交（保守口径）。
+# - 金额单位：元；价格单位：元/吨；1 手 = 10 吨。
+
+symbol: M0
+name: 豆粕
+exchange: DCE
+timezone: Asia/Shanghai
+
+data:
+  # 主数据模式：
+  #   self_built_continuous = 用真实合约自建后复权主连（推荐，已剔除换月跳空与异常价）
+  #   raw_main              = 直接使用新浪主连原始数据（含换月跳空，仅作兼容）
+  mode: self_built_continuous
+  adjust_mode: ratio                     # 换月复权方式：difference（价差法，默认）/ ratio（比率法）
+  daily_csv: data/raw/M0_daily.csv            # 原始新浪主连（兼容 / 对照）
+  continuous_csv: data/raw/M_continuous.csv   # 自建后复权主连
+  contract_cache_dir: data/raw/contracts      # 各真实合约日线缓存
+  rolls_csv: data/raw/M_rolls.csv             # 换月记录（审计用）
+  intraday_5m_csv: data/raw/M0_5m_cache.csv
+  cross_daily:
+    A0: data/raw/A0_daily.csv      # 豆一（大豆）
+    Y0: data/raw/Y0_daily.csv      # 豆油
+    B0: data/raw/B0_daily.csv      # 豆二
+  refresh_on_daily_run: true
+  refresh_lookback_days: 15
+  intraday_refresh: true
+  source: akshare.futures_main_sina / futures_zh_daily_sina
+
+contract:
+  multiplier: 10          # 合约乘数：10 吨/手
+  tick_size: 1.0          # 最小变动价位：1 元/吨
+  fee_rate_side: 0.000001 # 单边手续费率（按成交额）
+  fee_fixed_side: 0.0     # 单边固定手续费（元/手）
+  margin_rate: 0.07       # 保证金率（交易所+期货公司，取 7% 的保守近似）
+  slippage_ticks: 0.5     # 单边滑点（跳）
+
+account:
+  capital: 50000          # 初始权益（元）
+  lots: 1                 # 固定手数（1 手），便于跨模型对比
+
+evaluation:
+  start: "2019-01-02"     # 绩效统计起点（指标预热之后的样本内起点）
+  is_end: "2022-12-31"    # 样本内（参数标定）截止
+  oos_start: "2023-01-02" # 样本外起点
+  ml_start: "2021-01-04"  # 机器学习 walk-forward 预测起点（此前仅用于训练）
+  risk_free: 0.0
+
+signal:
+  decision_time: "14:45"  # 收盘前信号生成时点（豆粕日盘 15:00 收盘）
+  history_days: 10        # 日报展示最近 N 个交易日的信号历史
+  min_score: 0.35         # 综合信号触发阈值（|加权得分| ≥ 阈值才开仓）
+
+models:
+  trend:
+    enabled: true
+    params:
+      ema_fast: 20
+      ema_slow: 60
+      adx_min: 20.0
+      chand_mult: 3.0
+      slope_n: 20
+      min_hold: 0
+  swing:
+    enabled: true
+    params:
+      entry: 25
+      exit: 8
+      atr_stop: 2.5
+      max_hold: 20
+      trend_ma: 60
+      adx_min: 15.0
+  oscillation:
+    enabled: true
+    params:
+      boll_n: 20
+      boll_k: 1.5
+      rsi_n: 14
+      rsi_low: 40.0
+      rsi_high: 60.0
+      adx_max: 25.0
+      atr_stop: 2.5
+      max_hold: 5
+  ml_svm:
+    enabled: true
+    params:
+      horizon: 10                  # 标签远期周期（v2 调参：5→10，OOS 方向命中率提升）
+      threshold: 0.003             # ATR 归一化方向阈值（v2：0.004→0.003，IS 准确率更高）
+      train_min: 600
+      train_window: 500            # 滚动训练窗口（v2：250→500）
+      retrain_days: 63
+      embargo: 6
+      C: 1.0
+      gamma: 0.01
+      temperature: 1.0
+      class_weight: null
+      enter_score: 0.22
+      exit_score: 0.05
+      min_hold: 4
+      force_score: 0.45
+      prob_min: 0.40
+  ml_lstm:
+    enabled: true
+    params:
+      horizon: 10
+      threshold: 0.003
+      window: 20                   # 序列长度（v2 校准：20）
+      hidden: 32
+      dropout: 0.3
+      epochs: 20
+      batch_size: 64
+      lr: 0.001
+      retrain_days: 126
+      embargo: 6
+      train_min: 700
+      train_window: 500
+      enter_score: 0.12
+      exit_score: 0.05
+      min_hold: 3
+      force_score: 0.45
+      prob_min: 0.32
+  ml_gbdt:
+    enabled: true
+    params:
+      horizon: 10
+      threshold: 0.003
+      train_min: 600
+      train_window: 500
+      retrain_days: 63
+      embargo: 6
+      n_estimators: 200
+      max_depth: 3
+      learning_rate: 0.03
+      subsample: 0.85
+      colsample_bytree: 0.85
+      min_child_weight: 10.0
+      enter_score: 0.30
+      exit_score: 0.05
+      min_hold: 6
+      force_score: 0.45
+      prob_min: 0.46
+  ml_rf:
+    enabled: true
+    params:
+      horizon: 10
+      threshold: 0.003
+      train_min: 600
+      train_window: 500
+      retrain_days: 63
+      embargo: 6
+      n_estimators: 300
+      max_depth: 3
+      min_samples_leaf: 50
+      max_features: sqrt
+      enter_score: 0.17
+      exit_score: 0.05
+      min_hold: 5
+      force_score: 0.45
+      prob_min: 0.36
+
+ensemble:
+  enabled: true
+  # 综合信号只纳入规则模型：机器学习模型经 v2 调参后 OOS 方向命中率提升（GBDT/LSTM 转正），
+  # 但 SVM/RF 样本外交易仍为负、整体证据不稳定，暂不纳入综合；权重为 0，仅作独立观察信号。
+  # 趋势行情权重（ADX(14) >= adx_trend）
+  trend_weights:
+    trend: 0.45
+    swing: 0.40
+    oscillation: 0.15
+    ml_svm: 0.0
+    ml_lstm: 0.0
+    ml_gbdt: 0.0
+    ml_rf: 0.0
+  # 震荡行情权重
+  range_weights:
+    trend: 0.15
+    swing: 0.35
+    oscillation: 0.50
+    ml_svm: 0.0
+    ml_lstm: 0.0
+    ml_gbdt: 0.0
+    ml_rf: 0.0
+  adx_trend: 23.0
+  enter_threshold: 0.35
+  min_agree: 2
+
+report:
+  output_dir: output
+  title: 豆粕（M）多模型信号日报
+  top_n_history: 10

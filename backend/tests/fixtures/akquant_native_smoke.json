@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "akquant_version": "0.3.84",
+  "unique_strategies": 8,
+  "passed": 8,
+  "failed": 0,
+  "cases": {
+    "1-AI 策略 09-18 235401-e679\\strategy.py": {
+      "ok": true,
+      "mode": "signals",
+      "orders": 0,
+      "trades": 0,
+      "end_market_value": 1000000.0
+    },
+    "10-个股跟随 08·趋势确认慢\\strategy.py": {
+      "ok": true,
+      "mode": "portfolio",
+      "orders": 2,
+      "trades": 1,
+      "end_market_value": 995935.7302259853
+    },
+    "13-ETF资金流 01·均衡资金流\\strategy.py": {
+      "ok": true,
+      "mode": "portfolio",
+      "orders": 6,
+      "trades": 3,
+      "end_market_value": 982483.3105565244
+    },
+    "2-汾择时策略\\strategy.py": {
+      "ok": true,
+      "mode": "signals",
+      "orders": 2,
+      "trades": 2,
+      "end_market_value": 996861.2716262715
+    },
+    "23-中证1000十日动量择时 · C1000-MOM10\\strategy.py": {
+      "ok": true,
+      "mode": "signals",
+      "orders": 14,
+      "trades": 12,
+      "end_market_value": 948620.6521546053
+    },
+    "24-豆粕多模型综合信号 · M-ENSEMBLE\\strategy.py": {
+      "ok": true,
+      "mode": "signals",
+      "orders": 0,
+      "trades": 0,
+      "end_market_value": 1000000.0
+    },
+    "25-白糖多模型综合信号 · SR-ENSEMBLE\\strategy.py": {
+      "ok": true,
+      "mode": "signals",
+      "orders": 11,
+      "trades": 3,
+      "end_market_value": 1010828.0272835533
+    },
+    "26-红利低波ETF 底仓+回撤加仓 · DIV-CORE\\strategy.py": {
+      "ok": true,
+      "mode": "weights",
+      "orders": 1,
+      "trades": 0,
+      "end_market_value": 1064367.003587641
+    }
+  }
+}

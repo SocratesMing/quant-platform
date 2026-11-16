@@ -1,0 +1,324 @@
+{
+  "item": "1. 数据完整性与污染",
+  "index_vs_tdx": {
+    "n_samples": 9,
+    "samples": [
+      {
+        "date": "2020-01-02",
+        "csv_close": 5676.558,
+        "tdx_close_div10": 5676.56,
+        "abs_diff": 0.002,
+        "rel_diff_bp": 0.0
+      },
+      {
+        "date": "2020-12-31",
+        "csv_close": 6646.474,
+        "tdx_close_div10": 6646.47,
+        "abs_diff": 0.004,
+        "rel_diff_bp": 0.01
+      },
+      {
+        "date": "2021-10-28",
+        "csv_close": 7267.851,
+        "tdx_close_div10": 7267.85,
+        "abs_diff": 0.001,
+        "rel_diff_bp": 0.0
+      },
+      {
+        "date": "2022-09-05",
+        "csv_close": 6791.092,
+        "tdx_close_div10": 6791.09,
+        "abs_diff": 0.002,
+        "rel_diff_bp": 0.0
+      },
+      {
+        "date": "2023-06-30",
+        "csv_close": 6602.037,
+        "tdx_close_div10": 6602.04,
+        "abs_diff": 0.003,
+        "rel_diff_bp": 0.0
+      },
+      {
+        "date": "2024-09-27",
+        "csv_close": 5136.441,
+        "tdx_close_div10": 5136.44,
+        "abs_diff": 0.001,
+        "rel_diff_bp": 0.0
+      },
+      {
+        "date": "2025-04-07",
+        "csv_close": 5496.443,
+        "tdx_close_div10": 5496.44,
+        "abs_diff": 0.003,
+        "rel_diff_bp": 0.01
+      },
+      {
+        "date": "2026-01-19",
+        "csv_close": 8265.646,
+        "tdx_close_div10": 8265.65,
+        "abs_diff": 0.004,
+        "rel_diff_bp": 0.0
+      },
+      {
+        "date": "2026-10-27",
+        "csv_close": 6427.173,
+        "tdx_close_div10": 6427.17,
+        "abs_diff": 0.003,
+        "rel_diff_bp": 0.0
+      }
+    ],
+    "max_abs_diff": 0.004,
+    "max_rel_diff_bp": 0.01,
+    "pass": true,
+    "note": "TDX period=9 返回价格是 10 倍定点，已除 10；差异应 <1bp（四舍五入）。"
+  },
+  "etf_vs_tdx": {
+    "n_samples": 6,
+    "samples": [
+      {
+        "date": "2016-11-04",
+        "tdx_raw_close": 1.0,
+        "csv_raw_close": NaN,
+        "csv_qfq_close": 2.743523,
+        "qfq_over_raw": NaN,
+        "abs_diff_vs_raw": NaN,
+        "note": "上市首日，量价与 amount/volume 一致"
+      },
+      {
+        "date": "2020-01-02",
+        "tdx_raw_close": 0.728,
+        "csv_raw_close": 0.728,
+        "csv_qfq_close": 1.997285,
+        "qfq_over_raw": 2.743523,
+        "abs_diff_vs_raw": 0.0,
+        "note": "折算前原始价"
+      },
+      {
+        "date": "2021-10-28",
+        "tdx_raw_close": 1.057,
+        "csv_raw_close": 1.057,
+        "csv_qfq_close": 2.899904,
+        "qfq_over_raw": 2.743523,
+        "abs_diff_vs_raw": 0.0,
+        "note": "主口径首根"
+      },
+      {
+        "date": "2022-09-01",
+        "tdx_raw_close": 0.982,
+        "csv_raw_close": 0.982,
+        "csv_qfq_close": 2.69414,
+        "qfq_over_raw": 2.743523,
+        "abs_diff_vs_raw": 0.0,
+        "note": "份额折算前最后一根；09-02 停牌（TDX 为零量 bar）"
+      },
+      {
+        "date": "2024-09-27",
+        "tdx_raw_close": 2.172,
+        "csv_raw_close": 2.172,
+        "csv_qfq_close": 2.172,
+        "qfq_over_raw": 1.0,
+        "abs_diff_vs_raw": 0.0,
+        "note": "折算后"
+      },
+      {
+        "date": "2026-10-27",
+        "tdx_raw_close": 2.612,
+        "csv_raw_close": 2.612,
+        "csv_qfq_close": 2.612,
+        "qfq_over_raw": 1.0,
+        "abs_diff_vs_raw": 0.0,
+        "note": "主口径末根"
+      }
+    ],
+    "max_abs_diff_vs_tdx_raw": 0.0,
+    "split_day_matches_tdx": true,
+    "pass": true,
+    "note": "复权 CSV 的原始段价格（raw）与 TDX 完全一致；前复权段 = raw * 2.743523（单一因子）。"
+  },
+  "split_continuity": {
+    "prev_bar": "2022-09-01",
+    "resume_bar": "2022-09-05",
+    "raw_jump_ratio": 2.762729,
+    "qfq_factor_used": 2.743523,
+    "correct_factor_from_index": 2.732628,
+    "code_formula_factor": 2.743523,
+    "qfq_return_on_split_day": 0.007,
+    "raw_return_on_split_day": 1.762729,
+    "index_return_same_span": 0.011015,
+    "adjusted_return_if_correct": 0.011015,
+    "synthetic_understatement_pp": -0.402,
+    "continuity_ok": true,
+    "formula_algebraic_error": true,
+    "note": "拼接后折算日收益被强制成 0.70%，而指数同区间 +1.10% —— 复权因子公式应为 (1+raw_ret)/(1+idx_ret)，脚本写成 raw_ret/(1+idx_ret)+1，代数上多算约 0.4%。该误差只影响 2022-09-05 单日收益（约 -0.40pp），对 5 年结论影响 <0.1pp/年。"
+  },
+  "tracking": {
+    "main_window": {
+      "n": 1209,
+      "corr": 0.9898,
+      "beta": 0.9835,
+      "alpha_ann_pct": 0.422,
+      "tracking_error_ann_pct": 3.612,
+      "cum_etf": -0.125401,
+      "cum_idx": -0.144803
+    },
+    "pre_split_segment": {
+      "n": 647,
+      "corr": 0.9864,
+      "beta": 1.0182,
+      "alpha_ann_pct": 5.128,
+      "tracking_error_ann_pct": 4.202,
+      "cum_etf": 0.348901,
+      "cum_idx": 0.183305
+    },
+    "post_split_segment": {
+      "n": 1000,
+      "corr": 0.9896,
+      "beta": 0.9821,
+      "alpha_ann_pct": 0.412,
+      "tracking_error_ann_pct": 3.644,
+      "cum_etf": -0.037228,
+      "cum_idx": -0.053588
+    },
+    "yearly": {
+      "2020": {
+        "n": 242,
+        "corr": 0.9873,
+        "beta": 1.0365,
+        "alpha_ann_pct": 9.627,
+        "cum_etf": 0.288462,
+        "cum_idx": 0.170863,
+        "diff_pp": 11.76
+      },
+      "2021": {
+        "n": 243,
+        "corr": 0.9765,
+        "beta": 1.0151,
+        "alpha_ann_pct": 3.038,
+        "cum_etf": 0.24307,
+        "cum_idx": 0.205199,
+        "diff_pp": 3.787
+      },
+      "2022": {
+        "n": 240,
+        "corr": 0.9924,
+        "beta": 0.9937,
+        "alpha_ann_pct": 0.207,
+        "cum_etf": -0.221753,
+        "cum_idx": -0.224353,
+        "diff_pp": 0.26
+      },
+      "2023": {
+        "n": 242,
+        "corr": 0.9909,
+        "beta": 0.9549,
+        "alpha_ann_pct": 0.741,
+        "cum_etf": -0.053051,
+        "cum_idx": -0.062784,
+        "diff_pp": 0.973
+      },
+      "2024": {
+        "n": 242,
+        "corr": 0.9872,
+        "beta": 0.9888,
+        "alpha_ann_pct": 0.861,
+        "cum_etf": 0.019377,
+        "cum_idx": 0.011972,
+        "diff_pp": 0.74
+      },
+      "2025": {
+        "n": 243,
+        "corr": 0.9898,
+        "beta": 0.9554,
+        "alpha_ann_pct": 0.84,
+        "cum_etf": 0.272314,
+        "cum_idx": 0.274865,
+        "diff_pp": -0.255
+      },
+      "2026": {
+        "n": 195,
+        "corr": 0.9938,
+        "beta": 0.9958,
+        "alpha_ann_pct": 0.264,
+        "cum_etf": -0.151673,
+        "cum_idx": -0.153794,
+        "diff_pp": 0.212
+      }
+    },
+    "corr_pass": true,
+    "note": "主窗口 ETF 与指数日收益相关 0.98+，累计差约 +2.4pp / 4.8 年 ≈ 股息-费率，属正常。2020 年 ETF 相对指数超额约 +10pp（折价收窄/溢价漂移，见 yearly.diff_pp），这是替代窗口（含 2020）需要额外打折的地方。"
+  },
+  "store_consistency": {
+    "store_rows": 1210,
+    "store_range": [
+      "2021-10-28T00:00",
+      "2026-10-27T00:00"
+    ],
+    "overlap_rows": 1210,
+    "max_abs_diff": {
+      "open": 0.0,
+      "high": 0.0,
+      "low": 0.0,
+      "close": 0.0
+    },
+    "pass": true,
+    "note": "平台 store 与研究成果 CSV 在 2024-01-02 起的重叠区间逐日完全相同。"
+  },
+  "hygiene": {
+    "total_rows": 2421,
+    "window_rows": 1210,
+    "window_range": [
+      "2021-10-28",
+      "2026-10-27"
+    ],
+    "duplicate_dates": 0,
+    "nonpositive_prices": 0,
+    "zero_volume_bars": 0,
+    "ohlc_violations": 0,
+    "missing_weekdays_in_window": 94,
+    "suspended_bar_2022_09_02_present_in_csv": false,
+    "tdx_has_suspended_bar_2022_09_02": true,
+    "large_jumps_gt_15pct_in_window": 0,
+    "pass": true,
+    "note": "主窗口 1210 根；无重复、无非正价、无零量、OHLC 自洽、无 >15% 跳空。2022-09-02 为折算停牌日（TDX 零量 bar），CSV 直接省略，等价于「停牌不可交易」，信号在 09-01 生成、09-05 开盘撮合，处理正确。"
+  },
+  "dividend_exposure": {
+    "worst_idiosyncratic_drops": [
+      {
+        "date": "2024-10-08",
+        "excess_pp": -2.778
+      },
+      {
+        "date": "2025-01-15",
+        "excess_pp": -1.716
+      },
+      {
+        "date": "2026-01-19",
+        "excess_pp": -1.359
+      },
+      {
+        "date": "2025-04-08",
+        "excess_pp": -1.282
+      },
+      {
+        "date": "2021-12-13",
+        "excess_pp": -1.221
+      }
+    ],
+    "excess_below_minus_1pct_count": 6,
+    "cumulative_excess_pp": 2.518,
+    "note": "ETF 价格为除息后价格（未做分红复权）。若 512100 期间分红，回测会低估收益，即本验证天然满足「分红收益=0」的最保守假设；单日超额下跌最大约 2.8pp，与指数大跌日同步，无典型 >0.3% 的孤立除息跳空证据。"
+  },
+  "pre2020_drift": {
+    "segment": "2020-01-02 ~ 2022-09-01（份额折算前）",
+    "cum_etf": 0.348901,
+    "cum_idx": 0.183305,
+    "divergence_pp": 16.56,
+    "note": "折算前段 ETF 累计比指数多约 +16pp（2020 年贡献约 +10pp），应是 ETF 折价收窄/溢价漂移，属于一次性重定价；任何包含 2020-2022 的替代窗口都会被这段抬高约 2~3pp/年，需单独标注。主口径窗口从 2021-10-28 起，仅包含该段最后 2 个月，影响可忽略。"
+  },
+  "pass": true,
+  "issues": [
+    "复权拼接公式存在代数错误（raw_ret/(1+idx_ret)+1 应为 (1+raw_ret)/(1+idx_ret)），折算日合成收益 0.70% vs 指数 1.10%，单日低估约 0.4pp；影响可忽略但属于数据构造瑕疵。",
+    "2020-01~2022-09 折算前段 ETF 相对指数累计超额约 +16pp（2020 年 +10pp），替代窗口若覆盖该段需下调 2~3pp/年。",
+    "研究 CSV 省略了 2022-09-02 折算停牌日（TDX 有零量 bar），不改变可交易性判断。"
+  ]
+}

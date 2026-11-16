@@ -1,0 +1,114 @@
+{
+  "item": "3. 独立复算",
+  "independent_vs_main": {
+    "comparison_table": [
+      {
+        "metric": "total_return",
+        "reported_json": 0.602512,
+        "harness_rerun": 0.602512,
+        "independent": 0.602512,
+        "indie_vs_reported": 0.0
+      },
+      {
+        "metric": "annual_return",
+        "reported_json": 0.103196,
+        "harness_rerun": 0.103196,
+        "independent": 0.103196,
+        "indie_vs_reported": 0.0
+      },
+      {
+        "metric": "max_drawdown",
+        "reported_json": -0.123989,
+        "harness_rerun": -0.123989,
+        "independent": -0.123989,
+        "indie_vs_reported": 0.0
+      },
+      {
+        "metric": "sharpe_ratio",
+        "reported_json": 0.5985,
+        "harness_rerun": 0.5985,
+        "independent": 0.5988,
+        "indie_vs_reported": 0.0003
+      },
+      {
+        "metric": "trade_count",
+        "reported_json": 56,
+        "harness_rerun": 56,
+        "independent": 56,
+        "indie_vs_reported": 0.0
+      },
+      {
+        "metric": "win_rate",
+        "reported_json": 0.3393,
+        "harness_rerun": 0.3393,
+        "independent": 0.3393,
+        "indie_vs_reported": 0.0
+      },
+      {
+        "metric": "total_commission",
+        "reported_json": 38036.43,
+        "harness_rerun": 38036.43,
+        "independent": 38036.43,
+        "indie_vs_reported": 0.0
+      }
+    ],
+    "reproducibility": {
+      "harness_rerun_equals_reported": true,
+      "harness_rerun_annual": 0.103196,
+      "harness_rerun_trades": 56
+    },
+    "equity_curve_consistency": {
+      "vs_harness_rerun_max_rel_dev": 4.745215280826746e-09,
+      "vs_harness_rerun_mean_rel_dev": 2.188772900293724e-09,
+      "vs_results_csv_max_rel_dev": 4.745215280826746e-09,
+      "n_bars_compared": 1210
+    },
+    "annual_return_diff_pp": 0.0,
+    "max_drawdown_diff_pp": 0.0,
+    "trade_count_diff": 0,
+    "pass": true,
+    "note": "独立实现与主口径（平台引擎）年化/回撤差 <0.3pp 视为通过；差异来源：整手取整、最低佣金、滑点 tick 量化（1bp 在 2.9 元价位会被 0.001 tick 吃掉）。"
+  },
+  "cost_attribution": {
+    "variants": [
+      {
+        "variant": "baseline(1bp,lot100,min5)",
+        "annual_return": 0.103196,
+        "max_drawdown": -0.123989,
+        "trade_count": 56,
+        "total_commission": 38036.43
+      },
+      {
+        "variant": "no_slippage",
+        "annual_return": 0.103771,
+        "max_drawdown": -0.123991,
+        "trade_count": 56,
+        "total_commission": 38127.8
+      },
+      {
+        "variant": "no_min_commission",
+        "annual_return": 0.103196,
+        "max_drawdown": -0.123989,
+        "trade_count": 56,
+        "total_commission": 38036.43
+      },
+      {
+        "variant": "fractional_lot(1)",
+        "annual_return": 0.103206,
+        "max_drawdown": -0.124001,
+        "trade_count": 56,
+        "total_commission": 38041.57
+      },
+      {
+        "variant": "zero_cost",
+        "annual_return": 0.111114,
+        "max_drawdown": -0.123967,
+        "trade_count": 56,
+        "total_commission": 0.0
+      }
+    ],
+    "note": "零成本口径年化仅比主口径高约 1pp 量级 → 结论不是费用口径造成的。"
+  },
+  "pass": true,
+  "issues": []
+}

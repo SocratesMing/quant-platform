@@ -1,0 +1,6954 @@
+{
+  "meta": {
+    "title": "中证1000 多因子择时 v2 · 滚动 walk-forward 样本外评估",
+    "generated_at": "2026-11-07 19:44:43",
+    "seed": 20261107,
+    "window": [
+      "2021-10-28",
+      "2026-10-27"
+    ],
+    "cost": {
+      "initial_capital": 1000000.0,
+      "commission_rate": 0.0003,
+      "min_commission": 5.0,
+      "slippage_bps": 1.0,
+      "stamp_duty": 0.0,
+      "position_pct": 0.95,
+      "lot_size": 100,
+      "tick_size": 0.001
+    },
+    "rf_annual": 0.02,
+    "fold_variants": {
+      "main_train504_test126": {
+        "train": 504,
+        "test": 126,
+        "step": 126
+      },
+      "sens_train756_test63": {
+        "train": 756,
+        "test": 63,
+        "step": 63
+      },
+      "sens_train378_test63": {
+        "train": 378,
+        "test": 63,
+        "step": 63
+      }
+    },
+    "fold_calendar": {
+      "main_train504_test126": [
+        {
+          "idx": 0,
+          "train_start": "2021-10-28",
+          "train_end": "2023-11-23",
+          "test_start": "2023-11-24",
+          "test_end": "2024-06-04",
+          "ref_train_bars": 504,
+          "ref_test_bars": 126
+        },
+        {
+          "idx": 1,
+          "train_start": "2022-05-09",
+          "train_end": "2024-06-04",
+          "test_start": "2024-06-05",
+          "test_end": "2024-12-09",
+          "ref_train_bars": 504,
+          "ref_test_bars": 126
+        },
+        {
+          "idx": 2,
+          "train_start": "2022-11-11",
+          "train_end": "2024-12-09",
+          "test_start": "2024-12-10",
+          "test_end": "2025-06-19",
+          "ref_train_bars": 504,
+          "ref_test_bars": 126
+        },
+        {
+          "idx": 3,
+          "train_start": "2023-05-22",
+          "train_end": "2025-06-19",
+          "test_start": "2025-06-20",
+          "test_end": "2025-12-22",
+          "ref_train_bars": 504,
+          "ref_test_bars": 126
+        },
+        {
+          "idx": 4,
+          "train_start": "2023-11-24",
+          "train_end": "2025-12-22",
+          "test_start": "2025-12-23",
+          "test_end": "2026-07-03",
+          "ref_train_bars": 504,
+          "ref_test_bars": 126
+        },
+        {
+          "idx": 5,
+          "train_start": "2024-06-05",
+          "train_end": "2026-07-03",
+          "test_start": "2026-07-06",
+          "test_end": "2026-10-27",
+          "ref_train_bars": 504,
+          "ref_test_bars": 76
+        }
+      ],
+      "sens_train756_test63": [
+        {
+          "idx": 0,
+          "train_start": "2021-10-28",
+          "train_end": "2024-12-09",
+          "test_start": "2024-12-10",
+          "test_end": "2025-03-17",
+          "ref_train_bars": 756,
+          "ref_test_bars": 63
+        },
+        {
+          "idx": 1,
+          "train_start": "2022-01-26",
+          "train_end": "2025-03-17",
+          "test_start": "2025-03-18",
+          "test_end": "2025-06-19",
+          "ref_train_bars": 756,
+          "ref_test_bars": 63
+        },
+        {
+          "idx": 2,
+          "train_start": "2022-05-09",
+          "train_end": "2025-06-19",
+          "test_start": "2025-06-20",
+          "test_end": "2025-09-16",
+          "ref_train_bars": 756,
+          "ref_test_bars": 63
+        },
+        {
+          "idx": 3,
+          "train_start": "2022-08-05",
+          "train_end": "2025-09-16",
+          "test_start": "2025-09-17",
+          "test_end": "2025-12-22",
+          "ref_train_bars": 756,
+          "ref_test_bars": 63
+        },
+        {
+          "idx": 4,
+          "train_start": "2022-11-11",
+          "train_end": "2025-12-22",
+          "test_start": "2025-12-23",
+          "test_end": "2026-03-31",
+          "ref_train_bars": 756,
+          "ref_test_bars": 63
+        },
+        {
+          "idx": 5,
+          "train_start": "2023-02-16",
+          "train_end": "2026-03-31",
+          "test_start": "2026-04-01",
+          "test_end": "2026-07-03",
+          "ref_train_bars": 756,
+          "ref_test_bars": 63
+        },
+        {
+          "idx": 6,
+          "train_start": "2023-05-22",
+          "train_end": "2026-07-03",
+          "test_start": "2026-07-06",
+          "test_end": "2026-10-08",
+          "ref_train_bars": 756,
+          "ref_test_bars": 63
+        }
+      ],
+      "sens_train378_test63": [
+        {
+          "idx": 0,
+          "train_start": "2021-10-28",
+          "train_end": "2023-05-19",
+          "test_start": "2023-05-22",
+          "test_end": "2023-08-18",
+          "ref_train_bars": 378,
+          "ref_test_bars": 63
+        },
+        {
+          "idx": 1,
+          "train_start": "2022-01-26",
+          "train_end": "2023-08-18",
+          "test_start": "2023-08-21",
+          "test_end": "2023-11-23",
+          "ref_train_bars": 378,
+          "ref_test_bars": 63
+        },
+        {
+          "idx": 2,
+          "train_start": "2022-05-09",
+          "train_end": "2023-11-23",
+          "test_start": "2023-11-24",
+          "test_end": "2024-02-29",
+          "ref_train_bars": 378,
+          "ref_test_bars": 63
+        },
+        {
+          "idx": 3,
+          "train_start": "2022-08-05",
+          "train_end": "2024-02-29",
+          "test_start": "2024-03-01",
+          "test_end": "2024-06-04",
+          "ref_train_bars": 378,
+          "ref_test_bars": 63
+        },
+        {
+          "idx": 4,
+          "train_start": "2022-11-11",
+          "train_end": "2024-06-04",
+          "test_start": "2024-06-05",
+          "test_end": "2024-09-02",
+          "ref_train_bars": 378,
+          "ref_test_bars": 63
+        },
+        {
+          "idx": 5,
+          "train_start": "2023-02-16",
+          "train_end": "2024-09-02",
+          "test_start": "2024-09-03",
+          "test_end": "2024-12-09",
+          "ref_train_bars": 378,
+          "ref_test_bars": 63
+        },
+        {
+          "idx": 6,
+          "train_start": "2023-05-22",
+          "train_end": "2024-12-09",
+          "test_start": "2024-12-10",
+          "test_end": "2025-03-17",
+          "ref_train_bars": 378,
+          "ref_test_bars": 63
+        },
+        {
+          "idx": 7,
+          "train_start": "2023-08-21",
+          "train_end": "2025-03-17",
+          "test_start": "2025-03-18",
+          "test_end": "2025-06-19",
+          "ref_train_bars": 378,
+          "ref_test_bars": 63
+        },
+        {
+          "idx": 8,
+          "train_start": "2023-11-24",
+          "train_end": "2025-06-19",
+          "test_start": "2025-06-20",
+          "test_end": "2025-09-16",
+          "ref_train_bars": 378,
+          "ref_test_bars": 63
+        },
+        {
+          "idx": 9,
+          "train_start": "2024-03-01",
+          "train_end": "2025-09-16",
+          "test_start": "2025-09-17",
+          "test_end": "2025-12-22",
+          "ref_train_bars": 378,
+          "ref_test_bars": 63
+        },
+        {
+          "idx": 10,
+          "train_start": "2024-06-05",
+          "train_end": "2025-12-22",
+          "test_start": "2025-12-23",
+          "test_end": "2026-03-31",
+          "ref_train_bars": 378,
+          "ref_test_bars": 63
+        },
+        {
+          "idx": 11,
+          "train_start": "2024-09-03",
+          "train_end": "2026-03-31",
+          "test_start": "2026-04-01",
+          "test_end": "2026-07-03",
+          "ref_train_bars": 378,
+          "ref_test_bars": 63
+        },
+        {
+          "idx": 12,
+          "train_start": "2024-12-10",
+          "train_end": "2026-07-03",
+          "test_start": "2026-07-06",
+          "test_end": "2026-10-08",
+          "ref_train_bars": 378,
+          "ref_test_bars": 63
+        }
+      ]
+    },
+    "candidate_count": 30,
+    "candidates": [
+      {
+        "name": "mom10_v1_base",
+        "label": "v1 动量（无过滤）",
+        "gate": null
+      },
+      {
+        "name": "vol_amount_gt_ma20",
+        "label": "量能: amount>MA20",
+        "gate": "amount_gt_ma20"
+      },
+      {
+        "name": "vol_amount_gt_ma60",
+        "label": "量能: amount>MA60",
+        "gate": "amount_gt_ma60"
+      },
+      {
+        "name": "vol_amount_gt_12x_ma20",
+        "label": "量能: amount>1.2×MA20",
+        "gate": "amount_gt_1.2x_ma20"
+      },
+      {
+        "name": "vol_amount_gt_15x_ma20",
+        "label": "量能: amount>1.5×MA20",
+        "gate": "amount_gt_1.5x_ma20"
+      },
+      {
+        "name": "vol_amount_ma5_gt_ma20",
+        "label": "量能: amount MA5>MA20",
+        "gate": "amount_ma5_gt_ma20"
+      },
+      {
+        "name": "mkt_indexvol_gt_ma20",
+        "label": "大盘量能: index_volume>MA20",
+        "gate": "indexvol_gt_ma20"
+      },
+      {
+        "name": "mkt_indexvol_gt_ma60",
+        "label": "大盘量能: index_volume>MA60",
+        "gate": "indexvol_gt_ma60"
+      },
+      {
+        "name": "trend_close_gt_ma20",
+        "label": "趋势: close>MA20",
+        "gate": "close_gt_ma20"
+      },
+      {
+        "name": "trend_close_gt_ma60",
+        "label": "趋势: close>MA60",
+        "gate": "close_gt_ma60"
+      },
+      {
+        "name": "trend_close_gt_ma120",
+        "label": "趋势: close>MA120",
+        "gate": "close_gt_ma120"
+      },
+      {
+        "name": "trend_close_gt_ma200",
+        "label": "趋势: close>MA200",
+        "gate": "close_gt_ma200"
+      },
+      {
+        "name": "trend_ma20_gt_ma60",
+        "label": "趋势: MA20>MA60",
+        "gate": "ma20_gt_ma60"
+      },
+      {
+        "name": "trend_adx_gt20",
+        "label": "趋势: ADX14>20",
+        "gate": "adx_gt20"
+      },
+      {
+        "name": "trend_adx_gt25",
+        "label": "趋势: ADX14>25",
+        "gate": "adx_gt25"
+      },
+      {
+        "name": "risk_vol20_lt_median",
+        "label": "波动: vol20<滚动中位数",
+        "gate": "vol20_lt_median"
+      },
+      {
+        "name": "risk_vol20_lt_q75",
+        "label": "波动: vol20<滚动75分位",
+        "gate": "vol20_lt_q75"
+      },
+      {
+        "name": "prem_premium_gt0",
+        "label": "折溢价: premium>0",
+        "gate": "premium_gt0"
+      },
+      {
+        "name": "prem_premium_chg5_gt0",
+        "label": "折溢价: premium 5日变化>0",
+        "gate": "premium_chg5_gt0"
+      },
+      {
+        "name": "prem_premium_lt_q80",
+        "label": "折溢价: premium<滚动80分位",
+        "gate": "premium_lt_q80"
+      },
+      {
+        "name": "combo_amount20_close60",
+        "label": "组合: amount>MA20 & close>MA60",
+        "gate": "amount20+close60"
+      },
+      {
+        "name": "combo_amount20_premium0",
+        "label": "组合: amount>MA20 & premium>0",
+        "gate": "amount20+premium0"
+      },
+      {
+        "name": "combo_close60_premium0",
+        "label": "组合: close>MA60 & premium>0",
+        "gate": "close60+premium0"
+      },
+      {
+        "name": "combo_indexvol20_close60",
+        "label": "组合: index_volume>MA20 & close>MA60",
+        "gate": "indexvol20+close60"
+      },
+      {
+        "name": "combo_amount12x_close20",
+        "label": "组合: amount>1.2×MA20 & close>MA20",
+        "gate": "amount12x+close20"
+      },
+      {
+        "name": "combo_lowvol_close60",
+        "label": "组合: vol20<中位数 & close>MA60",
+        "gate": "lowvol+close60"
+      },
+      {
+        "name": "combo_adx20_amount20",
+        "label": "组合: ADX>20 & amount>MA20",
+        "gate": "adx20+amount20"
+      },
+      {
+        "name": "combo_premium0_close120",
+        "label": "组合: premium>0 & close>MA120",
+        "gate": "premium0+close120"
+      },
+      {
+        "name": "combo_amount20_indexvol20",
+        "label": "组合: amount>MA20 & index_volume>MA20",
+        "gate": "amount20+indexvol20"
+      },
+      {
+        "name": "combo_ma20_60_amount20",
+        "label": "组合: MA20>MA60 & amount>MA20",
+        "gate": "ma20_60+amount20"
+      }
+    ],
+    "decision_rule": {
+      "annual_improve_pp": 1.0,
+      "mdd_not_worse_pp": 1.0,
+      "fold_win_rate_min": 0.6,
+      "cross_instrument": "159845 满足前两条或至少不劣化"
+    }
+  },
+  "replica_validation": {
+    "passed": true,
+    "platform": {
+      "annual_return": 0.103245,
+      "max_drawdown": -0.123987,
+      "sharpe": 0.5988,
+      "trades": 56,
+      "total_return": 0.602852,
+      "final_equity": 1602852.23
+    },
+    "replica": {
+      "annual_return": 0.103245,
+      "max_drawdown": -0.123987,
+      "sharpe": 0.5988,
+      "trades": 56,
+      "total_return": 0.602852
+    },
+    "note": "平台引擎 = DomesticEventEngine（t 日信号、t+1 开盘成交、0.03% 佣金/最低5元、1bp 滑点、95% 仓位、100 股整手、T+1、期末强平）"
+  },
+  "causality_check": {
+    "512100": {
+      "probe_bars": [
+        220,
+        329,
+        439,
+        549,
+        659,
+        768,
+        878,
+        988,
+        1098,
+        1208
+      ],
+      "n_candidates": 30,
+      "mismatches": [],
+      "passed": true
+    },
+    "159845": {
+      "probe_bars": [
+        220,
+        329,
+        439,
+        549,
+        659,
+        769,
+        879,
+        989,
+        1099,
+        1209
+      ],
+      "n_candidates": 30,
+      "mismatches": [],
+      "passed": true
+    }
+  },
+  "primary": {
+    "instrument": "512100",
+    "name": "512100 中证1000ETF（南方）",
+    "variant": "main_train504_test126",
+    "data": {
+      "rows": 1210,
+      "start": "2021-10-28",
+      "end": "2026-10-27",
+      "oos_start": "2023-11-24",
+      "oos_end": "2026-10-27",
+      "oos_bars": 706
+    },
+    "folds": [
+      {
+        "fold": 0,
+        "train_start": "2021-10-28",
+        "train_end": "2023-11-23",
+        "test_start": "2023-11-24",
+        "test_end": "2024-06-04",
+        "train_bars": 504,
+        "test_bars": 126,
+        "selected": "vol_amount_ma5_gt_ma20",
+        "selected_label": "量能: amount MA5>MA20",
+        "train_sharpe": 0.4177,
+        "train_annual": 0.051448,
+        "train_mdd": -0.069365,
+        "train_trades": 20,
+        "train_eligible": true,
+        "top3": [
+          {
+            "name": "vol_amount_ma5_gt_ma20",
+            "sharpe": 0.4177,
+            "trades": 20,
+            "eligible": true
+          },
+          {
+            "name": "trend_adx_gt20",
+            "sharpe": 0.1516,
+            "trades": 19,
+            "eligible": true
+          },
+          {
+            "name": "mom10_v1_base",
+            "sharpe": 0.1205,
+            "trades": 23,
+            "eligible": true
+          }
+        ],
+        "oos_return": 0.025348,
+        "oos_mdd": -0.021456,
+        "oos_trades": 2
+      },
+      {
+        "fold": 1,
+        "train_start": "2022-05-09",
+        "train_end": "2024-06-04",
+        "test_start": "2024-06-05",
+        "test_end": "2024-12-09",
+        "train_bars": 504,
+        "test_bars": 126,
+        "selected": "trend_adx_gt20",
+        "selected_label": "趋势: ADX14>20",
+        "train_sharpe": 0.7514,
+        "train_annual": 0.094519,
+        "train_mdd": -0.091432,
+        "train_trades": 16,
+        "train_eligible": true,
+        "top3": [
+          {
+            "name": "trend_adx_gt20",
+            "sharpe": 0.7514,
+            "trades": 16,
+            "eligible": true
+          },
+          {
+            "name": "combo_adx20_amount20",
+            "sharpe": 0.7288,
+            "trades": 28,
+            "eligible": true
+          },
+          {
+            "name": "vol_amount_ma5_gt_ma20",
+            "sharpe": 0.4957,
+            "trades": 18,
+            "eligible": true
+          }
+        ],
+        "oos_return": 0.130958,
+        "oos_mdd": -0.12403,
+        "oos_trades": 8
+      },
+      {
+        "fold": 2,
+        "train_start": "2022-11-11",
+        "train_end": "2024-12-09",
+        "test_start": "2024-12-10",
+        "test_end": "2025-06-19",
+        "train_bars": 504,
+        "test_bars": 126,
+        "selected": "vol_amount_gt_ma60",
+        "selected_label": "量能: amount>MA60",
+        "train_sharpe": 0.9687,
+        "train_annual": 0.166532,
+        "train_mdd": -0.123985,
+        "train_trades": 29,
+        "train_eligible": true,
+        "top3": [
+          {
+            "name": "vol_amount_gt_ma60",
+            "sharpe": 0.9687,
+            "trades": 29,
+            "eligible": true
+          },
+          {
+            "name": "combo_close60_premium0",
+            "sharpe": 0.9369,
+            "trades": 27,
+            "eligible": true
+          },
+          {
+            "name": "combo_adx20_amount20",
+            "sharpe": 0.6673,
+            "trades": 27,
+            "eligible": true
+          }
+        ],
+        "oos_return": 0.025445,
+        "oos_mdd": -0.033204,
+        "oos_trades": 7
+      },
+      {
+        "fold": 3,
+        "train_start": "2023-05-22",
+        "train_end": "2025-06-19",
+        "test_start": "2025-06-20",
+        "test_end": "2025-12-22",
+        "train_bars": 504,
+        "test_bars": 126,
+        "selected": "vol_amount_gt_ma60",
+        "selected_label": "量能: amount>MA60",
+        "train_sharpe": 0.8561,
+        "train_annual": 0.148797,
+        "train_mdd": -0.123986,
+        "train_trades": 32,
+        "train_eligible": true,
+        "top3": [
+          {
+            "name": "vol_amount_gt_ma60",
+            "sharpe": 0.8561,
+            "trades": 32,
+            "eligible": true
+          },
+          {
+            "name": "combo_close60_premium0",
+            "sharpe": 0.7133,
+            "trades": 26,
+            "eligible": true
+          },
+          {
+            "name": "vol_amount_gt_15x_ma20",
+            "sharpe": 0.6947,
+            "trades": 13,
+            "eligible": true
+          }
+        ],
+        "oos_return": 0.099358,
+        "oos_mdd": -0.022717,
+        "oos_trades": 15
+      },
+      {
+        "fold": 4,
+        "train_start": "2023-11-24",
+        "train_end": "2025-12-22",
+        "test_start": "2025-12-23",
+        "test_end": "2026-07-03",
+        "train_bars": 504,
+        "test_bars": 126,
+        "selected": "vol_amount_gt_ma60",
+        "selected_label": "量能: amount>MA60",
+        "train_sharpe": 1.1873,
+        "train_annual": 0.213044,
+        "train_mdd": -0.123997,
+        "train_trades": 41,
+        "train_eligible": true,
+        "top3": [
+          {
+            "name": "vol_amount_gt_ma60",
+            "sharpe": 1.1873,
+            "trades": 41,
+            "eligible": true
+          },
+          {
+            "name": "mkt_indexvol_gt_ma60",
+            "sharpe": 0.9592,
+            "trades": 26,
+            "eligible": true
+          },
+          {
+            "name": "vol_amount_gt_15x_ma20",
+            "sharpe": 0.7998,
+            "trades": 20,
+            "eligible": true
+          }
+        ],
+        "oos_return": 0.093358,
+        "oos_mdd": -0.061659,
+        "oos_trades": 12
+      },
+      {
+        "fold": 5,
+        "train_start": "2024-06-05",
+        "train_end": "2026-07-03",
+        "test_start": "2026-07-06",
+        "test_end": "2026-10-27",
+        "train_bars": 504,
+        "test_bars": 76,
+        "selected": "vol_amount_gt_ma60",
+        "selected_label": "量能: amount>MA60",
+        "train_sharpe": 1.2934,
+        "train_annual": 0.235468,
+        "train_mdd": -0.123997,
+        "train_trades": 47,
+        "train_eligible": true,
+        "top3": [
+          {
+            "name": "vol_amount_gt_ma60",
+            "sharpe": 1.2934,
+            "trades": 47,
+            "eligible": true
+          },
+          {
+            "name": "vol_amount_ma5_gt_ma20",
+            "sharpe": 1.0486,
+            "trades": 24,
+            "eligible": true
+          },
+          {
+            "name": "trend_close_gt_ma60",
+            "sharpe": 0.9648,
+            "trades": 20,
+            "eligible": true
+          }
+        ],
+        "oos_return": 0.05226,
+        "oos_mdd": -0.01125,
+        "oos_trades": 2
+      }
+    ],
+    "oos": {
+      "v2": {
+        "bars": 706,
+        "total_return": 0.504023,
+        "annual_return": 0.156829,
+        "max_drawdown": -0.12403,
+        "sharpe": 0.9491,
+        "volatility": 0.143069,
+        "trades": 46,
+        "avg_exposure": 0.1847
+      },
+      "v1": {
+        "bars": 706,
+        "total_return": 0.538071,
+        "annual_return": 0.16611,
+        "max_drawdown": -0.123985,
+        "sharpe": 0.8644,
+        "volatility": 0.171558,
+        "trades": 34,
+        "avg_exposure": 0.4343
+      },
+      "v1_full_window": {
+        "bars": 1210,
+        "total_return": 0.602852,
+        "annual_return": 0.103245,
+        "max_drawdown": -0.123987,
+        "sharpe": 0.5988,
+        "volatility": 0.149194,
+        "trades": 56,
+        "avg_exposure": 0.417
+      },
+      "v2_vs_v1": {
+        "annual_diff_pp": -0.928,
+        "mdd_diff_pp": -0.005,
+        "sharpe_diff": 0.0847,
+        "trades_diff": 12
+      },
+      "buy_hold": {
+        "bars": 706,
+        "total_return": 0.058234,
+        "annual_return": 0.020409,
+        "max_drawdown": -0.278979,
+        "sharpe": 0.1324,
+        "volatility": 0.263232,
+        "trades": 0,
+        "avg_exposure": 0.9417
+      },
+      "fold_win_rate": 0.6667,
+      "v2_fold_returns": [
+        0.025348,
+        0.130958,
+        0.025445,
+        0.099358,
+        0.093358,
+        0.05226
+      ],
+      "v1_fold_returns": [
+        0.047837,
+        0.12298,
+        -0.005133,
+        0.081329,
+        0.172269,
+        0.022758
+      ],
+      "v2_fold_mdd": [
+        -0.021456,
+        -0.12403,
+        -0.033204,
+        -0.022717,
+        -0.061659,
+        -0.01125
+      ],
+      "v1_fold_mdd": [
+        -0.046059,
+        -0.123985,
+        -0.070753,
+        -0.091015,
+        -0.054623,
+        -0.079975
+      ],
+      "v2_year_returns": {
+        "2023": 0.0,
+        "2024": 0.193843,
+        "2025": 0.096082,
+        "2026": 0.149381
+      },
+      "v1_year_returns": {
+        "2023": -0.015044,
+        "2024": 0.18812,
+        "2025": 0.093216,
+        "2026": 0.186329
+      },
+      "bootstrap": {
+        "n_obs": 705,
+        "n_boot": 4000,
+        "seed": 42,
+        "mean_diff_pp": -1.266,
+        "ci95": [
+          -15.814,
+          12.362
+        ],
+        "prob_v2_better": 0.4328
+      }
+    },
+    "fixed_fold0": {
+      "candidate": "vol_amount_ma5_gt_ma20",
+      "label": "量能: amount MA5>MA20",
+      "oos": {
+        "bars": 706,
+        "total_return": 0.487684,
+        "annual_return": 0.152328,
+        "max_drawdown": -0.125851,
+        "sharpe": 0.9852,
+        "volatility": 0.132392,
+        "trades": 27,
+        "avg_exposure": 0.1658
+      },
+      "fold_win_rate": 0.5,
+      "fold_returns": [
+        0.025348,
+        0.096806,
+        0.027988,
+        0.04689,
+        0.185015,
+        0.037281
+      ]
+    },
+    "ensemble_all": {
+      "candidate": "ensemble_all_30",
+      "oos": {
+        "bars": 706,
+        "total_return": 0.352419,
+        "annual_return": 0.113779,
+        "max_drawdown": -0.133215,
+        "sharpe": 0.7217,
+        "volatility": 0.133836,
+        "trades": 42,
+        "avg_exposure": 0.1752
+      },
+      "fold_win_rate": 0.1667,
+      "fold_returns": [
+        0.019537,
+        0.150169,
+        -0.008073,
+        0.052943,
+        0.104236,
+        0.0
+      ]
+    },
+    "oracle_diagnostic": {
+      "note": "每个候选固定跑 OOS 后取事后最优；使用未来信息，仅用于诊断因子族上限，不参与决策",
+      "best": {
+        "name": "vol_amount_gt_ma60",
+        "annual": 0.206735,
+        "mdd": -0.123997,
+        "sharpe": 1.2502,
+        "trades": 55
+      },
+      "rows": [
+        {
+          "name": "mom10_v1_base",
+          "annual": 0.16611,
+          "mdd": -0.123985,
+          "sharpe": 0.8644,
+          "trades": 34
+        },
+        {
+          "name": "vol_amount_gt_ma20",
+          "annual": 0.137714,
+          "mdd": -0.151799,
+          "sharpe": 0.9022,
+          "trades": 55
+        },
+        {
+          "name": "vol_amount_gt_ma60",
+          "annual": 0.206735,
+          "mdd": -0.123997,
+          "sharpe": 1.2502,
+          "trades": 55
+        },
+        {
+          "name": "vol_amount_gt_12x_ma20",
+          "annual": 0.108259,
+          "mdd": -0.144284,
+          "sharpe": 0.7339,
+          "trades": 41
+        },
+        {
+          "name": "vol_amount_gt_15x_ma20",
+          "annual": 0.100652,
+          "mdd": -0.123994,
+          "sharpe": 0.7193,
+          "trades": 26
+        },
+        {
+          "name": "vol_amount_ma5_gt_ma20",
+          "annual": 0.152328,
+          "mdd": -0.125851,
+          "sharpe": 0.9852,
+          "trades": 27
+        },
+        {
+          "name": "mkt_indexvol_gt_ma20",
+          "annual": 0.092275,
+          "mdd": -0.140294,
+          "sharpe": 0.5242,
+          "trades": 50
+        },
+        {
+          "name": "mkt_indexvol_gt_ma60",
+          "annual": 0.134389,
+          "mdd": -0.123985,
+          "sharpe": 0.7585,
+          "trades": 35
+        },
+        {
+          "name": "trend_close_gt_ma20",
+          "annual": 0.163423,
+          "mdd": -0.123982,
+          "sharpe": 0.8658,
+          "trades": 32
+        },
+        {
+          "name": "trend_close_gt_ma60",
+          "annual": 0.119187,
+          "mdd": -0.140515,
+          "sharpe": 0.6758,
+          "trades": 26
+        },
+        {
+          "name": "trend_close_gt_ma120",
+          "annual": 0.068233,
+          "mdd": -0.142583,
+          "sharpe": 0.4118,
+          "trades": 25
+        },
+        {
+          "name": "trend_close_gt_ma200",
+          "annual": 0.080261,
+          "mdd": -0.123121,
+          "sharpe": 0.4841,
+          "trades": 23
+        },
+        {
+          "name": "trend_ma20_gt_ma60",
+          "annual": -6.7e-05,
+          "mdd": -0.170965,
+          "sharpe": -0.1183,
+          "trades": 24
+        },
+        {
+          "name": "trend_adx_gt20",
+          "annual": 0.175841,
+          "mdd": -0.124024,
+          "sharpe": 0.9316,
+          "trades": 27
+        },
+        {
+          "name": "trend_adx_gt25",
+          "annual": 0.084966,
+          "mdd": -0.123521,
+          "sharpe": 0.5347,
+          "trades": 19
+        },
+        {
+          "name": "risk_vol20_lt_median",
+          "annual": 0.005407,
+          "mdd": -0.101228,
+          "sharpe": -0.1525,
+          "trades": 17
+        },
+        {
+          "name": "risk_vol20_lt_q75",
+          "annual": 0.004339,
+          "mdd": -0.113245,
+          "sharpe": -0.1089,
+          "trades": 30
+        },
+        {
+          "name": "prem_premium_gt0",
+          "annual": 0.044351,
+          "mdd": -0.105126,
+          "sharpe": 0.2427,
+          "trades": 83
+        },
+        {
+          "name": "prem_premium_chg5_gt0",
+          "annual": 0.005624,
+          "mdd": -0.177557,
+          "sharpe": -0.0408,
+          "trades": 88
+        },
+        {
+          "name": "prem_premium_lt_q80",
+          "annual": 0.115492,
+          "mdd": -0.119919,
+          "sharpe": 0.7492,
+          "trades": 72
+        },
+        {
+          "name": "combo_amount20_close60",
+          "annual": 0.111373,
+          "mdd": -0.154867,
+          "sharpe": 0.7442,
+          "trades": 44
+        },
+        {
+          "name": "combo_amount20_premium0",
+          "annual": 0.077135,
+          "mdd": -0.108475,
+          "sharpe": 0.5491,
+          "trades": 40
+        },
+        {
+          "name": "combo_close60_premium0",
+          "annual": 0.070211,
+          "mdd": -0.116099,
+          "sharpe": 0.4448,
+          "trades": 63
+        },
+        {
+          "name": "combo_indexvol20_close60",
+          "annual": 0.071703,
+          "mdd": -0.124019,
+          "sharpe": 0.4142,
+          "trades": 35
+        },
+        {
+          "name": "combo_amount12x_close20",
+          "annual": 0.102854,
+          "mdd": -0.144287,
+          "sharpe": 0.6947,
+          "trades": 39
+        },
+        {
+          "name": "combo_lowvol_close60",
+          "annual": 0.020484,
+          "mdd": -0.101232,
+          "sharpe": 0.0405,
+          "trades": 15
+        },
+        {
+          "name": "combo_adx20_amount20",
+          "annual": 0.120992,
+          "mdd": -0.164109,
+          "sharpe": 0.797,
+          "trades": 44
+        },
+        {
+          "name": "combo_premium0_close120",
+          "annual": 0.012961,
+          "mdd": -0.123184,
+          "sharpe": -0.0121,
+          "trades": 65
+        },
+        {
+          "name": "combo_amount20_indexvol20",
+          "annual": 0.130367,
+          "mdd": -0.123986,
+          "sharpe": 0.8743,
+          "trades": 44
+        },
+        {
+          "name": "combo_ma20_60_amount20",
+          "annual": 0.031193,
+          "mdd": -0.129998,
+          "sharpe": 0.1777,
+          "trades": 39
+        }
+      ]
+    },
+    "full_sample_table": [
+      {
+        "name": "mom10_v1_base",
+        "label": "v1 动量（无过滤）",
+        "annual": 0.103245,
+        "mdd": -0.123987,
+        "sharpe": 0.5988,
+        "trades": 56,
+        "avg_exposure": 0.417,
+        "selected": false
+      },
+      {
+        "name": "vol_amount_gt_ma20",
+        "label": "量能: amount>MA20",
+        "annual": 0.085555,
+        "mdd": -0.151802,
+        "sharpe": 0.6049,
+        "trades": 91,
+        "avg_exposure": 0.1729,
+        "selected": false
+      },
+      {
+        "name": "vol_amount_gt_ma60",
+        "label": "量能: amount>MA60",
+        "annual": 0.11278,
+        "mdd": -0.129158,
+        "sharpe": 0.7734,
+        "trades": 85,
+        "avg_exposure": 0.1784,
+        "selected": true
+      },
+      {
+        "name": "vol_amount_gt_12x_ma20",
+        "label": "量能: amount>1.2×MA20",
+        "annual": 0.048858,
+        "mdd": -0.144293,
+        "sharpe": 0.3246,
+        "trades": 66,
+        "avg_exposure": 0.1037,
+        "selected": false
+      },
+      {
+        "name": "vol_amount_gt_15x_ma20",
+        "label": "量能: amount>1.5×MA20",
+        "annual": 0.035559,
+        "mdd": -0.123985,
+        "sharpe": 0.2094,
+        "trades": 38,
+        "avg_exposure": 0.0574,
+        "selected": false
+      },
+      {
+        "name": "vol_amount_ma5_gt_ma20",
+        "label": "量能: amount MA5>MA20",
+        "annual": 0.109189,
+        "mdd": -0.125856,
+        "sharpe": 0.7929,
+        "trades": 47,
+        "avg_exposure": 0.1848,
+        "selected": true
+      },
+      {
+        "name": "mkt_indexvol_gt_ma20",
+        "label": "大盘量能: index_volume>MA20",
+        "annual": 0.036537,
+        "mdd": -0.185783,
+        "sharpe": 0.1872,
+        "trades": 88,
+        "avg_exposure": 0.2602,
+        "selected": false
+      },
+      {
+        "name": "mkt_indexvol_gt_ma60",
+        "label": "大盘量能: index_volume>MA60",
+        "annual": 0.058,
+        "mdd": -0.133431,
+        "sharpe": 0.3473,
+        "trades": 67,
+        "avg_exposure": 0.2422,
+        "selected": false
+      },
+      {
+        "name": "trend_close_gt_ma20",
+        "label": "趋势: close>MA20",
+        "annual": 0.087842,
+        "mdd": -0.159801,
+        "sharpe": 0.5134,
+        "trades": 53,
+        "avg_exposure": 0.3817,
+        "selected": false
+      },
+      {
+        "name": "trend_close_gt_ma60",
+        "label": "趋势: close>MA60",
+        "annual": 0.067747,
+        "mdd": -0.140517,
+        "sharpe": 0.4159,
+        "trades": 43,
+        "avg_exposure": 0.2989,
+        "selected": false
+      },
+      {
+        "name": "trend_close_gt_ma120",
+        "label": "趋势: close>MA120",
+        "annual": 0.027739,
+        "mdd": -0.163138,
+        "sharpe": 0.1219,
+        "trades": 40,
+        "avg_exposure": 0.2611,
+        "selected": false
+      },
+      {
+        "name": "trend_close_gt_ma200",
+        "label": "趋势: close>MA200",
+        "annual": 0.026521,
+        "mdd": -0.159663,
+        "sharpe": 0.1114,
+        "trades": 42,
+        "avg_exposure": 0.2682,
+        "selected": false
+      },
+      {
+        "name": "trend_ma20_gt_ma60",
+        "label": "趋势: MA20>MA60",
+        "annual": -0.0153,
+        "mdd": -0.215352,
+        "sharpe": -0.3136,
+        "trades": 36,
+        "avg_exposure": 0.2272,
+        "selected": false
+      },
+      {
+        "name": "trend_adx_gt20",
+        "label": "趋势: ADX14>20",
+        "annual": 0.112754,
+        "mdd": -0.124028,
+        "sharpe": 0.6882,
+        "trades": 46,
+        "avg_exposure": 0.3022,
+        "selected": true
+      },
+      {
+        "name": "trend_adx_gt25",
+        "label": "趋势: ADX14>25",
+        "annual": 0.036243,
+        "mdd": -0.123527,
+        "sharpe": 0.1971,
+        "trades": 30,
+        "avg_exposure": 0.1856,
+        "selected": false
+      },
+      {
+        "name": "risk_vol20_lt_median",
+        "label": "波动: vol20<滚动中位数",
+        "annual": 0.001802,
+        "mdd": -0.139088,
+        "sharpe": -0.1953,
+        "trades": 36,
+        "avg_exposure": 0.2131,
+        "selected": false
+      },
+      {
+        "name": "risk_vol20_lt_q75",
+        "label": "波动: vol20<滚动75分位",
+        "annual": -0.001492,
+        "mdd": -0.197923,
+        "sharpe": -0.1777,
+        "trades": 49,
+        "avg_exposure": 0.2855,
+        "selected": false
+      },
+      {
+        "name": "prem_premium_gt0",
+        "label": "折溢价: premium>0",
+        "annual": -0.00701,
+        "mdd": -0.230244,
+        "sharpe": -0.1832,
+        "trades": 133,
+        "avg_exposure": 0.1806,
+        "selected": false
+      },
+      {
+        "name": "prem_premium_chg5_gt0",
+        "label": "折溢价: premium 5日变化>0",
+        "annual": -0.009029,
+        "mdd": -0.177524,
+        "sharpe": -0.1995,
+        "trades": 136,
+        "avg_exposure": 0.205,
+        "selected": false
+      },
+      {
+        "name": "prem_premium_lt_q80",
+        "label": "折溢价: premium<滚动80分位",
+        "annual": 0.053438,
+        "mdd": -0.136113,
+        "sharpe": 0.3255,
+        "trades": 114,
+        "avg_exposure": 0.3402,
+        "selected": false
+      },
+      {
+        "name": "combo_amount20_close60",
+        "label": "组合: amount>MA20 & close>MA60",
+        "annual": 0.063135,
+        "mdd": -0.15487,
+        "sharpe": 0.4446,
+        "trades": 63,
+        "avg_exposure": 0.136,
+        "selected": false
+      },
+      {
+        "name": "combo_amount20_premium0",
+        "label": "组合: amount>MA20 & premium>0",
+        "annual": 0.021441,
+        "mdd": -0.124495,
+        "sharpe": 0.0585,
+        "trades": 67,
+        "avg_exposure": 0.0809,
+        "selected": false
+      },
+      {
+        "name": "combo_close60_premium0",
+        "label": "组合: close>MA60 & premium>0",
+        "annual": 0.03746,
+        "mdd": -0.1161,
+        "sharpe": 0.2151,
+        "trades": 95,
+        "avg_exposure": 0.132,
+        "selected": false
+      },
+      {
+        "name": "combo_indexvol20_close60",
+        "label": "组合: index_volume>MA20 & close>MA60",
+        "annual": 0.018822,
+        "mdd": -0.162833,
+        "sharpe": 0.0458,
+        "trades": 61,
+        "avg_exposure": 0.206,
+        "selected": false
+      },
+      {
+        "name": "combo_amount12x_close20",
+        "label": "组合: amount>1.2×MA20 & close>MA20",
+        "annual": 0.046286,
+        "mdd": -0.144294,
+        "sharpe": 0.3016,
+        "trades": 64,
+        "avg_exposure": 0.099,
+        "selected": false
+      },
+      {
+        "name": "combo_lowvol_close60",
+        "label": "组合: vol20<中位数 & close>MA60",
+        "annual": 0.01006,
+        "mdd": -0.101228,
+        "sharpe": -0.0968,
+        "trades": 32,
+        "avg_exposure": 0.1856,
+        "selected": false
+      },
+      {
+        "name": "combo_adx20_amount20",
+        "label": "组合: ADX>20 & amount>MA20",
+        "annual": 0.07767,
+        "mdd": -0.164115,
+        "sharpe": 0.5609,
+        "trades": 72,
+        "avg_exposure": 0.1336,
+        "selected": false
+      },
+      {
+        "name": "combo_premium0_close120",
+        "label": "组合: premium>0 & close>MA120",
+        "annual": -0.004701,
+        "mdd": -0.123175,
+        "sharpe": -0.2353,
+        "trades": 90,
+        "avg_exposure": 0.1233,
+        "selected": false
+      },
+      {
+        "name": "combo_amount20_indexvol20",
+        "label": "组合: amount>MA20 & index_volume>MA20",
+        "annual": 0.059374,
+        "mdd": -0.14521,
+        "sharpe": 0.4068,
+        "trades": 77,
+        "avg_exposure": 0.1367,
+        "selected": false
+      },
+      {
+        "name": "combo_ma20_60_amount20",
+        "label": "组合: MA20>MA60 & amount>MA20",
+        "annual": 0.00272,
+        "mdd": -0.156638,
+        "sharpe": -0.2221,
+        "trades": 53,
+        "avg_exposure": 0.1005,
+        "selected": false
+      }
+    ],
+    "chosen_sequence": [
+      "vol_amount_ma5_gt_ma20",
+      "trend_adx_gt20",
+      "vol_amount_gt_ma60",
+      "vol_amount_gt_ma60",
+      "vol_amount_gt_ma60",
+      "vol_amount_gt_ma60"
+    ]
+  },
+  "sensitivity": {
+    "sens_train756_test63": {
+      "instrument": "512100",
+      "name": "512100 中证1000ETF（南方）",
+      "variant": "sens_train756_test63",
+      "data": {
+        "rows": 1210,
+        "start": "2021-10-28",
+        "end": "2026-10-27",
+        "oos_start": "2024-12-10",
+        "oos_end": "2026-10-08",
+        "oos_bars": 441
+      },
+      "folds": [
+        {
+          "fold": 0,
+          "train_start": "2021-10-28",
+          "train_end": "2024-12-09",
+          "test_start": "2024-12-10",
+          "test_end": "2025-03-17",
+          "train_bars": 756,
+          "test_bars": 63,
+          "selected": "vol_amount_gt_ma60",
+          "selected_label": "量能: amount>MA60",
+          "train_sharpe": 0.5349,
+          "train_annual": 0.087907,
+          "train_mdd": -0.129158,
+          "train_trades": 49,
+          "train_eligible": true,
+          "top3": [
+            {
+              "name": "vol_amount_gt_ma60",
+              "sharpe": 0.5349,
+              "trades": 49,
+              "eligible": true
+            },
+            {
+              "name": "trend_adx_gt20",
+              "sharpe": 0.5322,
+              "trades": 30,
+              "eligible": true
+            },
+            {
+              "name": "combo_close60_premium0",
+              "sharpe": 0.4882,
+              "trades": 46,
+              "eligible": true
+            }
+          ],
+          "oos_return": -0.016127,
+          "oos_mdd": -0.033205,
+          "oos_trades": 6
+        },
+        {
+          "fold": 1,
+          "train_start": "2022-01-26",
+          "train_end": "2025-03-17",
+          "test_start": "2025-03-18",
+          "test_end": "2025-06-19",
+          "train_bars": 756,
+          "test_bars": 63,
+          "selected": "vol_amount_gt_ma60",
+          "selected_label": "量能: amount>MA60",
+          "train_sharpe": 0.6618,
+          "train_annual": 0.107675,
+          "train_mdd": -0.129166,
+          "train_trades": 49,
+          "train_eligible": true,
+          "top3": [
+            {
+              "name": "vol_amount_gt_ma60",
+              "sharpe": 0.6618,
+              "trades": 49,
+              "eligible": true
+            },
+            {
+              "name": "trend_adx_gt20",
+              "sharpe": 0.5937,
+              "trades": 32,
+              "eligible": true
+            },
+            {
+              "name": "combo_adx20_amount20",
+              "sharpe": 0.5088,
+              "trades": 46,
+              "eligible": true
+            }
+          ],
+          "oos_return": 0.009554,
+          "oos_mdd": -0.000671,
+          "oos_trades": 1
+        },
+        {
+          "fold": 2,
+          "train_start": "2022-05-09",
+          "train_end": "2025-06-19",
+          "test_start": "2025-06-20",
+          "test_end": "2025-09-16",
+          "train_bars": 756,
+          "test_bars": 63,
+          "selected": "vol_amount_gt_ma60",
+          "selected_label": "量能: amount>MA60",
+          "train_sharpe": 0.7207,
+          "train_annual": 0.116204,
+          "train_mdd": -0.129158,
+          "train_trades": 47,
+          "train_eligible": true,
+          "top3": [
+            {
+              "name": "vol_amount_gt_ma60",
+              "sharpe": 0.7207,
+              "trades": 47,
+              "eligible": true
+            },
+            {
+              "name": "trend_adx_gt20",
+              "sharpe": 0.6201,
+              "trades": 31,
+              "eligible": true
+            },
+            {
+              "name": "combo_adx20_amount20",
+              "sharpe": 0.5235,
+              "trades": 43,
+              "eligible": true
+            }
+          ],
+          "oos_return": 0.080063,
+          "oos_mdd": -0.019966,
+          "oos_trades": 9
+        },
+        {
+          "fold": 3,
+          "train_start": "2022-08-05",
+          "train_end": "2025-09-16",
+          "test_start": "2025-09-17",
+          "test_end": "2025-12-22",
+          "train_bars": 756,
+          "test_bars": 63,
+          "selected": "vol_amount_gt_ma60",
+          "selected_label": "量能: amount>MA60",
+          "train_sharpe": 0.7323,
+          "train_annual": 0.115333,
+          "train_mdd": -0.123989,
+          "train_trades": 50,
+          "train_eligible": true,
+          "top3": [
+            {
+              "name": "vol_amount_gt_ma60",
+              "sharpe": 0.7323,
+              "trades": 50,
+              "eligible": true
+            },
+            {
+              "name": "trend_adx_gt20",
+              "sharpe": 0.6107,
+              "trades": 30,
+              "eligible": true
+            },
+            {
+              "name": "vol_amount_ma5_gt_ma20",
+              "sharpe": 0.5514,
+              "trades": 34,
+              "eligible": true
+            }
+          ],
+          "oos_return": 0.017859,
+          "oos_mdd": -0.019379,
+          "oos_trades": 6
+        },
+        {
+          "fold": 4,
+          "train_start": "2022-11-11",
+          "train_end": "2025-12-22",
+          "test_start": "2025-12-23",
+          "test_end": "2026-03-31",
+          "train_bars": 756,
+          "test_bars": 63,
+          "selected": "vol_amount_gt_ma60",
+          "selected_label": "量能: amount>MA60",
+          "train_sharpe": 1.0043,
+          "train_annual": 0.153431,
+          "train_mdd": -0.123985,
+          "train_trades": 51,
+          "train_eligible": true,
+          "top3": [
+            {
+              "name": "vol_amount_gt_ma60",
+              "sharpe": 1.0043,
+              "trades": 51,
+              "eligible": true
+            },
+            {
+              "name": "combo_close60_premium0",
+              "sharpe": 0.6566,
+              "trades": 59,
+              "eligible": true
+            },
+            {
+              "name": "combo_adx20_amount20",
+              "sharpe": 0.648,
+              "trades": 45,
+              "eligible": true
+            }
+          ],
+          "oos_return": 0.000903,
+          "oos_mdd": -0.061652,
+          "oos_trades": 5
+        },
+        {
+          "fold": 5,
+          "train_start": "2023-02-16",
+          "train_end": "2026-03-31",
+          "test_start": "2026-04-01",
+          "test_end": "2026-07-03",
+          "train_bars": 756,
+          "test_bars": 63,
+          "selected": "vol_amount_gt_ma60",
+          "selected_label": "量能: amount>MA60",
+          "train_sharpe": 0.8207,
+          "train_annual": 0.128817,
+          "train_mdd": -0.123989,
+          "train_trades": 53,
+          "train_eligible": true,
+          "top3": [
+            {
+              "name": "vol_amount_gt_ma60",
+              "sharpe": 0.8207,
+              "trades": 53,
+              "eligible": true
+            },
+            {
+              "name": "vol_amount_gt_ma20",
+              "sharpe": 0.6449,
+              "trades": 54,
+              "eligible": true
+            },
+            {
+              "name": "mkt_indexvol_gt_ma60",
+              "sharpe": 0.6431,
+              "trades": 40,
+              "eligible": true
+            }
+          ],
+          "oos_return": 0.092364,
+          "oos_mdd": -0.012315,
+          "oos_trades": 7
+        },
+        {
+          "fold": 6,
+          "train_start": "2023-05-22",
+          "train_end": "2026-07-03",
+          "test_start": "2026-07-06",
+          "test_end": "2026-10-08",
+          "train_bars": 756,
+          "test_bars": 63,
+          "selected": "vol_amount_gt_ma60",
+          "selected_label": "量能: amount>MA60",
+          "train_sharpe": 1.0446,
+          "train_annual": 0.166261,
+          "train_mdd": -0.123986,
+          "train_trades": 59,
+          "train_eligible": true,
+          "top3": [
+            {
+              "name": "vol_amount_gt_ma60",
+              "sharpe": 1.0446,
+              "trades": 59,
+              "eligible": true
+            },
+            {
+              "name": "vol_amount_gt_ma20",
+              "sharpe": 0.777,
+              "trades": 58,
+              "eligible": true
+            },
+            {
+              "name": "combo_amount20_indexvol20",
+              "sharpe": 0.7427,
+              "trades": 46,
+              "eligible": true
+            }
+          ],
+          "oos_return": 0.05225,
+          "oos_mdd": -0.011248,
+          "oos_trades": 2
+        }
+      ],
+      "oos": {
+        "v2": {
+          "bars": 454,
+          "total_return": 0.256273,
+          "annual_return": 0.135006,
+          "max_drawdown": -0.061652,
+          "sharpe": 1.2754,
+          "volatility": 0.086554,
+          "trades": 36,
+          "avg_exposure": 0.1717
+        },
+        "v1": {
+          "bars": 454,
+          "total_return": 0.277039,
+          "annual_return": 0.145382,
+          "max_drawdown": -0.091017,
+          "sharpe": 0.925,
+          "volatility": 0.135018,
+          "trades": 22,
+          "avg_exposure": 0.4991
+        },
+        "v1_full_window": {
+          "bars": 1210,
+          "total_return": 0.602852,
+          "annual_return": 0.103245,
+          "max_drawdown": -0.123987,
+          "sharpe": 0.5988,
+          "volatility": 0.149194,
+          "trades": 56,
+          "avg_exposure": 0.417
+        },
+        "v2_vs_v1": {
+          "annual_diff_pp": -1.038,
+          "mdd_diff_pp": 2.937,
+          "sharpe_diff": 0.3504,
+          "trades_diff": 14
+        },
+        "buy_hold": {
+          "bars": 454,
+          "total_return": 0.009937,
+          "annual_return": 0.005504,
+          "max_drawdown": -0.262942,
+          "sharpe": 0.0574,
+          "volatility": 0.236009,
+          "trades": 0,
+          "avg_exposure": 0.9466
+        },
+        "fold_win_rate": 0.4286,
+        "v2_fold_returns": [
+          -0.016127,
+          0.009554,
+          0.080063,
+          0.017859,
+          0.000903,
+          0.092364,
+          0.05225
+        ],
+        "v1_fold_returns": [
+          0.006947,
+          -0.043496,
+          0.141647,
+          -0.052814,
+          0.059445,
+          0.106485,
+          0.022761
+        ],
+        "v2_fold_mdd": [
+          -0.033205,
+          -0.000671,
+          -0.019966,
+          -0.019379,
+          -0.061652,
+          -0.012315,
+          -0.011248
+        ],
+        "v1_fold_mdd": [
+          -0.044789,
+          -0.047277,
+          -0.040333,
+          -0.062859,
+          -0.054627,
+          -0.044125,
+          -0.079973
+        ],
+        "v2_year_returns": {
+          "2024": -0.002792,
+          "2025": 0.096078,
+          "2026": 0.149363
+        },
+        "v1_year_returns": {
+          "2024": -0.037187,
+          "2025": 0.093235,
+          "2026": 0.186323
+        },
+        "bootstrap": {
+          "n_obs": 453,
+          "n_boot": 4000,
+          "seed": 42,
+          "mean_diff_pp": -1.354,
+          "ci95": [
+            -21.117,
+            16.914
+          ],
+          "prob_v2_better": 0.4542
+        }
+      },
+      "fixed_fold0": {
+        "candidate": "vol_amount_gt_ma60",
+        "label": "量能: amount>MA60",
+        "oos": {
+          "bars": 454,
+          "total_return": 0.256273,
+          "annual_return": 0.135006,
+          "max_drawdown": -0.061652,
+          "sharpe": 1.2754,
+          "volatility": 0.086554,
+          "trades": 36,
+          "avg_exposure": 0.1717
+        },
+        "fold_win_rate": 0.4286,
+        "fold_returns": [
+          -0.016127,
+          0.009554,
+          0.080063,
+          0.017859,
+          0.000903,
+          0.092364,
+          0.05225
+        ]
+      },
+      "ensemble_all": {
+        "candidate": "ensemble_all_30",
+        "oos": {
+          "bars": 454,
+          "total_return": 0.11711,
+          "annual_return": 0.063399,
+          "max_drawdown": -0.06789,
+          "sharpe": 0.4888,
+          "volatility": 0.093842,
+          "trades": 30,
+          "avg_exposure": 0.2221
+        },
+        "fold_win_rate": 0.4286,
+        "fold_returns": [
+          -0.050597,
+          0.012007,
+          0.072634,
+          -0.018354,
+          0.082291,
+          0.020261,
+          0.0
+        ]
+      },
+      "oracle_diagnostic": {
+        "note": "每个候选固定跑 OOS 后取事后最优；使用未来信息，仅用于诊断因子族上限，不参与决策",
+        "best": {
+          "name": "vol_amount_ma5_gt_ma20",
+          "annual": 0.161562,
+          "mdd": -0.052304,
+          "sharpe": 1.6182,
+          "trades": 18
+        },
+        "rows": [
+          {
+            "name": "mom10_v1_base",
+            "annual": 0.145382,
+            "mdd": -0.091017,
+            "sharpe": 0.925,
+            "trades": 22
+          },
+          {
+            "name": "vol_amount_gt_ma20",
+            "annual": 0.09982,
+            "mdd": -0.045461,
+            "sharpe": 0.9941,
+            "trades": 38
+          },
+          {
+            "name": "vol_amount_gt_ma60",
+            "annual": 0.135006,
+            "mdd": -0.061652,
+            "sharpe": 1.2754,
+            "trades": 36
+          },
+          {
+            "name": "vol_amount_gt_12x_ma20",
+            "annual": 0.043244,
+            "mdd": -0.053842,
+            "sharpe": 0.3844,
+            "trades": 28
+          },
+          {
+            "name": "vol_amount_gt_15x_ma20",
+            "annual": 0.032621,
+            "mdd": -0.036027,
+            "sharpe": 0.2743,
+            "trades": 17
+          },
+          {
+            "name": "vol_amount_ma5_gt_ma20",
+            "annual": 0.161562,
+            "mdd": -0.052304,
+            "sharpe": 1.6182,
+            "trades": 18
+          },
+          {
+            "name": "mkt_indexvol_gt_ma20",
+            "annual": 0.022204,
+            "mdd": -0.14029,
+            "sharpe": 0.0723,
+            "trades": 33
+          },
+          {
+            "name": "mkt_indexvol_gt_ma60",
+            "annual": 0.060505,
+            "mdd": -0.068583,
+            "sharpe": 0.4244,
+            "trades": 23
+          },
+          {
+            "name": "trend_close_gt_ma20",
+            "annual": 0.099347,
+            "mdd": -0.108923,
+            "sharpe": 0.6364,
+            "trades": 23
+          },
+          {
+            "name": "trend_close_gt_ma60",
+            "annual": 0.06807,
+            "mdd": -0.090112,
+            "sharpe": 0.4538,
+            "trades": 18
+          },
+          {
+            "name": "trend_close_gt_ma120",
+            "annual": 0.108635,
+            "mdd": -0.09824,
+            "sharpe": 0.7537,
+            "trades": 19
+          },
+          {
+            "name": "trend_close_gt_ma200",
+            "annual": 0.102615,
+            "mdd": -0.091017,
+            "sharpe": 0.6677,
+            "trades": 20
+          },
+          {
+            "name": "trend_ma20_gt_ma60",
+            "annual": 0.034764,
+            "mdd": -0.093413,
+            "sharpe": 0.1858,
+            "trades": 16
+          },
+          {
+            "name": "trend_adx_gt20",
+            "annual": 0.128793,
+            "mdd": -0.076396,
+            "sharpe": 0.8615,
+            "trades": 16
+          },
+          {
+            "name": "trend_adx_gt25",
+            "annual": 0.114018,
+            "mdd": -0.05743,
+            "sharpe": 0.9154,
+            "trades": 11
+          },
+          {
+            "name": "risk_vol20_lt_median",
+            "annual": 0.022963,
+            "mdd": -0.101231,
+            "sharpe": 0.0758,
+            "trades": 16
+          },
+          {
+            "name": "risk_vol20_lt_q75",
+            "annual": 0.053782,
+            "mdd": -0.091019,
+            "sharpe": 0.3523,
+            "trades": 20
+          },
+          {
+            "name": "prem_premium_gt0",
+            "annual": -0.013918,
+            "mdd": -0.105121,
+            "sharpe": -0.323,
+            "trades": 60
+          },
+          {
+            "name": "prem_premium_chg5_gt0",
+            "annual": -0.074292,
+            "mdd": -0.171968,
+            "sharpe": -1.0111,
+            "trades": 65
+          },
+          {
+            "name": "prem_premium_lt_q80",
+            "annual": 0.155465,
+            "mdd": -0.089854,
+            "sharpe": 1.0856,
+            "trades": 48
+          },
+          {
+            "name": "combo_amount20_close60",
+            "annual": 0.069893,
+            "mdd": -0.053179,
+            "sharpe": 0.6877,
+            "trades": 32
+          },
+          {
+            "name": "combo_amount20_premium0",
+            "annual": 0.040379,
+            "mdd": -0.050432,
+            "sharpe": 0.3521,
+            "trades": 28
+          },
+          {
+            "name": "combo_close60_premium0",
+            "annual": -0.031139,
+            "mdd": -0.113444,
+            "sharpe": -0.5532,
+            "trades": 49
+          },
+          {
+            "name": "combo_indexvol20_close60",
+            "annual": -0.011593,
+            "mdd": -0.123538,
+            "sharpe": -0.2573,
+            "trades": 23
+          },
+          {
+            "name": "combo_amount12x_close20",
+            "annual": 0.040635,
+            "mdd": -0.053842,
+            "sharpe": 0.3455,
+            "trades": 27
+          },
+          {
+            "name": "combo_lowvol_close60",
+            "annual": 0.032035,
+            "mdd": -0.101232,
+            "sharpe": 0.1718,
+            "trades": 15
+          },
+          {
+            "name": "combo_adx20_amount20",
+            "annual": 0.063611,
+            "mdd": -0.049385,
+            "sharpe": 0.6063,
+            "trades": 29
+          },
+          {
+            "name": "combo_premium0_close120",
+            "annual": -0.037987,
+            "mdd": -0.123164,
+            "sharpe": -0.605,
+            "trades": 55
+          },
+          {
+            "name": "combo_amount20_indexvol20",
+            "annual": 0.086465,
+            "mdd": -0.0452,
+            "sharpe": 0.9081,
+            "trades": 33
+          },
+          {
+            "name": "combo_ma20_60_amount20",
+            "annual": 0.085461,
+            "mdd": -0.036523,
+            "sharpe": 0.9467,
+            "trades": 27
+          }
+        ]
+      },
+      "full_sample_table": [
+        {
+          "name": "mom10_v1_base",
+          "label": "v1 动量（无过滤）",
+          "annual": 0.103245,
+          "mdd": -0.123987,
+          "sharpe": 0.5988,
+          "trades": 56,
+          "avg_exposure": 0.417,
+          "selected": false
+        },
+        {
+          "name": "vol_amount_gt_ma20",
+          "label": "量能: amount>MA20",
+          "annual": 0.085555,
+          "mdd": -0.151802,
+          "sharpe": 0.6049,
+          "trades": 91,
+          "avg_exposure": 0.1729,
+          "selected": false
+        },
+        {
+          "name": "vol_amount_gt_ma60",
+          "label": "量能: amount>MA60",
+          "annual": 0.11278,
+          "mdd": -0.129158,
+          "sharpe": 0.7734,
+          "trades": 85,
+          "avg_exposure": 0.1784,
+          "selected": true
+        },
+        {
+          "name": "vol_amount_gt_12x_ma20",
+          "label": "量能: amount>1.2×MA20",
+          "annual": 0.048858,
+          "mdd": -0.144293,
+          "sharpe": 0.3246,
+          "trades": 66,
+          "avg_exposure": 0.1037,
+          "selected": false
+        },
+        {
+          "name": "vol_amount_gt_15x_ma20",
+          "label": "量能: amount>1.5×MA20",
+          "annual": 0.035559,
+          "mdd": -0.123985,
+          "sharpe": 0.2094,
+          "trades": 38,
+          "avg_exposure": 0.0574,
+          "selected": false
+        },
+        {
+          "name": "vol_amount_ma5_gt_ma20",
+          "label": "量能: amount MA5>MA20",
+          "annual": 0.109189,
+          "mdd": -0.125856,
+          "sharpe": 0.7929,
+          "trades": 47,
+          "avg_exposure": 0.1848,
+          "selected": false
+        },
+        {
+          "name": "mkt_indexvol_gt_ma20",
+          "label": "大盘量能: index_volume>MA20",
+          "annual": 0.036537,
+          "mdd": -0.185783,
+          "sharpe": 0.1872,
+          "trades": 88,
+          "avg_exposure": 0.2602,
+          "selected": false
+        },
+        {
+          "name": "mkt_indexvol_gt_ma60",
+          "label": "大盘量能: index_volume>MA60",
+          "annual": 0.058,
+          "mdd": -0.133431,
+          "sharpe": 0.3473,
+          "trades": 67,
+          "avg_exposure": 0.2422,
+          "selected": false
+        },
+        {
+          "name": "trend_close_gt_ma20",
+          "label": "趋势: close>MA20",
+          "annual": 0.087842,
+          "mdd": -0.159801,
+          "sharpe": 0.5134,
+          "trades": 53,
+          "avg_exposure": 0.3817,
+          "selected": false
+        },
+        {
+          "name": "trend_close_gt_ma60",
+          "label": "趋势: close>MA60",
+          "annual": 0.067747,
+          "mdd": -0.140517,
+          "sharpe": 0.4159,
+          "trades": 43,
+          "avg_exposure": 0.2989,
+          "selected": false
+        },
+        {
+          "name": "trend_close_gt_ma120",
+          "label": "趋势: close>MA120",
+          "annual": 0.027739,
+          "mdd": -0.163138,
+          "sharpe": 0.1219,
+          "trades": 40,
+          "avg_exposure": 0.2611,
+          "selected": false
+        },
+        {
+          "name": "trend_close_gt_ma200",
+          "label": "趋势: close>MA200",
+          "annual": 0.026521,
+          "mdd": -0.159663,
+          "sharpe": 0.1114,
+          "trades": 42,
+          "avg_exposure": 0.2682,
+          "selected": false
+        },
+        {
+          "name": "trend_ma20_gt_ma60",
+          "label": "趋势: MA20>MA60",
+          "annual": -0.0153,
+          "mdd": -0.215352,
+          "sharpe": -0.3136,
+          "trades": 36,
+          "avg_exposure": 0.2272,
+          "selected": false
+        },
+        {
+          "name": "trend_adx_gt20",
+          "label": "趋势: ADX14>20",
+          "annual": 0.112754,
+          "mdd": -0.124028,
+          "sharpe": 0.6882,
+          "trades": 46,
+          "avg_exposure": 0.3022,
+          "selected": false
+        },
+        {
+          "name": "trend_adx_gt25",
+          "label": "趋势: ADX14>25",
+          "annual": 0.036243,
+          "mdd": -0.123527,
+          "sharpe": 0.1971,
+          "trades": 30,
+          "avg_exposure": 0.1856,
+          "selected": false
+        },
+        {
+          "name": "risk_vol20_lt_median",
+          "label": "波动: vol20<滚动中位数",
+          "annual": 0.001802,
+          "mdd": -0.139088,
+          "sharpe": -0.1953,
+          "trades": 36,
+          "avg_exposure": 0.2131,
+          "selected": false
+        },
+        {
+          "name": "risk_vol20_lt_q75",
+          "label": "波动: vol20<滚动75分位",
+          "annual": -0.001492,
+          "mdd": -0.197923,
+          "sharpe": -0.1777,
+          "trades": 49,
+          "avg_exposure": 0.2855,
+          "selected": false
+        },
+        {
+          "name": "prem_premium_gt0",
+          "label": "折溢价: premium>0",
+          "annual": -0.00701,
+          "mdd": -0.230244,
+          "sharpe": -0.1832,
+          "trades": 133,
+          "avg_exposure": 0.1806,
+          "selected": false
+        },
+        {
+          "name": "prem_premium_chg5_gt0",
+          "label": "折溢价: premium 5日变化>0",
+          "annual": -0.009029,
+          "mdd": -0.177524,
+          "sharpe": -0.1995,
+          "trades": 136,
+          "avg_exposure": 0.205,
+          "selected": false
+        },
+        {
+          "name": "prem_premium_lt_q80",
+          "label": "折溢价: premium<滚动80分位",
+          "annual": 0.053438,
+          "mdd": -0.136113,
+          "sharpe": 0.3255,
+          "trades": 114,
+          "avg_exposure": 0.3402,
+          "selected": false
+        },
+        {
+          "name": "combo_amount20_close60",
+          "label": "组合: amount>MA20 & close>MA60",
+          "annual": 0.063135,
+          "mdd": -0.15487,
+          "sharpe": 0.4446,
+          "trades": 63,
+          "avg_exposure": 0.136,
+          "selected": false
+        },
+        {
+          "name": "combo_amount20_premium0",
+          "label": "组合: amount>MA20 & premium>0",
+          "annual": 0.021441,
+          "mdd": -0.124495,
+          "sharpe": 0.0585,
+          "trades": 67,
+          "avg_exposure": 0.0809,
+          "selected": false
+        },
+        {
+          "name": "combo_close60_premium0",
+          "label": "组合: close>MA60 & premium>0",
+          "annual": 0.03746,
+          "mdd": -0.1161,
+          "sharpe": 0.2151,
+          "trades": 95,
+          "avg_exposure": 0.132,
+          "selected": false
+        },
+        {
+          "name": "combo_indexvol20_close60",
+          "label": "组合: index_volume>MA20 & close>MA60",
+          "annual": 0.018822,
+          "mdd": -0.162833,
+          "sharpe": 0.0458,
+          "trades": 61,
+          "avg_exposure": 0.206,
+          "selected": false
+        },
+        {
+          "name": "combo_amount12x_close20",
+          "label": "组合: amount>1.2×MA20 & close>MA20",
+          "annual": 0.046286,
+          "mdd": -0.144294,
+          "sharpe": 0.3016,
+          "trades": 64,
+          "avg_exposure": 0.099,
+          "selected": false
+        },
+        {
+          "name": "combo_lowvol_close60",
+          "label": "组合: vol20<中位数 & close>MA60",
+          "annual": 0.01006,
+          "mdd": -0.101228,
+          "sharpe": -0.0968,
+          "trades": 32,
+          "avg_exposure": 0.1856,
+          "selected": false
+        },
+        {
+          "name": "combo_adx20_amount20",
+          "label": "组合: ADX>20 & amount>MA20",
+          "annual": 0.07767,
+          "mdd": -0.164115,
+          "sharpe": 0.5609,
+          "trades": 72,
+          "avg_exposure": 0.1336,
+          "selected": false
+        },
+        {
+          "name": "combo_premium0_close120",
+          "label": "组合: premium>0 & close>MA120",
+          "annual": -0.004701,
+          "mdd": -0.123175,
+          "sharpe": -0.2353,
+          "trades": 90,
+          "avg_exposure": 0.1233,
+          "selected": false
+        },
+        {
+          "name": "combo_amount20_indexvol20",
+          "label": "组合: amount>MA20 & index_volume>MA20",
+          "annual": 0.059374,
+          "mdd": -0.14521,
+          "sharpe": 0.4068,
+          "trades": 77,
+          "avg_exposure": 0.1367,
+          "selected": false
+        },
+        {
+          "name": "combo_ma20_60_amount20",
+          "label": "组合: MA20>MA60 & amount>MA20",
+          "annual": 0.00272,
+          "mdd": -0.156638,
+          "sharpe": -0.2221,
+          "trades": 53,
+          "avg_exposure": 0.1005,
+          "selected": false
+        }
+      ],
+      "chosen_sequence": [
+        "vol_amount_gt_ma60",
+        "vol_amount_gt_ma60",
+        "vol_amount_gt_ma60",
+        "vol_amount_gt_ma60",
+        "vol_amount_gt_ma60",
+        "vol_amount_gt_ma60",
+        "vol_amount_gt_ma60"
+      ]
+    },
+    "sens_train378_test63": {
+      "instrument": "512100",
+      "name": "512100 中证1000ETF（南方）",
+      "variant": "sens_train378_test63",
+      "data": {
+        "rows": 1210,
+        "start": "2021-10-28",
+        "end": "2026-10-27",
+        "oos_start": "2023-05-22",
+        "oos_end": "2026-10-08",
+        "oos_bars": 819
+      },
+      "folds": [
+        {
+          "fold": 0,
+          "train_start": "2021-10-28",
+          "train_end": "2023-05-19",
+          "test_start": "2023-05-22",
+          "test_end": "2023-08-18",
+          "train_bars": 378,
+          "test_bars": 63,
+          "selected": "vol_amount_ma5_gt_ma20",
+          "selected_label": "量能: amount MA5>MA20",
+          "train_sharpe": 0.9325,
+          "train_annual": 0.10382,
+          "train_mdd": -0.069365,
+          "train_trades": 15,
+          "train_eligible": true,
+          "top3": [
+            {
+              "name": "vol_amount_ma5_gt_ma20",
+              "sharpe": 0.9325,
+              "trades": 15,
+              "eligible": true
+            },
+            {
+              "name": "trend_adx_gt20",
+              "sharpe": 0.4892,
+              "trades": 14,
+              "eligible": true
+            },
+            {
+              "name": "mom10_v1_base",
+              "sharpe": 0.3814,
+              "trades": 17,
+              "eligible": true
+            }
+          ],
+          "oos_return": -0.029057,
+          "oos_mdd": -0.035645,
+          "oos_trades": 2
+        },
+        {
+          "fold": 1,
+          "train_start": "2022-01-26",
+          "train_end": "2023-08-18",
+          "test_start": "2023-08-21",
+          "test_end": "2023-11-23",
+          "train_bars": 378,
+          "test_bars": 63,
+          "selected": "vol_amount_ma5_gt_ma20",
+          "selected_label": "量能: amount MA5>MA20",
+          "train_sharpe": 0.4786,
+          "train_annual": 0.058858,
+          "train_mdd": -0.06937,
+          "train_trades": 15,
+          "train_eligible": true,
+          "top3": [
+            {
+              "name": "vol_amount_ma5_gt_ma20",
+              "sharpe": 0.4786,
+              "trades": 15,
+              "eligible": true
+            },
+            {
+              "name": "trend_adx_gt20",
+              "sharpe": 0.28,
+              "trades": 14,
+              "eligible": true
+            },
+            {
+              "name": "mom10_v1_base",
+              "sharpe": 0.1475,
+              "trades": 16,
+              "eligible": true
+            }
+          ],
+          "oos_return": -0.018172,
+          "oos_mdd": -0.02093,
+          "oos_trades": 3
+        },
+        {
+          "fold": 2,
+          "train_start": "2022-05-09",
+          "train_end": "2023-11-23",
+          "test_start": "2023-11-24",
+          "test_end": "2024-02-29",
+          "train_bars": 378,
+          "test_bars": 63,
+          "selected": "trend_adx_gt20",
+          "selected_label": "趋势: ADX14>20",
+          "train_sharpe": 0.5527,
+          "train_annual": 0.068924,
+          "train_mdd": -0.091432,
+          "train_trades": 13,
+          "train_eligible": true,
+          "top3": [
+            {
+              "name": "trend_adx_gt20",
+              "sharpe": 0.5527,
+              "trades": 13,
+              "eligible": true
+            },
+            {
+              "name": "vol_amount_ma5_gt_ma20",
+              "sharpe": 0.4906,
+              "trades": 16,
+              "eligible": true
+            },
+            {
+              "name": "mom10_v1_base",
+              "sharpe": 0.4,
+              "trades": 16,
+              "eligible": true
+            }
+          ],
+          "oos_return": 0.054847,
+          "oos_mdd": -0.046058,
+          "oos_trades": 1
+        },
+        {
+          "fold": 3,
+          "train_start": "2022-08-05",
+          "train_end": "2024-02-29",
+          "test_start": "2024-03-01",
+          "test_end": "2024-06-04",
+          "train_bars": 378,
+          "test_bars": 63,
+          "selected": "vol_amount_ma5_gt_ma20",
+          "selected_label": "量能: amount MA5>MA20",
+          "train_sharpe": 0.2674,
+          "train_annual": 0.03528,
+          "train_mdd": -0.050199,
+          "train_trades": 14,
+          "train_eligible": true,
+          "top3": [
+            {
+              "name": "vol_amount_ma5_gt_ma20",
+              "sharpe": 0.2674,
+              "trades": 14,
+              "eligible": true
+            },
+            {
+              "name": "vol_amount_gt_12x_ma20",
+              "sharpe": 0.08,
+              "trades": 14,
+              "eligible": true
+            },
+            {
+              "name": "trend_adx_gt20",
+              "sharpe": 0.0657,
+              "trades": 12,
+              "eligible": true
+            }
+          ],
+          "oos_return": -0.00772,
+          "oos_mdd": -0.021457,
+          "oos_trades": 1
+        },
+        {
+          "fold": 4,
+          "train_start": "2022-11-11",
+          "train_end": "2024-06-04",
+          "test_start": "2024-06-05",
+          "test_end": "2024-09-02",
+          "train_bars": 378,
+          "test_bars": 63,
+          "selected": "combo_adx20_amount20",
+          "selected_label": "组合: ADX>20 & amount>MA20",
+          "train_sharpe": 1.0246,
+          "train_annual": 0.078903,
+          "train_mdd": -0.046951,
+          "train_trades": 17,
+          "train_eligible": true,
+          "top3": [
+            {
+              "name": "combo_adx20_amount20",
+              "sharpe": 1.0246,
+              "trades": 17,
+              "eligible": true
+            },
+            {
+              "name": "vol_amount_gt_ma20",
+              "sharpe": 0.8879,
+              "trades": 23,
+              "eligible": true
+            },
+            {
+              "name": "combo_close60_premium0",
+              "sharpe": 0.8415,
+              "trades": 18,
+              "eligible": true
+            }
+          ],
+          "oos_return": -0.016388,
+          "oos_mdd": -0.025662,
+          "oos_trades": 2
+        },
+        {
+          "fold": 5,
+          "train_start": "2023-02-16",
+          "train_end": "2024-09-02",
+          "test_start": "2024-09-03",
+          "test_end": "2024-12-09",
+          "train_bars": 378,
+          "test_bars": 63,
+          "selected": "combo_adx20_amount20",
+          "selected_label": "组合: ADX>20 & amount>MA20",
+          "train_sharpe": 0.4373,
+          "train_annual": 0.043385,
+          "train_mdd": -0.04182,
+          "train_trades": 15,
+          "train_eligible": true,
+          "top3": [
+            {
+              "name": "combo_adx20_amount20",
+              "sharpe": 0.4373,
+              "trades": 15,
+              "eligible": true
+            },
+            {
+              "name": "combo_close60_premium0",
+              "sharpe": 0.4213,
+              "trades": 13,
+              "eligible": true
+            },
+            {
+              "name": "vol_amount_gt_12x_ma20",
+              "sharpe": 0.4182,
+              "trades": 11,
+              "eligible": true
+            }
+          ],
+          "oos_return": 0.112804,
+          "oos_mdd": -0.15183,
+          "oos_trades": 8
+        },
+        {
+          "fold": 6,
+          "train_start": "2023-05-22",
+          "train_end": "2024-12-09",
+          "test_start": "2024-12-10",
+          "test_end": "2025-03-17",
+          "train_bars": 378,
+          "test_bars": 63,
+          "selected": "combo_close60_premium0",
+          "selected_label": "组合: close>MA60 & premium>0",
+          "train_sharpe": 1.0262,
+          "train_annual": 0.166751,
+          "train_mdd": -0.077789,
+          "train_trades": 16,
+          "train_eligible": true,
+          "top3": [
+            {
+              "name": "combo_close60_premium0",
+              "sharpe": 1.0262,
+              "trades": 16,
+              "eligible": true
+            },
+            {
+              "name": "vol_amount_gt_ma60",
+              "sharpe": 0.9536,
+              "trades": 25,
+              "eligible": true
+            },
+            {
+              "name": "vol_amount_gt_15x_ma20",
+              "sharpe": 0.7904,
+              "trades": 10,
+              "eligible": true
+            }
+          ],
+          "oos_return": -0.008807,
+          "oos_mdd": -0.069575,
+          "oos_trades": 8
+        },
+        {
+          "fold": 7,
+          "train_start": "2023-08-21",
+          "train_end": "2025-03-17",
+          "test_start": "2025-03-18",
+          "test_end": "2025-06-19",
+          "train_bars": 378,
+          "test_bars": 63,
+          "selected": "vol_amount_gt_ma60",
+          "selected_label": "量能: amount>MA60",
+          "train_sharpe": 1.1239,
+          "train_annual": 0.22182,
+          "train_mdd": -0.124,
+          "train_trades": 28,
+          "train_eligible": true,
+          "top3": [
+            {
+              "name": "vol_amount_gt_ma60",
+              "sharpe": 1.1239,
+              "trades": 28,
+              "eligible": true
+            },
+            {
+              "name": "combo_close60_premium0",
+              "sharpe": 0.9321,
+              "trades": 24,
+              "eligible": true
+            },
+            {
+              "name": "trend_close_gt_ma20",
+              "sharpe": 0.8541,
+              "trades": 17,
+              "eligible": true
+            }
+          ],
+          "oos_return": 0.011087,
+          "oos_mdd": -0.000671,
+          "oos_trades": 1
+        },
+        {
+          "fold": 8,
+          "train_start": "2023-11-24",
+          "train_end": "2025-06-19",
+          "test_start": "2025-06-20",
+          "test_end": "2025-09-16",
+          "train_bars": 378,
+          "test_bars": 63,
+          "selected": "vol_amount_gt_ma60",
+          "selected_label": "量能: amount>MA60",
+          "train_sharpe": 1.091,
+          "train_annual": 0.214535,
+          "train_mdd": -0.123997,
+          "train_trades": 26,
+          "train_eligible": true,
+          "top3": [
+            {
+              "name": "vol_amount_gt_ma60",
+              "sharpe": 1.091,
+              "trades": 26,
+              "eligible": true
+            },
+            {
+              "name": "vol_amount_gt_15x_ma20",
+              "sharpe": 0.8125,
+              "trades": 12,
+              "eligible": true
+            },
+            {
+              "name": "mkt_indexvol_gt_ma60",
+              "sharpe": 0.7984,
+              "trades": 20,
+              "eligible": true
+            }
+          ],
+          "oos_return": 0.080068,
+          "oos_mdd": -0.019962,
+          "oos_trades": 9
+        },
+        {
+          "fold": 9,
+          "train_start": "2024-03-01",
+          "train_end": "2025-09-16",
+          "test_start": "2025-09-17",
+          "test_end": "2025-12-22",
+          "train_bars": 378,
+          "test_bars": 63,
+          "selected": "vol_amount_gt_ma60",
+          "selected_label": "量能: amount>MA60",
+          "train_sharpe": 1.2286,
+          "train_annual": 0.237394,
+          "train_mdd": -0.123994,
+          "train_trades": 34,
+          "train_eligible": true,
+          "top3": [
+            {
+              "name": "vol_amount_gt_ma60",
+              "sharpe": 1.2286,
+              "trades": 34,
+              "eligible": true
+            },
+            {
+              "name": "mkt_indexvol_gt_ma60",
+              "sharpe": 1.0425,
+              "trades": 21,
+              "eligible": true
+            },
+            {
+              "name": "trend_close_gt_ma60",
+              "sharpe": 1.0302,
+              "trades": 13,
+              "eligible": true
+            }
+          ],
+          "oos_return": 0.017861,
+          "oos_mdd": -0.019381,
+          "oos_trades": 6
+        },
+        {
+          "fold": 10,
+          "train_start": "2024-06-05",
+          "train_end": "2025-12-22",
+          "test_start": "2025-12-23",
+          "test_end": "2026-03-31",
+          "train_bars": 378,
+          "test_bars": 63,
+          "selected": "vol_amount_gt_ma60",
+          "selected_label": "量能: amount>MA60",
+          "train_sharpe": 1.2784,
+          "train_annual": 0.249107,
+          "train_mdd": -0.123997,
+          "train_trades": 35,
+          "train_eligible": true,
+          "top3": [
+            {
+              "name": "vol_amount_gt_ma60",
+              "sharpe": 1.2784,
+              "trades": 35,
+              "eligible": true
+            },
+            {
+              "name": "mkt_indexvol_gt_ma60",
+              "sharpe": 1.0366,
+              "trades": 20,
+              "eligible": true
+            },
+            {
+              "name": "trend_close_gt_ma60",
+              "sharpe": 0.8925,
+              "trades": 15,
+              "eligible": true
+            }
+          ],
+          "oos_return": 0.000902,
+          "oos_mdd": -0.061657,
+          "oos_trades": 5
+        },
+        {
+          "fold": 11,
+          "train_start": "2024-09-03",
+          "train_end": "2026-03-31",
+          "test_start": "2026-04-01",
+          "test_end": "2026-07-03",
+          "train_bars": 378,
+          "test_bars": 63,
+          "selected": "vol_amount_gt_ma60",
+          "selected_label": "量能: amount>MA60",
+          "train_sharpe": 1.387,
+          "train_annual": 0.281286,
+          "train_mdd": -0.123993,
+          "train_trades": 37,
+          "train_eligible": true,
+          "top3": [
+            {
+              "name": "vol_amount_gt_ma60",
+              "sharpe": 1.387,
+              "trades": 37,
+              "eligible": true
+            },
+            {
+              "name": "mkt_indexvol_gt_ma60",
+              "sharpe": 1.131,
+              "trades": 22,
+              "eligible": true
+            },
+            {
+              "name": "trend_close_gt_ma60",
+              "sharpe": 1.0579,
+              "trades": 17,
+              "eligible": true
+            }
+          ],
+          "oos_return": 0.092373,
+          "oos_mdd": -0.012312,
+          "oos_trades": 7
+        },
+        {
+          "fold": 12,
+          "train_start": "2024-12-10",
+          "train_end": "2026-07-03",
+          "test_start": "2026-07-06",
+          "test_end": "2026-10-08",
+          "train_bars": 378,
+          "test_bars": 63,
+          "selected": "vol_amount_ma5_gt_ma20",
+          "selected_label": "量能: amount MA5>MA20",
+          "train_sharpe": 1.6445,
+          "train_annual": 0.169414,
+          "train_mdd": -0.052303,
+          "train_trades": 17,
+          "train_eligible": true,
+          "top3": [
+            {
+              "name": "vol_amount_ma5_gt_ma20",
+              "sharpe": 1.6445,
+              "trades": 17,
+              "eligible": true
+            },
+            {
+              "name": "prem_premium_lt_q80",
+              "sharpe": 1.2987,
+              "trades": 45,
+              "eligible": true
+            },
+            {
+              "name": "vol_amount_gt_ma60",
+              "sharpe": 1.1453,
+              "trades": 34,
+              "eligible": true
+            }
+          ],
+          "oos_return": 0.037284,
+          "oos_mdd": -0.011267,
+          "oos_trades": 1
+        }
+      ],
+      "oos": {
+        "v2": {
+          "bars": 832,
+          "total_return": 0.364715,
+          "annual_return": 0.098758,
+          "max_drawdown": -0.160274,
+          "sharpe": 0.6371,
+          "volatility": 0.12941,
+          "trades": 54,
+          "avg_exposure": 0.1509
+        },
+        "v1": {
+          "bars": 832,
+          "total_return": 0.468243,
+          "annual_return": 0.123364,
+          "max_drawdown": -0.123982,
+          "sharpe": 0.6787,
+          "volatility": 0.160874,
+          "trades": 39,
+          "avg_exposure": 0.4085
+        },
+        "v1_full_window": {
+          "bars": 1210,
+          "total_return": 0.602852,
+          "annual_return": 0.103245,
+          "max_drawdown": -0.123987,
+          "sharpe": 0.5988,
+          "volatility": 0.149194,
+          "trades": 56,
+          "avg_exposure": 0.417
+        },
+        "v2_vs_v1": {
+          "annual_diff_pp": -2.461,
+          "mdd_diff_pp": -3.629,
+          "sharpe_diff": -0.0416,
+          "trades_diff": 15
+        },
+        "buy_hold": {
+          "bars": 832,
+          "total_return": -0.008525,
+          "annual_return": -0.00259,
+          "max_drawdown": -0.334055,
+          "sharpe": 0.0336,
+          "volatility": 0.248816,
+          "trades": 0,
+          "avg_exposure": 0.9417
+        },
+        "fold_win_rate": 0.4615,
+        "v2_fold_returns": [
+          -0.029057,
+          -0.018172,
+          0.054847,
+          -0.00772,
+          -0.016388,
+          0.112804,
+          -0.008807,
+          0.011087,
+          0.080068,
+          0.017861,
+          0.000902,
+          0.092373,
+          0.037284
+        ],
+        "v1_fold_returns": [
+          -0.040486,
+          0.008346,
+          0.038853,
+          0.008526,
+          -0.051722,
+          0.184225,
+          0.040109,
+          -0.043491,
+          0.141631,
+          -0.052821,
+          0.059437,
+          0.106497,
+          0.022763
+        ],
+        "v2_fold_mdd": [
+          -0.035645,
+          -0.02093,
+          -0.046058,
+          -0.021457,
+          -0.025662,
+          -0.15183,
+          -0.069575,
+          -0.000671,
+          -0.019962,
+          -0.019381,
+          -0.061657,
+          -0.012312,
+          -0.011267
+        ],
+        "v1_fold_mdd": [
+          -0.040486,
+          -0.021867,
+          -0.046059,
+          -0.043983,
+          -0.060663,
+          -0.123982,
+          -0.044789,
+          -0.047272,
+          -0.04033,
+          -0.062866,
+          -0.054626,
+          -0.04413,
+          -0.079976
+        ],
+        "v2_year_returns": {
+          "2023": -0.046701,
+          "2024": 0.164539,
+          "2025": 0.084975,
+          "2026": 0.133024
+        },
+        "v1_year_returns": {
+          "2023": -0.047148,
+          "2024": 0.188116,
+          "2025": 0.093221,
+          "2026": 0.18633
+        },
+        "bootstrap": {
+          "n_obs": 831,
+          "n_boot": 4000,
+          "seed": 42,
+          "mean_diff_pp": -2.544,
+          "ci95": [
+            -15.299,
+            9.638
+          ],
+          "prob_v2_better": 0.349
+        }
+      },
+      "fixed_fold0": {
+        "candidate": "vol_amount_ma5_gt_ma20",
+        "label": "量能: amount MA5>MA20",
+        "oos": {
+          "bars": 832,
+          "total_return": 0.418234,
+          "annual_return": 0.111635,
+          "max_drawdown": -0.125854,
+          "sharpe": 0.7575,
+          "volatility": 0.12318,
+          "trades": 32,
+          "avg_exposure": 0.1533
+        },
+        "fold_win_rate": 0.4615,
+        "fold_returns": [
+          -0.029057,
+          -0.018172,
+          0.031659,
+          -0.006116,
+          -0.020225,
+          0.119462,
+          0.03379,
+          -0.005615,
+          0.080628,
+          -0.031221,
+          0.07615,
+          0.101166,
+          0.037285
+        ]
+      },
+      "ensemble_all": {
+        "candidate": "ensemble_all_30",
+        "oos": {
+          "bars": 832,
+          "total_return": 0.315813,
+          "annual_return": 0.086681,
+          "max_drawdown": -0.133228,
+          "sharpe": 0.5694,
+          "volatility": 0.124218,
+          "trades": 43,
+          "avg_exposure": 0.1532
+        },
+        "fold_win_rate": 0.4615,
+        "fold_returns": [
+          -0.027082,
+          0.0,
+          0.0,
+          0.01954,
+          -0.012977,
+          0.165303,
+          -0.019843,
+          0.012007,
+          0.072636,
+          -0.018351,
+          0.082299,
+          0.020264,
+          0.0
+        ]
+      },
+      "oracle_diagnostic": {
+        "note": "每个候选固定跑 OOS 后取事后最优；使用未来信息，仅用于诊断因子族上限，不参与决策",
+        "best": {
+          "name": "vol_amount_gt_ma60",
+          "annual": 0.167872,
+          "mdd": -0.123986,
+          "sharpe": 1.0867,
+          "trades": 61
+        },
+        "rows": [
+          {
+            "name": "mom10_v1_base",
+            "annual": 0.123364,
+            "mdd": -0.123982,
+            "sharpe": 0.6787,
+            "trades": 39
+          },
+          {
+            "name": "vol_amount_gt_ma20",
+            "annual": 0.112345,
+            "mdd": -0.151811,
+            "sharpe": 0.7722,
+            "trades": 61
+          },
+          {
+            "name": "vol_amount_gt_ma60",
+            "annual": 0.167872,
+            "mdd": -0.123986,
+            "sharpe": 1.0867,
+            "trades": 61
+          },
+          {
+            "name": "vol_amount_gt_12x_ma20",
+            "annual": 0.09275,
+            "mdd": -0.14429,
+            "sharpe": 0.6592,
+            "trades": 44
+          },
+          {
+            "name": "vol_amount_gt_15x_ma20",
+            "annual": 0.087363,
+            "mdd": -0.123999,
+            "sharpe": 0.6559,
+            "trades": 27
+          },
+          {
+            "name": "vol_amount_ma5_gt_ma20",
+            "annual": 0.111635,
+            "mdd": -0.125854,
+            "sharpe": 0.7575,
+            "trades": 32
+          },
+          {
+            "name": "mkt_indexvol_gt_ma20",
+            "annual": 0.05492,
+            "mdd": -0.140291,
+            "sharpe": 0.3063,
+            "trades": 58
+          },
+          {
+            "name": "mkt_indexvol_gt_ma60",
+            "annual": 0.104875,
+            "mdd": -0.123989,
+            "sharpe": 0.6229,
+            "trades": 42
+          },
+          {
+            "name": "trend_close_gt_ma20",
+            "annual": 0.111118,
+            "mdd": -0.123983,
+            "sharpe": 0.6211,
+            "trades": 38
+          },
+          {
+            "name": "trend_close_gt_ma60",
+            "annual": 0.092685,
+            "mdd": -0.140524,
+            "sharpe": 0.5487,
+            "trades": 28
+          },
+          {
+            "name": "trend_close_gt_ma120",
+            "annual": 0.05012,
+            "mdd": -0.142576,
+            "sharpe": 0.2961,
+            "trades": 26
+          },
+          {
+            "name": "trend_close_gt_ma200",
+            "annual": 0.06013,
+            "mdd": -0.123095,
+            "sharpe": 0.3652,
+            "trades": 24
+          },
+          {
+            "name": "trend_ma20_gt_ma60",
+            "annual": -0.004085,
+            "mdd": -0.170965,
+            "sharpe": -0.1748,
+            "trades": 24
+          },
+          {
+            "name": "trend_adx_gt20",
+            "annual": 0.135192,
+            "mdd": -0.124031,
+            "sharpe": 0.7615,
+            "trades": 32
+          },
+          {
+            "name": "trend_adx_gt25",
+            "annual": 0.05685,
+            "mdd": -0.123526,
+            "sharpe": 0.35,
+            "trades": 21
+          },
+          {
+            "name": "risk_vol20_lt_median",
+            "annual": -0.010198,
+            "mdd": -0.11037,
+            "sharpe": -0.3773,
+            "trades": 21
+          },
+          {
+            "name": "risk_vol20_lt_q75",
+            "annual": -0.017895,
+            "mdd": -0.171174,
+            "sharpe": -0.3585,
+            "trades": 34
+          },
+          {
+            "name": "prem_premium_gt0",
+            "annual": 0.036283,
+            "mdd": -0.105139,
+            "sharpe": 0.1881,
+            "trades": 90
+          },
+          {
+            "name": "prem_premium_chg5_gt0",
+            "annual": -0.004258,
+            "mdd": -0.177546,
+            "sharpe": -0.13,
+            "trades": 95
+          },
+          {
+            "name": "prem_premium_lt_q80",
+            "annual": 0.072345,
+            "mdd": -0.119912,
+            "sharpe": 0.4656,
+            "trades": 81
+          },
+          {
+            "name": "combo_amount20_close60",
+            "annual": 0.084099,
+            "mdd": -0.154861,
+            "sharpe": 0.5793,
+            "trades": 46
+          },
+          {
+            "name": "combo_amount20_premium0",
+            "annual": 0.059323,
+            "mdd": -0.108479,
+            "sharpe": 0.42,
+            "trades": 41
+          },
+          {
+            "name": "combo_close60_premium0",
+            "annual": 0.064546,
+            "mdd": -0.116092,
+            "sharpe": 0.4253,
+            "trades": 65
+          },
+          {
+            "name": "combo_indexvol20_close60",
+            "annual": 0.04515,
+            "mdd": -0.124028,
+            "sharpe": 0.2471,
+            "trades": 40
+          },
+          {
+            "name": "combo_amount12x_close20",
+            "annual": 0.085463,
+            "mdd": -0.144298,
+            "sharpe": 0.6014,
+            "trades": 42
+          },
+          {
+            "name": "combo_lowvol_close60",
+            "annual": 0.008426,
+            "mdd": -0.101223,
+            "sharpe": -0.1354,
+            "trades": 17
+          },
+          {
+            "name": "combo_adx20_amount20",
+            "annual": 0.101777,
+            "mdd": -0.164104,
+            "sharpe": 0.7021,
+            "trades": 49
+          },
+          {
+            "name": "combo_premium0_close120",
+            "annual": 0.010987,
+            "mdd": -0.123184,
+            "sharpe": -0.0416,
+            "trades": 65
+          },
+          {
+            "name": "combo_amount20_indexvol20",
+            "annual": 0.104329,
+            "mdd": -0.123995,
+            "sharpe": 0.7327,
+            "trades": 48
+          },
+          {
+            "name": "combo_ma20_60_amount20",
+            "annual": 0.022272,
+            "mdd": -0.129998,
+            "sharpe": 0.064,
+            "trades": 39
+          }
+        ]
+      },
+      "full_sample_table": [
+        {
+          "name": "mom10_v1_base",
+          "label": "v1 动量（无过滤）",
+          "annual": 0.103245,
+          "mdd": -0.123987,
+          "sharpe": 0.5988,
+          "trades": 56,
+          "avg_exposure": 0.417,
+          "selected": false
+        },
+        {
+          "name": "vol_amount_gt_ma20",
+          "label": "量能: amount>MA20",
+          "annual": 0.085555,
+          "mdd": -0.151802,
+          "sharpe": 0.6049,
+          "trades": 91,
+          "avg_exposure": 0.1729,
+          "selected": false
+        },
+        {
+          "name": "vol_amount_gt_ma60",
+          "label": "量能: amount>MA60",
+          "annual": 0.11278,
+          "mdd": -0.129158,
+          "sharpe": 0.7734,
+          "trades": 85,
+          "avg_exposure": 0.1784,
+          "selected": true
+        },
+        {
+          "name": "vol_amount_gt_12x_ma20",
+          "label": "量能: amount>1.2×MA20",
+          "annual": 0.048858,
+          "mdd": -0.144293,
+          "sharpe": 0.3246,
+          "trades": 66,
+          "avg_exposure": 0.1037,
+          "selected": false
+        },
+        {
+          "name": "vol_amount_gt_15x_ma20",
+          "label": "量能: amount>1.5×MA20",
+          "annual": 0.035559,
+          "mdd": -0.123985,
+          "sharpe": 0.2094,
+          "trades": 38,
+          "avg_exposure": 0.0574,
+          "selected": false
+        },
+        {
+          "name": "vol_amount_ma5_gt_ma20",
+          "label": "量能: amount MA5>MA20",
+          "annual": 0.109189,
+          "mdd": -0.125856,
+          "sharpe": 0.7929,
+          "trades": 47,
+          "avg_exposure": 0.1848,
+          "selected": true
+        },
+        {
+          "name": "mkt_indexvol_gt_ma20",
+          "label": "大盘量能: index_volume>MA20",
+          "annual": 0.036537,
+          "mdd": -0.185783,
+          "sharpe": 0.1872,
+          "trades": 88,
+          "avg_exposure": 0.2602,
+          "selected": false
+        },
+        {
+          "name": "mkt_indexvol_gt_ma60",
+          "label": "大盘量能: index_volume>MA60",
+          "annual": 0.058,
+          "mdd": -0.133431,
+          "sharpe": 0.3473,
+          "trades": 67,
+          "avg_exposure": 0.2422,
+          "selected": false
+        },
+        {
+          "name": "trend_close_gt_ma20",
+          "label": "趋势: close>MA20",
+          "annual": 0.087842,
+          "mdd": -0.159801,
+          "sharpe": 0.5134,
+          "trades": 53,
+          "avg_exposure": 0.3817,
+          "selected": false
+        },
+        {
+          "name": "trend_close_gt_ma60",
+          "label": "趋势: close>MA60",
+          "annual": 0.067747,
+          "mdd": -0.140517,
+          "sharpe": 0.4159,
+          "trades": 43,
+          "avg_exposure": 0.2989,
+          "selected": false
+        },
+        {
+          "name": "trend_close_gt_ma120",
+          "label": "趋势: close>MA120",
+          "annual": 0.027739,
+          "mdd": -0.163138,
+          "sharpe": 0.1219,
+          "trades": 40,
+          "avg_exposure": 0.2611,
+          "selected": false
+        },
+        {
+          "name": "trend_close_gt_ma200",
+          "label": "趋势: close>MA200",
+          "annual": 0.026521,
+          "mdd": -0.159663,
+          "sharpe": 0.1114,
+          "trades": 42,
+          "avg_exposure": 0.2682,
+          "selected": false
+        },
+        {
+          "name": "trend_ma20_gt_ma60",
+          "label": "趋势: MA20>MA60",
+          "annual": -0.0153,
+          "mdd": -0.215352,
+          "sharpe": -0.3136,
+          "trades": 36,
+          "avg_exposure": 0.2272,
+          "selected": false
+        },
+        {
+          "name": "trend_adx_gt20",
+          "label": "趋势: ADX14>20",
+          "annual": 0.112754,
+          "mdd": -0.124028,
+          "sharpe": 0.6882,
+          "trades": 46,
+          "avg_exposure": 0.3022,
+          "selected": true
+        },
+        {
+          "name": "trend_adx_gt25",
+          "label": "趋势: ADX14>25",
+          "annual": 0.036243,
+          "mdd": -0.123527,
+          "sharpe": 0.1971,
+          "trades": 30,
+          "avg_exposure": 0.1856,
+          "selected": false
+        },
+        {
+          "name": "risk_vol20_lt_median",
+          "label": "波动: vol20<滚动中位数",
+          "annual": 0.001802,
+          "mdd": -0.139088,
+          "sharpe": -0.1953,
+          "trades": 36,
+          "avg_exposure": 0.2131,
+          "selected": false
+        },
+        {
+          "name": "risk_vol20_lt_q75",
+          "label": "波动: vol20<滚动75分位",
+          "annual": -0.001492,
+          "mdd": -0.197923,
+          "sharpe": -0.1777,
+          "trades": 49,
+          "avg_exposure": 0.2855,
+          "selected": false
+        },
+        {
+          "name": "prem_premium_gt0",
+          "label": "折溢价: premium>0",
+          "annual": -0.00701,
+          "mdd": -0.230244,
+          "sharpe": -0.1832,
+          "trades": 133,
+          "avg_exposure": 0.1806,
+          "selected": false
+        },
+        {
+          "name": "prem_premium_chg5_gt0",
+          "label": "折溢价: premium 5日变化>0",
+          "annual": -0.009029,
+          "mdd": -0.177524,
+          "sharpe": -0.1995,
+          "trades": 136,
+          "avg_exposure": 0.205,
+          "selected": false
+        },
+        {
+          "name": "prem_premium_lt_q80",
+          "label": "折溢价: premium<滚动80分位",
+          "annual": 0.053438,
+          "mdd": -0.136113,
+          "sharpe": 0.3255,
+          "trades": 114,
+          "avg_exposure": 0.3402,
+          "selected": false
+        },
+        {
+          "name": "combo_amount20_close60",
+          "label": "组合: amount>MA20 & close>MA60",
+          "annual": 0.063135,
+          "mdd": -0.15487,
+          "sharpe": 0.4446,
+          "trades": 63,
+          "avg_exposure": 0.136,
+          "selected": false
+        },
+        {
+          "name": "combo_amount20_premium0",
+          "label": "组合: amount>MA20 & premium>0",
+          "annual": 0.021441,
+          "mdd": -0.124495,
+          "sharpe": 0.0585,
+          "trades": 67,
+          "avg_exposure": 0.0809,
+          "selected": false
+        },
+        {
+          "name": "combo_close60_premium0",
+          "label": "组合: close>MA60 & premium>0",
+          "annual": 0.03746,
+          "mdd": -0.1161,
+          "sharpe": 0.2151,
+          "trades": 95,
+          "avg_exposure": 0.132,
+          "selected": true
+        },
+        {
+          "name": "combo_indexvol20_close60",
+          "label": "组合: index_volume>MA20 & close>MA60",
+          "annual": 0.018822,
+          "mdd": -0.162833,
+          "sharpe": 0.0458,
+          "trades": 61,
+          "avg_exposure": 0.206,
+          "selected": false
+        },
+        {
+          "name": "combo_amount12x_close20",
+          "label": "组合: amount>1.2×MA20 & close>MA20",
+          "annual": 0.046286,
+          "mdd": -0.144294,
+          "sharpe": 0.3016,
+          "trades": 64,
+          "avg_exposure": 0.099,
+          "selected": false
+        },
+        {
+          "name": "combo_lowvol_close60",
+          "label": "组合: vol20<中位数 & close>MA60",
+          "annual": 0.01006,
+          "mdd": -0.101228,
+          "sharpe": -0.0968,
+          "trades": 32,
+          "avg_exposure": 0.1856,
+          "selected": false
+        },
+        {
+          "name": "combo_adx20_amount20",
+          "label": "组合: ADX>20 & amount>MA20",
+          "annual": 0.07767,
+          "mdd": -0.164115,
+          "sharpe": 0.5609,
+          "trades": 72,
+          "avg_exposure": 0.1336,
+          "selected": true
+        },
+        {
+          "name": "combo_premium0_close120",
+          "label": "组合: premium>0 & close>MA120",
+          "annual": -0.004701,
+          "mdd": -0.123175,
+          "sharpe": -0.2353,
+          "trades": 90,
+          "avg_exposure": 0.1233,
+          "selected": false
+        },
+        {
+          "name": "combo_amount20_indexvol20",
+          "label": "组合: amount>MA20 & index_volume>MA20",
+          "annual": 0.059374,
+          "mdd": -0.14521,
+          "sharpe": 0.4068,
+          "trades": 77,
+          "avg_exposure": 0.1367,
+          "selected": false
+        },
+        {
+          "name": "combo_ma20_60_amount20",
+          "label": "组合: MA20>MA60 & amount>MA20",
+          "annual": 0.00272,
+          "mdd": -0.156638,
+          "sharpe": -0.2221,
+          "trades": 53,
+          "avg_exposure": 0.1005,
+          "selected": false
+        }
+      ],
+      "chosen_sequence": [
+        "vol_amount_ma5_gt_ma20",
+        "vol_amount_ma5_gt_ma20",
+        "trend_adx_gt20",
+        "vol_amount_ma5_gt_ma20",
+        "combo_adx20_amount20",
+        "combo_adx20_amount20",
+        "combo_close60_premium0",
+        "vol_amount_gt_ma60",
+        "vol_amount_gt_ma60",
+        "vol_amount_gt_ma60",
+        "vol_amount_gt_ma60",
+        "vol_amount_gt_ma60",
+        "vol_amount_ma5_gt_ma20"
+      ]
+    }
+  },
+  "cross_instrument": {
+    "main_train504_test126": {
+      "instrument": "159845",
+      "name": "159845 中证1000ETF（华夏）",
+      "variant": "main_train504_test126",
+      "data": {
+        "rows": 1211,
+        "start": "2021-10-28",
+        "end": "2026-10-27",
+        "oos_start": "2023-11-24",
+        "oos_end": "2026-10-27",
+        "oos_bars": 706
+      },
+      "folds": [
+        {
+          "fold": 0,
+          "train_start": "2021-10-28",
+          "train_end": "2023-11-23",
+          "test_start": "2023-11-24",
+          "test_end": "2024-06-04",
+          "train_bars": 505,
+          "test_bars": 126,
+          "selected": "vol_amount_ma5_gt_ma20",
+          "selected_label": "量能: amount MA5>MA20",
+          "train_sharpe": 0.3652,
+          "train_annual": 0.046536,
+          "train_mdd": -0.086048,
+          "train_trades": 18,
+          "train_eligible": true,
+          "top3": [
+            {
+              "name": "vol_amount_ma5_gt_ma20",
+              "sharpe": 0.3652,
+              "trades": 18,
+              "eligible": true
+            },
+            {
+              "name": "trend_adx_gt20",
+              "sharpe": 0.289,
+              "trades": 16,
+              "eligible": true
+            },
+            {
+              "name": "combo_adx20_amount20",
+              "sharpe": 0.1618,
+              "trades": 24,
+              "eligible": true
+            }
+          ],
+          "oos_return": 0.02356,
+          "oos_mdd": -0.022249,
+          "oos_trades": 2
+        },
+        {
+          "fold": 1,
+          "train_start": "2022-05-09",
+          "train_end": "2024-06-04",
+          "test_start": "2024-06-05",
+          "test_end": "2024-12-09",
+          "train_bars": 505,
+          "test_bars": 126,
+          "selected": "combo_adx20_amount20",
+          "selected_label": "组合: ADX>20 & amount>MA20",
+          "train_sharpe": 1.0472,
+          "train_annual": 0.100688,
+          "train_mdd": -0.056708,
+          "train_trades": 25,
+          "train_eligible": true,
+          "top3": [
+            {
+              "name": "combo_adx20_amount20",
+              "sharpe": 1.0472,
+              "trades": 25,
+              "eligible": true
+            },
+            {
+              "name": "trend_adx_gt20",
+              "sharpe": 0.8296,
+              "trades": 14,
+              "eligible": true
+            },
+            {
+              "name": "vol_amount_gt_ma20",
+              "sharpe": 0.7462,
+              "trades": 34,
+              "eligible": true
+            }
+          ],
+          "oos_return": 0.236649,
+          "oos_mdd": -0.128661,
+          "oos_trades": 10
+        },
+        {
+          "fold": 2,
+          "train_start": "2022-11-11",
+          "train_end": "2024-12-09",
+          "test_start": "2024-12-10",
+          "test_end": "2025-06-19",
+          "train_bars": 504,
+          "test_bars": 126,
+          "selected": "vol_amount_gt_ma20",
+          "selected_label": "量能: amount>MA20",
+          "train_sharpe": 1.0817,
+          "train_annual": 0.177359,
+          "train_mdd": -0.128622,
+          "train_trades": 27,
+          "train_eligible": true,
+          "top3": [
+            {
+              "name": "vol_amount_gt_ma20",
+              "sharpe": 1.0817,
+              "trades": 27,
+              "eligible": true
+            },
+            {
+              "name": "combo_adx20_amount20",
+              "sharpe": 1.0767,
+              "trades": 23,
+              "eligible": true
+            },
+            {
+              "name": "combo_amount20_close60",
+              "sharpe": 0.9113,
+              "trades": 18,
+              "eligible": true
+            }
+          ],
+          "oos_return": -0.028588,
+          "oos_mdd": -0.056547,
+          "oos_trades": 11
+        },
+        {
+          "fold": 3,
+          "train_start": "2023-05-22",
+          "train_end": "2025-06-19",
+          "test_start": "2025-06-20",
+          "test_end": "2025-12-22",
+          "train_bars": 504,
+          "test_bars": 126,
+          "selected": "combo_adx20_amount20",
+          "selected_label": "组合: ADX>20 & amount>MA20",
+          "train_sharpe": 0.9298,
+          "train_annual": 0.155707,
+          "train_mdd": -0.128652,
+          "train_trades": 29,
+          "train_eligible": true,
+          "top3": [
+            {
+              "name": "combo_adx20_amount20",
+              "sharpe": 0.9298,
+              "trades": 29,
+              "eligible": true
+            },
+            {
+              "name": "vol_amount_gt_ma60",
+              "sharpe": 0.9117,
+              "trades": 22,
+              "eligible": true
+            },
+            {
+              "name": "combo_amount20_indexvol20",
+              "sharpe": 0.8544,
+              "trades": 25,
+              "eligible": true
+            }
+          ],
+          "oos_return": 0.061708,
+          "oos_mdd": -0.030287,
+          "oos_trades": 13
+        },
+        {
+          "fold": 4,
+          "train_start": "2023-11-24",
+          "train_end": "2025-12-22",
+          "test_start": "2025-12-23",
+          "test_end": "2026-07-03",
+          "train_bars": 504,
+          "test_bars": 126,
+          "selected": "vol_amount_gt_ma60",
+          "selected_label": "量能: amount>MA60",
+          "train_sharpe": 1.2573,
+          "train_annual": 0.226958,
+          "train_mdd": -0.128633,
+          "train_trades": 31,
+          "train_eligible": true,
+          "top3": [
+            {
+              "name": "vol_amount_gt_ma60",
+              "sharpe": 1.2573,
+              "trades": 31,
+              "eligible": true
+            },
+            {
+              "name": "combo_adx20_amount20",
+              "sharpe": 1.2116,
+              "trades": 38,
+              "eligible": true
+            },
+            {
+              "name": "vol_amount_gt_ma20",
+              "sharpe": 1.1021,
+              "trades": 43,
+              "eligible": true
+            }
+          ],
+          "oos_return": 0.012138,
+          "oos_mdd": -0.126465,
+          "oos_trades": 12
+        },
+        {
+          "fold": 5,
+          "train_start": "2024-06-05",
+          "train_end": "2026-07-03",
+          "test_start": "2026-07-06",
+          "test_end": "2026-10-27",
+          "train_bars": 504,
+          "test_bars": 76,
+          "selected": "combo_amount20_indexvol20",
+          "selected_label": "组合: amount>MA20 & index_volume>MA20",
+          "train_sharpe": 1.1325,
+          "train_annual": 0.196266,
+          "train_mdd": -0.128632,
+          "train_trades": 40,
+          "train_eligible": true,
+          "top3": [
+            {
+              "name": "combo_amount20_indexvol20",
+              "sharpe": 1.1325,
+              "trades": 40,
+              "eligible": true
+            },
+            {
+              "name": "vol_amount_gt_ma60",
+              "sharpe": 1.087,
+              "trades": 38,
+              "eligible": true
+            },
+            {
+              "name": "combo_amount20_close60",
+              "sharpe": 1.0806,
+              "trades": 41,
+              "eligible": true
+            }
+          ],
+          "oos_return": 0.011298,
+          "oos_mdd": -0.013884,
+          "oos_trades": 2
+        }
+      ],
+      "oos": {
+        "v2": {
+          "bars": 706,
+          "total_return": 0.336248,
+          "annual_return": 0.109007,
+          "max_drawdown": -0.128661,
+          "sharpe": 0.6899,
+          "volatility": 0.133781,
+          "trades": 50,
+          "avg_exposure": 0.1631
+        },
+        "v1": {
+          "bars": 706,
+          "total_return": 0.570834,
+          "annual_return": 0.174916,
+          "max_drawdown": -0.128619,
+          "sharpe": 0.8883,
+          "volatility": 0.176398,
+          "trades": 34,
+          "avg_exposure": 0.4452
+        },
+        "v1_full_window": {
+          "bars": 1211,
+          "total_return": 0.63581,
+          "annual_return": 0.107838,
+          "max_drawdown": -0.128615,
+          "sharpe": 0.6193,
+          "volatility": 0.151538,
+          "trades": 55,
+          "avg_exposure": 0.4198
+        },
+        "v2_vs_v1": {
+          "annual_diff_pp": -6.591,
+          "mdd_diff_pp": -0.004,
+          "sharpe_diff": -0.1984,
+          "trades_diff": 16
+        },
+        "buy_hold": {
+          "bars": 706,
+          "total_return": 0.0779,
+          "annual_return": 0.027138,
+          "max_drawdown": -0.279543,
+          "sharpe": 0.1574,
+          "volatility": 0.263398,
+          "trades": 0,
+          "avg_exposure": 0.9422
+        },
+        "fold_win_rate": 0.1667,
+        "v2_fold_returns": [
+          0.02356,
+          0.236649,
+          -0.028588,
+          0.061708,
+          0.012138,
+          0.011298
+        ],
+        "v1_fold_returns": [
+          0.055365,
+          0.12433,
+          0.020964,
+          0.09507,
+          0.136714,
+          0.02948
+        ],
+        "v2_fold_mdd": [
+          -0.022249,
+          -0.128661,
+          -0.056547,
+          -0.030287,
+          -0.126465,
+          -0.013884
+        ],
+        "v1_fold_mdd": [
+          -0.046302,
+          -0.128619,
+          -0.069023,
+          -0.078495,
+          -0.094083,
+          -0.074765
+        ],
+        "v2_year_returns": {
+          "2023": 0.0,
+          "2024": 0.274337,
+          "2025": 0.034503,
+          "2026": 0.013611
+        },
+        "v1_year_returns": {
+          "2023": -0.015409,
+          "2024": 0.199449,
+          "2025": 0.134381,
+          "2026": 0.158834
+        },
+        "bootstrap": {
+          "n_obs": 705,
+          "n_boot": 4000,
+          "seed": 42,
+          "mean_diff_pp": -6.992,
+          "ci95": [
+            -24.641,
+            8.333
+          ],
+          "prob_v2_better": 0.1988
+        }
+      },
+      "fixed_fold0": {
+        "candidate": "vol_amount_ma5_gt_ma20",
+        "label": "量能: amount MA5>MA20",
+        "oos": {
+          "bars": 706,
+          "total_return": 0.49041,
+          "annual_return": 0.153081,
+          "max_drawdown": -0.128631,
+          "sharpe": 0.932,
+          "volatility": 0.142098,
+          "trades": 23,
+          "avg_exposure": 0.2077
+        },
+        "fold_win_rate": 0.5,
+        "fold_returns": [
+          0.02356,
+          0.158523,
+          0.029643,
+          0.045146,
+          0.08461,
+          0.076837
+        ]
+      },
+      "ensemble_all": {
+        "candidate": "ensemble_all_30",
+        "oos": {
+          "bars": 706,
+          "total_return": 0.18258,
+          "annual_return": 0.061686,
+          "max_drawdown": -0.150326,
+          "sharpe": 0.3581,
+          "volatility": 0.137233,
+          "trades": 46,
+          "avg_exposure": 0.1914
+        },
+        "fold_win_rate": 0.1667,
+        "fold_returns": [
+          0.007097,
+          0.156905,
+          -0.038092,
+          0.03905,
+          0.015527,
+          0.0
+        ]
+      },
+      "oracle_diagnostic": {
+        "note": "每个候选固定跑 OOS 后取事后最优；使用未来信息，仅用于诊断因子族上限，不参与决策",
+        "best": {
+          "name": "vol_amount_gt_ma60",
+          "annual": 0.192801,
+          "mdd": -0.128633,
+          "sharpe": 1.149,
+          "trades": 45
+        },
+        "rows": [
+          {
+            "name": "mom10_v1_base",
+            "annual": 0.174916,
+            "mdd": -0.128619,
+            "sharpe": 0.8883,
+            "trades": 34
+          },
+          {
+            "name": "vol_amount_gt_ma20",
+            "annual": 0.162617,
+            "mdd": -0.128619,
+            "sharpe": 1.0337,
+            "trades": 58
+          },
+          {
+            "name": "vol_amount_gt_ma60",
+            "annual": 0.192801,
+            "mdd": -0.128633,
+            "sharpe": 1.149,
+            "trades": 45
+          },
+          {
+            "name": "vol_amount_gt_12x_ma20",
+            "annual": 0.136511,
+            "mdd": -0.128634,
+            "sharpe": 0.9208,
+            "trades": 43
+          },
+          {
+            "name": "vol_amount_gt_15x_ma20",
+            "annual": 0.051896,
+            "mdd": -0.113819,
+            "sharpe": 0.3324,
+            "trades": 32
+          },
+          {
+            "name": "vol_amount_ma5_gt_ma20",
+            "annual": 0.153081,
+            "mdd": -0.128631,
+            "sharpe": 0.932,
+            "trades": 23
+          },
+          {
+            "name": "mkt_indexvol_gt_ma20",
+            "annual": 0.107265,
+            "mdd": -0.141563,
+            "sharpe": 0.6036,
+            "trades": 52
+          },
+          {
+            "name": "mkt_indexvol_gt_ma60",
+            "annual": 0.130562,
+            "mdd": -0.128626,
+            "sharpe": 0.723,
+            "trades": 36
+          },
+          {
+            "name": "trend_close_gt_ma20",
+            "annual": 0.173489,
+            "mdd": -0.12863,
+            "sharpe": 0.8958,
+            "trades": 33
+          },
+          {
+            "name": "trend_close_gt_ma60",
+            "annual": 0.118698,
+            "mdd": -0.136379,
+            "sharpe": 0.6569,
+            "trades": 27
+          },
+          {
+            "name": "trend_close_gt_ma120",
+            "annual": 0.07599,
+            "mdd": -0.1352,
+            "sharpe": 0.4426,
+            "trades": 26
+          },
+          {
+            "name": "trend_close_gt_ma200",
+            "annual": 0.092036,
+            "mdd": -0.127852,
+            "sharpe": 0.5349,
+            "trades": 23
+          },
+          {
+            "name": "trend_ma20_gt_ma60",
+            "annual": -0.009565,
+            "mdd": -0.178864,
+            "sharpe": -0.1885,
+            "trades": 25
+          },
+          {
+            "name": "trend_adx_gt20",
+            "annual": 0.18769,
+            "mdd": -0.128653,
+            "sharpe": 0.9653,
+            "trades": 26
+          },
+          {
+            "name": "trend_adx_gt25",
+            "annual": 0.102797,
+            "mdd": -0.127845,
+            "sharpe": 0.624,
+            "trades": 18
+          },
+          {
+            "name": "risk_vol20_lt_median",
+            "annual": 0.020268,
+            "mdd": -0.088025,
+            "sharpe": 0.0406,
+            "trades": 17
+          },
+          {
+            "name": "risk_vol20_lt_q75",
+            "annual": -0.001777,
+            "mdd": -0.137095,
+            "sharpe": -0.1636,
+            "trades": 28
+          },
+          {
+            "name": "prem_premium_gt0",
+            "annual": 0.03457,
+            "mdd": -0.127083,
+            "sharpe": 0.1695,
+            "trades": 92
+          },
+          {
+            "name": "prem_premium_chg5_gt0",
+            "annual": 0.083943,
+            "mdd": -0.097783,
+            "sharpe": 0.4829,
+            "trades": 92
+          },
+          {
+            "name": "prem_premium_lt_q80",
+            "annual": 0.08395,
+            "mdd": -0.136847,
+            "sharpe": 0.5262,
+            "trades": 73
+          },
+          {
+            "name": "combo_amount20_close60",
+            "annual": 0.144658,
+            "mdd": -0.128655,
+            "sharpe": 0.9519,
+            "trades": 46
+          },
+          {
+            "name": "combo_amount20_premium0",
+            "annual": 0.10282,
+            "mdd": -0.091562,
+            "sharpe": 0.7314,
+            "trades": 47
+          },
+          {
+            "name": "combo_close60_premium0",
+            "annual": 0.049289,
+            "mdd": -0.13317,
+            "sharpe": 0.2815,
+            "trades": 71
+          },
+          {
+            "name": "combo_indexvol20_close60",
+            "annual": 0.078917,
+            "mdd": -0.128663,
+            "sharpe": 0.4545,
+            "trades": 37
+          },
+          {
+            "name": "combo_amount12x_close20",
+            "annual": 0.129718,
+            "mdd": -0.12862,
+            "sharpe": 0.8751,
+            "trades": 41
+          },
+          {
+            "name": "combo_lowvol_close60",
+            "annual": 0.035659,
+            "mdd": -0.088032,
+            "sharpe": 0.2347,
+            "trades": 15
+          },
+          {
+            "name": "combo_adx20_amount20",
+            "annual": 0.170138,
+            "mdd": -0.128656,
+            "sharpe": 1.0833,
+            "trades": 49
+          },
+          {
+            "name": "combo_premium0_close120",
+            "annual": -0.005051,
+            "mdd": -0.131502,
+            "sharpe": -0.1574,
+            "trades": 71
+          },
+          {
+            "name": "combo_amount20_indexvol20",
+            "annual": 0.17071,
+            "mdd": -0.12863,
+            "sharpe": 1.1036,
+            "trades": 47
+          },
+          {
+            "name": "combo_ma20_60_amount20",
+            "annual": 0.040934,
+            "mdd": -0.096157,
+            "sharpe": 0.2935,
+            "trades": 38
+          }
+        ]
+      },
+      "full_sample_table": [
+        {
+          "name": "mom10_v1_base",
+          "label": "v1 动量（无过滤）",
+          "annual": 0.107838,
+          "mdd": -0.128615,
+          "sharpe": 0.6193,
+          "trades": 55,
+          "avg_exposure": 0.4198,
+          "selected": false
+        },
+        {
+          "name": "vol_amount_gt_ma20",
+          "label": "量能: amount>MA20",
+          "annual": 0.090749,
+          "mdd": -0.12863,
+          "sharpe": 0.6309,
+          "trades": 95,
+          "avg_exposure": 0.1924,
+          "selected": true
+        },
+        {
+          "name": "vol_amount_gt_ma60",
+          "label": "量能: amount>MA60",
+          "annual": 0.118678,
+          "mdd": -0.128623,
+          "sharpe": 0.8087,
+          "trades": 79,
+          "avg_exposure": 0.1815,
+          "selected": true
+        },
+        {
+          "name": "vol_amount_gt_12x_ma20",
+          "label": "量能: amount>1.2×MA20",
+          "annual": 0.061232,
+          "mdd": -0.128625,
+          "sharpe": 0.4391,
+          "trades": 70,
+          "avg_exposure": 0.106,
+          "selected": false
+        },
+        {
+          "name": "vol_amount_gt_15x_ma20",
+          "label": "量能: amount>1.5×MA20",
+          "annual": 0.022596,
+          "mdd": -0.113816,
+          "sharpe": 0.0698,
+          "trades": 44,
+          "avg_exposure": 0.0542,
+          "selected": false
+        },
+        {
+          "name": "vol_amount_ma5_gt_ma20",
+          "label": "量能: amount MA5>MA20",
+          "annual": 0.107386,
+          "mdd": -0.128624,
+          "sharpe": 0.7446,
+          "trades": 41,
+          "avg_exposure": 0.202,
+          "selected": true
+        },
+        {
+          "name": "mkt_indexvol_gt_ma20",
+          "label": "大盘量能: index_volume>MA20",
+          "annual": 0.045731,
+          "mdd": -0.175782,
+          "sharpe": 0.254,
+          "trades": 91,
+          "avg_exposure": 0.2631,
+          "selected": false
+        },
+        {
+          "name": "mkt_indexvol_gt_ma60",
+          "label": "大盘量能: index_volume>MA60",
+          "annual": 0.055358,
+          "mdd": -0.138741,
+          "sharpe": 0.3238,
+          "trades": 67,
+          "avg_exposure": 0.2459,
+          "selected": false
+        },
+        {
+          "name": "trend_close_gt_ma20",
+          "label": "趋势: close>MA20",
+          "annual": 0.093991,
+          "mdd": -0.159269,
+          "sharpe": 0.5449,
+          "trades": 54,
+          "avg_exposure": 0.3876,
+          "selected": false
+        },
+        {
+          "name": "trend_close_gt_ma60",
+          "label": "趋势: close>MA60",
+          "annual": 0.072549,
+          "mdd": -0.136386,
+          "sharpe": 0.4417,
+          "trades": 43,
+          "avg_exposure": 0.3042,
+          "selected": false
+        },
+        {
+          "name": "trend_close_gt_ma120",
+          "label": "趋势: close>MA120",
+          "annual": 0.040889,
+          "mdd": -0.135194,
+          "sharpe": 0.2285,
+          "trades": 38,
+          "avg_exposure": 0.2664,
+          "selected": false
+        },
+        {
+          "name": "trend_close_gt_ma200",
+          "label": "趋势: close>MA200",
+          "annual": 0.037082,
+          "mdd": -0.127849,
+          "sharpe": 0.1978,
+          "trades": 33,
+          "avg_exposure": 0.2515,
+          "selected": false
+        },
+        {
+          "name": "trend_ma20_gt_ma60",
+          "label": "趋势: MA20>MA60",
+          "annual": -0.017317,
+          "mdd": -0.21603,
+          "sharpe": -0.317,
+          "trades": 36,
+          "avg_exposure": 0.2325,
+          "selected": false
+        },
+        {
+          "name": "trend_adx_gt20",
+          "label": "趋势: ADX14>20",
+          "annual": 0.124575,
+          "mdd": -0.128662,
+          "sharpe": 0.7518,
+          "trades": 42,
+          "avg_exposure": 0.3012,
+          "selected": false
+        },
+        {
+          "name": "trend_adx_gt25",
+          "label": "趋势: ADX14>25",
+          "annual": 0.0439,
+          "mdd": -0.127849,
+          "sharpe": 0.2564,
+          "trades": 30,
+          "avg_exposure": 0.191,
+          "selected": false
+        },
+        {
+          "name": "risk_vol20_lt_median",
+          "label": "波动: vol20<滚动中位数",
+          "annual": 0.011645,
+          "mdd": -0.124997,
+          "sharpe": -0.0659,
+          "trades": 34,
+          "avg_exposure": 0.2129,
+          "selected": false
+        },
+        {
+          "name": "risk_vol20_lt_q75",
+          "label": "波动: vol20<滚动75分位",
+          "annual": 0.001047,
+          "mdd": -0.206173,
+          "sharpe": -0.1468,
+          "trades": 48,
+          "avg_exposure": 0.2899,
+          "selected": false
+        },
+        {
+          "name": "prem_premium_gt0",
+          "label": "折溢价: premium>0",
+          "annual": 0.027202,
+          "mdd": -0.127084,
+          "sharpe": 0.1166,
+          "trades": 136,
+          "avg_exposure": 0.1884,
+          "selected": false
+        },
+        {
+          "name": "prem_premium_chg5_gt0",
+          "label": "折溢价: premium 5日变化>0",
+          "annual": 0.049643,
+          "mdd": -0.10007,
+          "sharpe": 0.2911,
+          "trades": 139,
+          "avg_exposure": 0.2158,
+          "selected": false
+        },
+        {
+          "name": "prem_premium_lt_q80",
+          "label": "折溢价: premium<滚动80分位",
+          "annual": 0.042623,
+          "mdd": -0.145101,
+          "sharpe": 0.2414,
+          "trades": 108,
+          "avg_exposure": 0.3469,
+          "selected": false
+        },
+        {
+          "name": "combo_amount20_close60",
+          "label": "组合: amount>MA20 & close>MA60",
+          "annual": 0.077614,
+          "mdd": -0.128662,
+          "sharpe": 0.5566,
+          "trades": 68,
+          "avg_exposure": 0.1516,
+          "selected": false
+        },
+        {
+          "name": "combo_amount20_premium0",
+          "label": "组合: amount>MA20 & premium>0",
+          "annual": 0.0607,
+          "mdd": -0.091564,
+          "sharpe": 0.4558,
+          "trades": 77,
+          "avg_exposure": 0.0942,
+          "selected": false
+        },
+        {
+          "name": "combo_close60_premium0",
+          "label": "组合: close>MA60 & premium>0",
+          "annual": 0.029556,
+          "mdd": -0.133165,
+          "sharpe": 0.1389,
+          "trades": 99,
+          "avg_exposure": 0.1397,
+          "selected": false
+        },
+        {
+          "name": "combo_indexvol20_close60",
+          "label": "组合: index_volume>MA20 & close>MA60",
+          "annual": 0.031279,
+          "mdd": -0.148275,
+          "sharpe": 0.1495,
+          "trades": 65,
+          "avg_exposure": 0.2113,
+          "selected": false
+        },
+        {
+          "name": "combo_amount12x_close20",
+          "label": "组合: amount>1.2×MA20 & close>MA20",
+          "annual": 0.054128,
+          "mdd": -0.12862,
+          "sharpe": 0.3741,
+          "trades": 67,
+          "avg_exposure": 0.1005,
+          "selected": false
+        },
+        {
+          "name": "combo_lowvol_close60",
+          "label": "组合: vol20<中位数 & close>MA60",
+          "annual": 0.021063,
+          "mdd": -0.094308,
+          "sharpe": 0.0494,
+          "trades": 31,
+          "avg_exposure": 0.1886,
+          "selected": false
+        },
+        {
+          "name": "combo_adx20_amount20",
+          "label": "组合: ADX>20 & amount>MA20",
+          "annual": 0.109011,
+          "mdd": -0.128662,
+          "sharpe": 0.8043,
+          "trades": 73,
+          "avg_exposure": 0.1453,
+          "selected": true
+        },
+        {
+          "name": "combo_premium0_close120",
+          "label": "组合: premium>0 & close>MA120",
+          "annual": -0.011198,
+          "mdd": -0.131489,
+          "sharpe": -0.2869,
+          "trades": 91,
+          "avg_exposure": 0.1248,
+          "selected": false
+        },
+        {
+          "name": "combo_amount20_indexvol20",
+          "label": "组合: amount>MA20 & index_volume>MA20",
+          "annual": 0.082307,
+          "mdd": -0.128626,
+          "sharpe": 0.5898,
+          "trades": 82,
+          "avg_exposure": 0.1421,
+          "selected": true
+        },
+        {
+          "name": "combo_ma20_60_amount20",
+          "label": "组合: MA20>MA60 & amount>MA20",
+          "annual": 0.009818,
+          "mdd": -0.144343,
+          "sharpe": -0.1062,
+          "trades": 52,
+          "avg_exposure": 0.1146,
+          "selected": false
+        }
+      ],
+      "chosen_sequence": [
+        "vol_amount_ma5_gt_ma20",
+        "combo_adx20_amount20",
+        "vol_amount_gt_ma20",
+        "combo_adx20_amount20",
+        "vol_amount_gt_ma60",
+        "combo_amount20_indexvol20"
+      ]
+    },
+    "sens_train756_test63": {
+      "instrument": "159845",
+      "name": "159845 中证1000ETF（华夏）",
+      "variant": "sens_train756_test63",
+      "data": {
+        "rows": 1211,
+        "start": "2021-10-28",
+        "end": "2026-10-27",
+        "oos_start": "2024-12-10",
+        "oos_end": "2026-10-08",
+        "oos_bars": 441
+      },
+      "folds": [
+        {
+          "fold": 0,
+          "train_start": "2021-10-28",
+          "train_end": "2024-12-09",
+          "test_start": "2024-12-10",
+          "test_end": "2025-03-17",
+          "train_bars": 757,
+          "test_bars": 63,
+          "selected": "combo_adx20_amount20",
+          "selected_label": "组合: ADX>20 & amount>MA20",
+          "train_sharpe": 0.8794,
+          "train_annual": 0.129934,
+          "train_mdd": -0.128662,
+          "train_trades": 40,
+          "train_eligible": true,
+          "top3": [
+            {
+              "name": "combo_adx20_amount20",
+              "sharpe": 0.8794,
+              "trades": 40,
+              "eligible": true
+            },
+            {
+              "name": "vol_amount_gt_ma60",
+              "sharpe": 0.7238,
+              "trades": 46,
+              "eligible": true
+            },
+            {
+              "name": "vol_amount_gt_ma20",
+              "sharpe": 0.6671,
+              "trades": 53,
+              "eligible": true
+            }
+          ],
+          "oos_return": -0.014083,
+          "oos_mdd": -0.03532,
+          "oos_trades": 6
+        },
+        {
+          "fold": 1,
+          "train_start": "2022-01-26",
+          "train_end": "2025-03-17",
+          "test_start": "2025-03-18",
+          "test_end": "2025-06-19",
+          "train_bars": 757,
+          "test_bars": 63,
+          "selected": "combo_adx20_amount20",
+          "selected_label": "组合: ADX>20 & amount>MA20",
+          "train_sharpe": 0.9011,
+          "train_annual": 0.135376,
+          "train_mdd": -0.128659,
+          "train_trades": 45,
+          "train_eligible": true,
+          "top3": [
+            {
+              "name": "combo_adx20_amount20",
+              "sharpe": 0.9011,
+              "trades": 45,
+              "eligible": true
+            },
+            {
+              "name": "vol_amount_gt_ma60",
+              "sharpe": 0.8878,
+              "trades": 44,
+              "eligible": true
+            },
+            {
+              "name": "combo_amount20_premium0",
+              "sharpe": 0.77,
+              "trades": 42,
+              "eligible": true
+            }
+          ],
+          "oos_return": -0.014278,
+          "oos_mdd": -0.022888,
+          "oos_trades": 3
+        },
+        {
+          "fold": 2,
+          "train_start": "2022-05-09",
+          "train_end": "2025-06-19",
+          "test_start": "2025-06-20",
+          "test_end": "2025-09-16",
+          "train_bars": 757,
+          "test_bars": 63,
+          "selected": "combo_adx20_amount20",
+          "selected_label": "组合: ADX>20 & amount>MA20",
+          "train_sharpe": 0.9793,
+          "train_annual": 0.14652,
+          "train_mdd": -0.128654,
+          "train_trades": 44,
+          "train_eligible": true,
+          "top3": [
+            {
+              "name": "combo_adx20_amount20",
+              "sharpe": 0.9793,
+              "trades": 44,
+              "eligible": true
+            },
+            {
+              "name": "vol_amount_gt_ma60",
+              "sharpe": 0.906,
+              "trades": 43,
+              "eligible": true
+            },
+            {
+              "name": "vol_amount_gt_ma20",
+              "sharpe": 0.7722,
+              "trades": 55,
+              "eligible": true
+            }
+          ],
+          "oos_return": 0.062041,
+          "oos_mdd": -0.013377,
+          "oos_trades": 9
+        },
+        {
+          "fold": 3,
+          "train_start": "2022-08-05",
+          "train_end": "2025-09-16",
+          "test_start": "2025-09-17",
+          "test_end": "2025-12-22",
+          "train_bars": 757,
+          "test_bars": 63,
+          "selected": "vol_amount_gt_ma60",
+          "selected_label": "量能: amount>MA60",
+          "train_sharpe": 0.8899,
+          "train_annual": 0.138862,
+          "train_mdd": -0.128634,
+          "train_trades": 44,
+          "train_eligible": true,
+          "top3": [
+            {
+              "name": "vol_amount_gt_ma60",
+              "sharpe": 0.8899,
+              "trades": 44,
+              "eligible": true
+            },
+            {
+              "name": "combo_adx20_amount20",
+              "sharpe": 0.8733,
+              "trades": 44,
+              "eligible": true
+            },
+            {
+              "name": "combo_amount20_indexvol20",
+              "sharpe": 0.8228,
+              "trades": 48,
+              "eligible": true
+            }
+          ],
+          "oos_return": -0.009635,
+          "oos_mdd": -0.038403,
+          "oos_trades": 5
+        },
+        {
+          "fold": 4,
+          "train_start": "2022-11-11",
+          "train_end": "2025-12-22",
+          "test_start": "2025-12-23",
+          "test_end": "2026-03-31",
+          "train_bars": 756,
+          "test_bars": 63,
+          "selected": "combo_adx20_amount20",
+          "selected_label": "组合: ADX>20 & amount>MA20",
+          "train_sharpe": 0.9577,
+          "train_annual": 0.139157,
+          "train_mdd": -0.128658,
+          "train_trades": 45,
+          "train_eligible": true,
+          "top3": [
+            {
+              "name": "combo_adx20_amount20",
+              "sharpe": 0.9577,
+              "trades": 45,
+              "eligible": true
+            },
+            {
+              "name": "vol_amount_gt_ma60",
+              "sharpe": 0.9554,
+              "trades": 44,
+              "eligible": true
+            },
+            {
+              "name": "vol_amount_gt_ma20",
+              "sharpe": 0.8899,
+              "trades": 54,
+              "eligible": true
+            }
+          ],
+          "oos_return": 0.023085,
+          "oos_mdd": -0.053141,
+          "oos_trades": 3
+        },
+        {
+          "fold": 5,
+          "train_start": "2023-02-16",
+          "train_end": "2026-03-31",
+          "test_start": "2026-04-01",
+          "test_end": "2026-07-03",
+          "train_bars": 756,
+          "test_bars": 63,
+          "selected": "combo_adx20_amount20",
+          "selected_label": "组合: ADX>20 & amount>MA20",
+          "train_sharpe": 0.9183,
+          "train_annual": 0.136803,
+          "train_mdd": -0.128653,
+          "train_trades": 46,
+          "train_eligible": true,
+          "top3": [
+            {
+              "name": "combo_adx20_amount20",
+              "sharpe": 0.9183,
+              "trades": 46,
+              "eligible": true
+            },
+            {
+              "name": "vol_amount_gt_ma60",
+              "sharpe": 0.9038,
+              "trades": 44,
+              "eligible": true
+            },
+            {
+              "name": "vol_amount_gt_ma20",
+              "sharpe": 0.879,
+              "trades": 54,
+              "eligible": true
+            }
+          ],
+          "oos_return": 0.021212,
+          "oos_mdd": -0.049676,
+          "oos_trades": 7
+        },
+        {
+          "fold": 6,
+          "train_start": "2023-05-22",
+          "train_end": "2026-07-03",
+          "test_start": "2026-07-06",
+          "test_end": "2026-10-08",
+          "train_bars": 756,
+          "test_bars": 63,
+          "selected": "combo_adx20_amount20",
+          "selected_label": "组合: ADX>20 & amount>MA20",
+          "train_sharpe": 0.9116,
+          "train_annual": 0.140015,
+          "train_mdd": -0.128652,
+          "train_trades": 52,
+          "train_eligible": true,
+          "top3": [
+            {
+              "name": "combo_adx20_amount20",
+              "sharpe": 0.9116,
+              "trades": 52,
+              "eligible": true
+            },
+            {
+              "name": "combo_amount20_indexvol20",
+              "sharpe": 0.9103,
+              "trades": 48,
+              "eligible": true
+            },
+            {
+              "name": "vol_amount_gt_ma20",
+              "sharpe": 0.8881,
+              "trades": 58,
+              "eligible": true
+            }
+          ],
+          "oos_return": 0.020383,
+          "oos_mdd": -0.005023,
+          "oos_trades": 1
+        }
+      ],
+      "oos": {
+        "v2": {
+          "bars": 454,
+          "total_return": 0.089738,
+          "annual_return": 0.048857,
+          "max_drawdown": -0.053141,
+          "sharpe": 0.3818,
+          "volatility": 0.081168,
+          "trades": 34,
+          "avg_exposure": 0.1801
+        },
+        "v1": {
+          "bars": 454,
+          "total_return": 0.294477,
+          "annual_return": 0.154037,
+          "max_drawdown": -0.09408,
+          "sharpe": 0.9493,
+          "volatility": 0.140259,
+          "trades": 22,
+          "avg_exposure": 0.5117
+        },
+        "v1_full_window": {
+          "bars": 1211,
+          "total_return": 0.63581,
+          "annual_return": 0.107838,
+          "max_drawdown": -0.128615,
+          "sharpe": 0.6193,
+          "volatility": 0.151538,
+          "trades": 55,
+          "avg_exposure": 0.4198
+        },
+        "v2_vs_v1": {
+          "annual_diff_pp": -10.518,
+          "mdd_diff_pp": 4.094,
+          "sharpe_diff": -0.5675,
+          "trades_diff": 12
+        },
+        "buy_hold": {
+          "bars": 454,
+          "total_return": 0.02809,
+          "annual_return": 0.015496,
+          "max_drawdown": -0.266353,
+          "sharpe": 0.0983,
+          "volatility": 0.234415,
+          "trades": 0,
+          "avg_exposure": 0.9475
+        },
+        "fold_win_rate": 0.4286,
+        "v2_fold_returns": [
+          -0.014083,
+          -0.014278,
+          0.062041,
+          -0.009635,
+          0.023085,
+          0.021212,
+          0.020383
+        ],
+        "v1_fold_returns": [
+          0.027194,
+          -0.040404,
+          0.143373,
+          -0.042238,
+          0.018381,
+          0.116191,
+          0.029475
+        ],
+        "v2_fold_mdd": [
+          -0.03532,
+          -0.022888,
+          -0.013377,
+          -0.038403,
+          -0.053141,
+          -0.049676,
+          -0.005023
+        ],
+        "v1_fold_mdd": [
+          -0.04739,
+          -0.043115,
+          -0.037856,
+          -0.052131,
+          -0.09408,
+          -0.045809,
+          -0.074764
+        ],
+        "v2_year_returns": {
+          "2024": -0.016126,
+          "2025": 0.038943,
+          "2026": 0.066082
+        },
+        "v1_year_returns": {
+          "2024": -0.039125,
+          "2025": 0.134402,
+          "2026": 0.158822
+        },
+        "bootstrap": {
+          "n_obs": 453,
+          "n_boot": 4000,
+          "seed": 42,
+          "mean_diff_pp": -10.93,
+          "ci95": [
+            -32.052,
+            7.707
+          ],
+          "prob_v2_better": 0.1343
+        }
+      },
+      "fixed_fold0": {
+        "candidate": "combo_adx20_amount20",
+        "label": "组合: ADX>20 & amount>MA20",
+        "oos": {
+          "bars": 454,
+          "total_return": 0.100019,
+          "annual_return": 0.054338,
+          "max_drawdown": -0.053148,
+          "sharpe": 0.4506,
+          "volatility": 0.080158,
+          "trades": 33,
+          "avg_exposure": 0.1675
+        },
+        "fold_win_rate": 0.4286,
+        "fold_returns": [
+          -0.014083,
+          -0.014278,
+          0.062041,
+          -0.000311,
+          0.023099,
+          0.021215,
+          0.020385
+        ]
+      },
+      "ensemble_all": {
+        "candidate": "ensemble_all_30",
+        "oos": {
+          "bars": 454,
+          "total_return": -0.019589,
+          "annual_return": -0.010921,
+          "max_drawdown": -0.091597,
+          "sharpe": -0.286,
+          "volatility": 0.093181,
+          "trades": 35,
+          "avg_exposure": 0.2409
+        },
+        "fold_win_rate": 0.2857,
+        "fold_returns": [
+          -0.02928,
+          -0.04283,
+          0.082926,
+          -0.040517,
+          0.046218,
+          -0.02934,
+          0.0
+        ]
+      },
+      "oracle_diagnostic": {
+        "note": "每个候选固定跑 OOS 后取事后最优；使用未来信息，仅用于诊断因子族上限，不参与决策",
+        "best": {
+          "name": "mom10_v1_base",
+          "annual": 0.154037,
+          "mdd": -0.09408,
+          "sharpe": 0.9493,
+          "trades": 22
+        },
+        "rows": [
+          {
+            "name": "mom10_v1_base",
+            "annual": 0.154037,
+            "mdd": -0.09408,
+            "sharpe": 0.9493,
+            "trades": 22
+          },
+          {
+            "name": "vol_amount_gt_ma20",
+            "annual": 0.061928,
+            "mdd": -0.059244,
+            "sharpe": 0.5098,
+            "trades": 43
+          },
+          {
+            "name": "vol_amount_gt_ma60",
+            "annual": 0.100982,
+            "mdd": -0.126461,
+            "sharpe": 0.8757,
+            "trades": 33
+          },
+          {
+            "name": "vol_amount_gt_12x_ma20",
+            "annual": 0.05271,
+            "mdd": -0.04632,
+            "sharpe": 0.5331,
+            "trades": 33
+          },
+          {
+            "name": "vol_amount_gt_15x_ma20",
+            "annual": -0.015783,
+            "mdd": -0.04523,
+            "sharpe": -0.6905,
+            "trades": 21
+          },
+          {
+            "name": "vol_amount_ma5_gt_ma20",
+            "annual": 0.128595,
+            "mdd": -0.073614,
+            "sharpe": 1.042,
+            "trades": 17
+          },
+          {
+            "name": "mkt_indexvol_gt_ma20",
+            "annual": 0.035016,
+            "mdd": -0.141563,
+            "sharpe": 0.1857,
+            "trades": 35
+          },
+          {
+            "name": "mkt_indexvol_gt_ma60",
+            "annual": 0.046979,
+            "mdd": -0.107658,
+            "sharpe": 0.2962,
+            "trades": 24
+          },
+          {
+            "name": "trend_close_gt_ma20",
+            "annual": 0.106772,
+            "mdd": -0.103944,
+            "sharpe": 0.6646,
+            "trades": 24
+          },
+          {
+            "name": "trend_close_gt_ma60",
+            "annual": 0.063326,
+            "mdd": -0.104522,
+            "sharpe": 0.4038,
+            "trades": 19
+          },
+          {
+            "name": "trend_close_gt_ma120",
+            "annual": 0.102532,
+            "mdd": -0.109031,
+            "sharpe": 0.6794,
+            "trades": 20
+          },
+          {
+            "name": "trend_close_gt_ma200",
+            "annual": 0.106917,
+            "mdd": -0.09408,
+            "sharpe": 0.676,
+            "trades": 20
+          },
+          {
+            "name": "trend_ma20_gt_ma60",
+            "annual": 0.016538,
+            "mdd": -0.098898,
+            "sharpe": 0.0236,
+            "trades": 17
+          },
+          {
+            "name": "trend_adx_gt20",
+            "annual": 0.140355,
+            "mdd": -0.094032,
+            "sharpe": 0.9182,
+            "trades": 16
+          },
+          {
+            "name": "trend_adx_gt25",
+            "annual": 0.111527,
+            "mdd": -0.07302,
+            "sharpe": 0.852,
+            "trades": 12
+          },
+          {
+            "name": "risk_vol20_lt_median",
+            "annual": 0.045049,
+            "mdd": -0.088027,
+            "sharpe": 0.294,
+            "trades": 16
+          },
+          {
+            "name": "risk_vol20_lt_q75",
+            "annual": 0.06546,
+            "mdd": -0.088389,
+            "sharpe": 0.4361,
+            "trades": 18
+          },
+          {
+            "name": "prem_premium_gt0",
+            "annual": -0.027141,
+            "mdd": -0.127091,
+            "sharpe": -0.4128,
+            "trades": 68
+          },
+          {
+            "name": "prem_premium_chg5_gt0",
+            "annual": -0.010744,
+            "mdd": -0.097778,
+            "sharpe": -0.2379,
+            "trades": 69
+          },
+          {
+            "name": "prem_premium_lt_q80",
+            "annual": 0.11551,
+            "mdd": -0.086798,
+            "sharpe": 0.7711,
+            "trades": 49
+          },
+          {
+            "name": "combo_amount20_close60",
+            "annual": 0.067206,
+            "mdd": -0.053145,
+            "sharpe": 0.6087,
+            "trades": 37
+          },
+          {
+            "name": "combo_amount20_premium0",
+            "annual": 0.011056,
+            "mdd": -0.091548,
+            "sharpe": -0.0943,
+            "trades": 35
+          },
+          {
+            "name": "combo_close60_premium0",
+            "annual": -0.038981,
+            "mdd": -0.133165,
+            "sharpe": -0.6228,
+            "trades": 56
+          },
+          {
+            "name": "combo_indexvol20_close60",
+            "annual": -0.007146,
+            "mdd": -0.121376,
+            "sharpe": -0.2141,
+            "trades": 25
+          },
+          {
+            "name": "combo_amount12x_close20",
+            "annual": 0.046584,
+            "mdd": -0.046318,
+            "sharpe": 0.4445,
+            "trades": 32
+          },
+          {
+            "name": "combo_lowvol_close60",
+            "annual": 0.055998,
+            "mdd": -0.088032,
+            "sharpe": 0.409,
+            "trades": 15
+          },
+          {
+            "name": "combo_adx20_amount20",
+            "annual": 0.054338,
+            "mdd": -0.053148,
+            "sharpe": 0.4506,
+            "trades": 33
+          },
+          {
+            "name": "combo_premium0_close120",
+            "annual": -0.059828,
+            "mdd": -0.127614,
+            "sharpe": -0.8338,
+            "trades": 60
+          },
+          {
+            "name": "combo_amount20_indexvol20",
+            "annual": 0.06895,
+            "mdd": -0.04847,
+            "sharpe": 0.643,
+            "trades": 34
+          },
+          {
+            "name": "combo_ma20_60_amount20",
+            "annual": 0.050802,
+            "mdd": -0.072726,
+            "sharpe": 0.4574,
+            "trades": 29
+          }
+        ]
+      },
+      "full_sample_table": [
+        {
+          "name": "mom10_v1_base",
+          "label": "v1 动量（无过滤）",
+          "annual": 0.107838,
+          "mdd": -0.128615,
+          "sharpe": 0.6193,
+          "trades": 55,
+          "avg_exposure": 0.4198,
+          "selected": false
+        },
+        {
+          "name": "vol_amount_gt_ma20",
+          "label": "量能: amount>MA20",
+          "annual": 0.090749,
+          "mdd": -0.12863,
+          "sharpe": 0.6309,
+          "trades": 95,
+          "avg_exposure": 0.1924,
+          "selected": false
+        },
+        {
+          "name": "vol_amount_gt_ma60",
+          "label": "量能: amount>MA60",
+          "annual": 0.118678,
+          "mdd": -0.128623,
+          "sharpe": 0.8087,
+          "trades": 79,
+          "avg_exposure": 0.1815,
+          "selected": true
+        },
+        {
+          "name": "vol_amount_gt_12x_ma20",
+          "label": "量能: amount>1.2×MA20",
+          "annual": 0.061232,
+          "mdd": -0.128625,
+          "sharpe": 0.4391,
+          "trades": 70,
+          "avg_exposure": 0.106,
+          "selected": false
+        },
+        {
+          "name": "vol_amount_gt_15x_ma20",
+          "label": "量能: amount>1.5×MA20",
+          "annual": 0.022596,
+          "mdd": -0.113816,
+          "sharpe": 0.0698,
+          "trades": 44,
+          "avg_exposure": 0.0542,
+          "selected": false
+        },
+        {
+          "name": "vol_amount_ma5_gt_ma20",
+          "label": "量能: amount MA5>MA20",
+          "annual": 0.107386,
+          "mdd": -0.128624,
+          "sharpe": 0.7446,
+          "trades": 41,
+          "avg_exposure": 0.202,
+          "selected": false
+        },
+        {
+          "name": "mkt_indexvol_gt_ma20",
+          "label": "大盘量能: index_volume>MA20",
+          "annual": 0.045731,
+          "mdd": -0.175782,
+          "sharpe": 0.254,
+          "trades": 91,
+          "avg_exposure": 0.2631,
+          "selected": false
+        },
+        {
+          "name": "mkt_indexvol_gt_ma60",
+          "label": "大盘量能: index_volume>MA60",
+          "annual": 0.055358,
+          "mdd": -0.138741,
+          "sharpe": 0.3238,
+          "trades": 67,
+          "avg_exposure": 0.2459,
+          "selected": false
+        },
+        {
+          "name": "trend_close_gt_ma20",
+          "label": "趋势: close>MA20",
+          "annual": 0.093991,
+          "mdd": -0.159269,
+          "sharpe": 0.5449,
+          "trades": 54,
+          "avg_exposure": 0.3876,
+          "selected": false
+        },
+        {
+          "name": "trend_close_gt_ma60",
+          "label": "趋势: close>MA60",
+          "annual": 0.072549,
+          "mdd": -0.136386,
+          "sharpe": 0.4417,
+          "trades": 43,
+          "avg_exposure": 0.3042,
+          "selected": false
+        },
+        {
+          "name": "trend_close_gt_ma120",
+          "label": "趋势: close>MA120",
+          "annual": 0.040889,
+          "mdd": -0.135194,
+          "sharpe": 0.2285,
+          "trades": 38,
+          "avg_exposure": 0.2664,
+          "selected": false
+        },
+        {
+          "name": "trend_close_gt_ma200",
+          "label": "趋势: close>MA200",
+          "annual": 0.037082,
+          "mdd": -0.127849,
+          "sharpe": 0.1978,
+          "trades": 33,
+          "avg_exposure": 0.2515,
+          "selected": false
+        },
+        {
+          "name": "trend_ma20_gt_ma60",
+          "label": "趋势: MA20>MA60",
+          "annual": -0.017317,
+          "mdd": -0.21603,
+          "sharpe": -0.317,
+          "trades": 36,
+          "avg_exposure": 0.2325,
+          "selected": false
+        },
+        {
+          "name": "trend_adx_gt20",
+          "label": "趋势: ADX14>20",
+          "annual": 0.124575,
+          "mdd": -0.128662,
+          "sharpe": 0.7518,
+          "trades": 42,
+          "avg_exposure": 0.3012,
+          "selected": false
+        },
+        {
+          "name": "trend_adx_gt25",
+          "label": "趋势: ADX14>25",
+          "annual": 0.0439,
+          "mdd": -0.127849,
+          "sharpe": 0.2564,
+          "trades": 30,
+          "avg_exposure": 0.191,
+          "selected": false
+        },
+        {
+          "name": "risk_vol20_lt_median",
+          "label": "波动: vol20<滚动中位数",
+          "annual": 0.011645,
+          "mdd": -0.124997,
+          "sharpe": -0.0659,
+          "trades": 34,
+          "avg_exposure": 0.2129,
+          "selected": false
+        },
+        {
+          "name": "risk_vol20_lt_q75",
+          "label": "波动: vol20<滚动75分位",
+          "annual": 0.001047,
+          "mdd": -0.206173,
+          "sharpe": -0.1468,
+          "trades": 48,
+          "avg_exposure": 0.2899,
+          "selected": false
+        },
+        {
+          "name": "prem_premium_gt0",
+          "label": "折溢价: premium>0",
+          "annual": 0.027202,
+          "mdd": -0.127084,
+          "sharpe": 0.1166,
+          "trades": 136,
+          "avg_exposure": 0.1884,
+          "selected": false
+        },
+        {
+          "name": "prem_premium_chg5_gt0",
+          "label": "折溢价: premium 5日变化>0",
+          "annual": 0.049643,
+          "mdd": -0.10007,
+          "sharpe": 0.2911,
+          "trades": 139,
+          "avg_exposure": 0.2158,
+          "selected": false
+        },
+        {
+          "name": "prem_premium_lt_q80",
+          "label": "折溢价: premium<滚动80分位",
+          "annual": 0.042623,
+          "mdd": -0.145101,
+          "sharpe": 0.2414,
+          "trades": 108,
+          "avg_exposure": 0.3469,
+          "selected": false
+        },
+        {
+          "name": "combo_amount20_close60",
+          "label": "组合: amount>MA20 & close>MA60",
+          "annual": 0.077614,
+          "mdd": -0.128662,
+          "sharpe": 0.5566,
+          "trades": 68,
+          "avg_exposure": 0.1516,
+          "selected": false
+        },
+        {
+          "name": "combo_amount20_premium0",
+          "label": "组合: amount>MA20 & premium>0",
+          "annual": 0.0607,
+          "mdd": -0.091564,
+          "sharpe": 0.4558,
+          "trades": 77,
+          "avg_exposure": 0.0942,
+          "selected": false
+        },
+        {
+          "name": "combo_close60_premium0",
+          "label": "组合: close>MA60 & premium>0",
+          "annual": 0.029556,
+          "mdd": -0.133165,
+          "sharpe": 0.1389,
+          "trades": 99,
+          "avg_exposure": 0.1397,
+          "selected": false
+        },
+        {
+          "name": "combo_indexvol20_close60",
+          "label": "组合: index_volume>MA20 & close>MA60",
+          "annual": 0.031279,
+          "mdd": -0.148275,
+          "sharpe": 0.1495,
+          "trades": 65,
+          "avg_exposure": 0.2113,
+          "selected": false
+        },
+        {
+          "name": "combo_amount12x_close20",
+          "label": "组合: amount>1.2×MA20 & close>MA20",
+          "annual": 0.054128,
+          "mdd": -0.12862,
+          "sharpe": 0.3741,
+          "trades": 67,
+          "avg_exposure": 0.1005,
+          "selected": false
+        },
+        {
+          "name": "combo_lowvol_close60",
+          "label": "组合: vol20<中位数 & close>MA60",
+          "annual": 0.021063,
+          "mdd": -0.094308,
+          "sharpe": 0.0494,
+          "trades": 31,
+          "avg_exposure": 0.1886,
+          "selected": false
+        },
+        {
+          "name": "combo_adx20_amount20",
+          "label": "组合: ADX>20 & amount>MA20",
+          "annual": 0.109011,
+          "mdd": -0.128662,
+          "sharpe": 0.8043,
+          "trades": 73,
+          "avg_exposure": 0.1453,
+          "selected": true
+        },
+        {
+          "name": "combo_premium0_close120",
+          "label": "组合: premium>0 & close>MA120",
+          "annual": -0.011198,
+          "mdd": -0.131489,
+          "sharpe": -0.2869,
+          "trades": 91,
+          "avg_exposure": 0.1248,
+          "selected": false
+        },
+        {
+          "name": "combo_amount20_indexvol20",
+          "label": "组合: amount>MA20 & index_volume>MA20",
+          "annual": 0.082307,
+          "mdd": -0.128626,
+          "sharpe": 0.5898,
+          "trades": 82,
+          "avg_exposure": 0.1421,
+          "selected": false
+        },
+        {
+          "name": "combo_ma20_60_amount20",
+          "label": "组合: MA20>MA60 & amount>MA20",
+          "annual": 0.009818,
+          "mdd": -0.144343,
+          "sharpe": -0.1062,
+          "trades": 52,
+          "avg_exposure": 0.1146,
+          "selected": false
+        }
+      ],
+      "chosen_sequence": [
+        "combo_adx20_amount20",
+        "combo_adx20_amount20",
+        "combo_adx20_amount20",
+        "vol_amount_gt_ma60",
+        "combo_adx20_amount20",
+        "combo_adx20_amount20",
+        "combo_adx20_amount20"
+      ]
+    },
+    "sens_train378_test63": {
+      "instrument": "159845",
+      "name": "159845 中证1000ETF（华夏）",
+      "variant": "sens_train378_test63",
+      "data": {
+        "rows": 1211,
+        "start": "2021-10-28",
+        "end": "2026-10-27",
+        "oos_start": "2023-05-22",
+        "oos_end": "2026-10-08",
+        "oos_bars": 819
+      },
+      "folds": [
+        {
+          "fold": 0,
+          "train_start": "2021-10-28",
+          "train_end": "2023-05-19",
+          "test_start": "2023-05-22",
+          "test_end": "2023-08-18",
+          "train_bars": 379,
+          "test_bars": 63,
+          "selected": "vol_amount_ma5_gt_ma20",
+          "selected_label": "量能: amount MA5>MA20",
+          "train_sharpe": 0.8701,
+          "train_annual": 0.096689,
+          "train_mdd": -0.086048,
+          "train_trades": 14,
+          "train_eligible": true,
+          "top3": [
+            {
+              "name": "vol_amount_ma5_gt_ma20",
+              "sharpe": 0.8701,
+              "trades": 14,
+              "eligible": true
+            },
+            {
+              "name": "trend_adx_gt20",
+              "sharpe": 0.7305,
+              "trades": 11,
+              "eligible": true
+            },
+            {
+              "name": "combo_adx20_amount20",
+              "sharpe": 0.5381,
+              "trades": 20,
+              "eligible": true
+            }
+          ],
+          "oos_return": -0.035665,
+          "oos_mdd": -0.035665,
+          "oos_trades": 1
+        },
+        {
+          "fold": 1,
+          "train_start": "2022-01-26",
+          "train_end": "2023-08-18",
+          "test_start": "2023-08-21",
+          "test_end": "2023-11-23",
+          "train_bars": 379,
+          "test_bars": 63,
+          "selected": "vol_amount_ma5_gt_ma20",
+          "selected_label": "量能: amount MA5>MA20",
+          "train_sharpe": 0.4496,
+          "train_annual": 0.055109,
+          "train_mdd": -0.086051,
+          "train_trades": 13,
+          "train_eligible": true,
+          "top3": [
+            {
+              "name": "vol_amount_ma5_gt_ma20",
+              "sharpe": 0.4496,
+              "trades": 13,
+              "eligible": true
+            },
+            {
+              "name": "prem_premium_chg5_gt0",
+              "sharpe": 0.4345,
+              "trades": 37,
+              "eligible": true
+            },
+            {
+              "name": "prem_premium_gt0",
+              "sharpe": 0.3537,
+              "trades": 35,
+              "eligible": true
+            }
+          ],
+          "oos_return": -0.011278,
+          "oos_mdd": -0.014153,
+          "oos_trades": 3
+        },
+        {
+          "fold": 2,
+          "train_start": "2022-05-09",
+          "train_end": "2023-11-23",
+          "test_start": "2023-11-24",
+          "test_end": "2024-02-29",
+          "train_bars": 379,
+          "test_bars": 63,
+          "selected": "trend_adx_gt20",
+          "selected_label": "趋势: ADX14>20",
+          "train_sharpe": 0.6498,
+          "train_annual": 0.076299,
+          "train_mdd": -0.083025,
+          "train_trades": 12,
+          "train_eligible": true,
+          "top3": [
+            {
+              "name": "trend_adx_gt20",
+              "sharpe": 0.6498,
+              "trades": 12,
+              "eligible": true
+            },
+            {
+              "name": "combo_adx20_amount20",
+              "sharpe": 0.6382,
+              "trades": 19,
+              "eligible": true
+            },
+            {
+              "name": "vol_amount_gt_ma60",
+              "sharpe": 0.4686,
+              "trades": 26,
+              "eligible": true
+            }
+          ],
+          "oos_return": 0.054763,
+          "oos_mdd": -0.044718,
+          "oos_trades": 1
+        },
+        {
+          "fold": 3,
+          "train_start": "2022-08-05",
+          "train_end": "2024-02-29",
+          "test_start": "2024-03-01",
+          "test_end": "2024-06-04",
+          "train_bars": 379,
+          "test_bars": 63,
+          "selected": "combo_premium0_close120",
+          "selected_label": "组合: premium>0 & close>MA120",
+          "train_sharpe": 0.4359,
+          "train_annual": 0.030481,
+          "train_mdd": -0.008728,
+          "train_trades": 8,
+          "train_eligible": true,
+          "top3": [
+            {
+              "name": "combo_premium0_close120",
+              "sharpe": 0.4359,
+              "trades": 8,
+              "eligible": true
+            },
+            {
+              "name": "prem_premium_chg5_gt0",
+              "sharpe": 0.2537,
+              "trades": 30,
+              "eligible": true
+            },
+            {
+              "name": "combo_adx20_amount20",
+              "sharpe": 0.2464,
+              "trades": 12,
+              "eligible": true
+            }
+          ],
+          "oos_return": -0.005308,
+          "oos_mdd": -0.005724,
+          "oos_trades": 2
+        },
+        {
+          "fold": 4,
+          "train_start": "2022-11-11",
+          "train_end": "2024-06-04",
+          "test_start": "2024-06-05",
+          "test_end": "2024-09-02",
+          "train_bars": 378,
+          "test_bars": 63,
+          "selected": "vol_amount_gt_ma20",
+          "selected_label": "量能: amount>MA20",
+          "train_sharpe": 0.9934,
+          "train_annual": 0.084345,
+          "train_mdd": -0.050475,
+          "train_trades": 17,
+          "train_eligible": true,
+          "top3": [
+            {
+              "name": "vol_amount_gt_ma20",
+              "sharpe": 0.9934,
+              "trades": 17,
+              "eligible": true
+            },
+            {
+              "name": "combo_adx20_amount20",
+              "sharpe": 0.9404,
+              "trades": 13,
+              "eligible": true
+            },
+            {
+              "name": "vol_amount_gt_12x_ma20",
+              "sharpe": 0.6484,
+              "trades": 14,
+              "eligible": true
+            }
+          ],
+          "oos_return": -0.004369,
+          "oos_mdd": -0.012284,
+          "oos_trades": 2
+        },
+        {
+          "fold": 5,
+          "train_start": "2023-02-16",
+          "train_end": "2024-09-02",
+          "test_start": "2024-09-03",
+          "test_end": "2024-12-09",
+          "train_bars": 378,
+          "test_bars": 63,
+          "selected": "combo_adx20_amount20",
+          "selected_label": "组合: ADX>20 & amount>MA20",
+          "train_sharpe": 0.5881,
+          "train_annual": 0.054132,
+          "train_mdd": -0.045189,
+          "train_trades": 13,
+          "train_eligible": true,
+          "top3": [
+            {
+              "name": "combo_adx20_amount20",
+              "sharpe": 0.5881,
+              "trades": 13,
+              "eligible": true
+            },
+            {
+              "name": "vol_amount_gt_ma20",
+              "sharpe": 0.5233,
+              "trades": 15,
+              "eligible": true
+            },
+            {
+              "name": "vol_amount_gt_12x_ma20",
+              "sharpe": 0.4893,
+              "trades": 12,
+              "eligible": true
+            }
+          ],
+          "oos_return": 0.242083,
+          "oos_mdd": -0.128663,
+          "oos_trades": 8
+        },
+        {
+          "fold": 6,
+          "train_start": "2023-05-22",
+          "train_end": "2024-12-09",
+          "test_start": "2024-12-10",
+          "test_end": "2025-03-17",
+          "train_bars": 378,
+          "test_bars": 63,
+          "selected": "combo_adx20_amount20",
+          "selected_label": "组合: ADX>20 & amount>MA20",
+          "train_sharpe": 1.1226,
+          "train_annual": 0.207674,
+          "train_mdd": -0.128652,
+          "train_trades": 20,
+          "train_eligible": true,
+          "top3": [
+            {
+              "name": "combo_adx20_amount20",
+              "sharpe": 1.1226,
+              "trades": 20,
+              "eligible": true
+            },
+            {
+              "name": "vol_amount_gt_ma20",
+              "sharpe": 1.0982,
+              "trades": 20,
+              "eligible": true
+            },
+            {
+              "name": "vol_amount_gt_ma60",
+              "sharpe": 0.9812,
+              "trades": 17,
+              "eligible": true
+            }
+          ],
+          "oos_return": 0.020687,
+          "oos_mdd": -0.035322,
+          "oos_trades": 6
+        },
+        {
+          "fold": 7,
+          "train_start": "2023-08-21",
+          "train_end": "2025-03-17",
+          "test_start": "2025-03-18",
+          "test_end": "2025-06-19",
+          "train_bars": 378,
+          "test_bars": 63,
+          "selected": "combo_adx20_amount20",
+          "selected_label": "组合: ADX>20 & amount>MA20",
+          "train_sharpe": 1.3299,
+          "train_annual": 0.254364,
+          "train_mdd": -0.128668,
+          "train_trades": 24,
+          "train_eligible": true,
+          "top3": [
+            {
+              "name": "combo_adx20_amount20",
+              "sharpe": 1.3299,
+              "trades": 24,
+              "eligible": true
+            },
+            {
+              "name": "combo_amount20_indexvol20",
+              "sharpe": 1.3198,
+              "trades": 21,
+              "eligible": true
+            },
+            {
+              "name": "vol_amount_gt_ma60",
+              "sharpe": 1.2382,
+              "trades": 20,
+              "eligible": true
+            }
+          ],
+          "oos_return": -0.014282,
+          "oos_mdd": -0.022892,
+          "oos_trades": 3
+        },
+        {
+          "fold": 8,
+          "train_start": "2023-11-24",
+          "train_end": "2025-06-19",
+          "test_start": "2025-06-20",
+          "test_end": "2025-09-16",
+          "train_bars": 378,
+          "test_bars": 63,
+          "selected": "combo_adx20_amount20",
+          "selected_label": "组合: ADX>20 & amount>MA20",
+          "train_sharpe": 1.234,
+          "train_annual": 0.234747,
+          "train_mdd": -0.128656,
+          "train_trades": 25,
+          "train_eligible": true,
+          "top3": [
+            {
+              "name": "combo_adx20_amount20",
+              "sharpe": 1.234,
+              "trades": 25,
+              "eligible": true
+            },
+            {
+              "name": "combo_amount20_indexvol20",
+              "sharpe": 1.2134,
+              "trades": 22,
+              "eligible": true
+            },
+            {
+              "name": "vol_amount_gt_ma60",
+              "sharpe": 1.2009,
+              "trades": 17,
+              "eligible": true
+            }
+          ],
+          "oos_return": 0.062047,
+          "oos_mdd": -0.013376,
+          "oos_trades": 9
+        },
+        {
+          "fold": 9,
+          "train_start": "2024-03-01",
+          "train_end": "2025-09-16",
+          "test_start": "2025-09-17",
+          "test_end": "2025-12-22",
+          "train_bars": 378,
+          "test_bars": 63,
+          "selected": "vol_amount_gt_ma60",
+          "selected_label": "量能: amount>MA60",
+          "train_sharpe": 1.5143,
+          "train_annual": 0.301615,
+          "train_mdd": -0.128623,
+          "train_trades": 25,
+          "train_eligible": true,
+          "top3": [
+            {
+              "name": "vol_amount_gt_ma60",
+              "sharpe": 1.5143,
+              "trades": 25,
+              "eligible": true
+            },
+            {
+              "name": "combo_amount20_indexvol20",
+              "sharpe": 1.2949,
+              "trades": 30,
+              "eligible": true
+            },
+            {
+              "name": "combo_amount20_close60",
+              "sharpe": 1.2697,
+              "trades": 29,
+              "eligible": true
+            }
+          ],
+          "oos_return": -0.009639,
+          "oos_mdd": -0.038405,
+          "oos_trades": 5
+        },
+        {
+          "fold": 10,
+          "train_start": "2024-06-05",
+          "train_end": "2025-12-22",
+          "test_start": "2025-12-23",
+          "test_end": "2026-03-31",
+          "train_bars": 378,
+          "test_bars": 63,
+          "selected": "vol_amount_gt_ma60",
+          "selected_label": "量能: amount>MA60",
+          "train_sharpe": 1.3463,
+          "train_annual": 0.265581,
+          "train_mdd": -0.128619,
+          "train_trades": 26,
+          "train_eligible": true,
+          "top3": [
+            {
+              "name": "vol_amount_gt_ma60",
+              "sharpe": 1.3463,
+              "trades": 26,
+              "eligible": true
+            },
+            {
+              "name": "combo_amount20_premium0",
+              "sharpe": 1.1794,
+              "trades": 28,
+              "eligible": true
+            },
+            {
+              "name": "combo_amount20_close60",
+              "sharpe": 1.1367,
+              "trades": 31,
+              "eligible": true
+            }
+          ],
+          "oos_return": 0.01652,
+          "oos_mdd": -0.09576,
+          "oos_trades": 4
+        },
+        {
+          "fold": 11,
+          "train_start": "2024-09-03",
+          "train_end": "2026-03-31",
+          "test_start": "2026-04-01",
+          "test_end": "2026-07-03",
+          "train_bars": 378,
+          "test_bars": 63,
+          "selected": "vol_amount_gt_ma60",
+          "selected_label": "量能: amount>MA60",
+          "train_sharpe": 1.3581,
+          "train_annual": 0.283216,
+          "train_mdd": -0.128625,
+          "train_trades": 28,
+          "train_eligible": true,
+          "top3": [
+            {
+              "name": "vol_amount_gt_ma60",
+              "sharpe": 1.3581,
+              "trades": 28,
+              "eligible": true
+            },
+            {
+              "name": "combo_amount20_close60",
+              "sharpe": 1.2838,
+              "trades": 35,
+              "eligible": true
+            },
+            {
+              "name": "combo_amount20_indexvol20",
+              "sharpe": 1.2498,
+              "trades": 35,
+              "eligible": true
+            }
+          ],
+          "oos_return": -0.004304,
+          "oos_mdd": -0.056342,
+          "oos_trades": 8
+        },
+        {
+          "fold": 12,
+          "train_start": "2024-12-10",
+          "train_end": "2026-07-03",
+          "test_start": "2026-07-06",
+          "test_end": "2026-10-08",
+          "train_bars": 378,
+          "test_bars": 63,
+          "selected": "mom10_v1_base",
+          "selected_label": "v1 动量（无过滤）",
+          "train_sharpe": 1.0184,
+          "train_annual": 0.165862,
+          "train_mdd": -0.094088,
+          "train_trades": 19,
+          "train_eligible": true,
+          "top3": [
+            {
+              "name": "mom10_v1_base",
+              "sharpe": 1.0184,
+              "trades": 19,
+              "eligible": true
+            },
+            {
+              "name": "trend_close_gt_ma200",
+              "sharpe": 1.0184,
+              "trades": 19,
+              "eligible": true
+            },
+            {
+              "name": "prem_premium_lt_q80",
+              "sharpe": 0.9313,
+              "trades": 44,
+              "eligible": true
+            }
+          ],
+          "oos_return": 0.02948,
+          "oos_mdd": -0.074768,
+          "oos_trades": 3
+        }
+      ],
+      "oos": {
+        "v2": {
+          "bars": 832,
+          "total_return": 0.364074,
+          "annual_return": 0.098602,
+          "max_drawdown": -0.128663,
+          "sharpe": 0.6166,
+          "volatility": 0.134647,
+          "trades": 55,
+          "avg_exposure": 0.159
+        },
+        "v1": {
+          "bars": 832,
+          "total_return": 0.493513,
+          "annual_return": 0.129185,
+          "max_drawdown": -0.128622,
+          "sharpe": 0.6965,
+          "volatility": 0.16521,
+          "trades": 39,
+          "avg_exposure": 0.4154
+        },
+        "v1_full_window": {
+          "bars": 1211,
+          "total_return": 0.63581,
+          "annual_return": 0.107838,
+          "max_drawdown": -0.128615,
+          "sharpe": 0.6193,
+          "volatility": 0.151538,
+          "trades": 55,
+          "avg_exposure": 0.4198
+        },
+        "v2_vs_v1": {
+          "annual_diff_pp": -3.058,
+          "mdd_diff_pp": -0.004,
+          "sharpe_diff": -0.0799,
+          "trades_diff": 16
+        },
+        "buy_hold": {
+          "bars": 832,
+          "total_return": 0.010442,
+          "annual_return": 0.003151,
+          "max_drawdown": -0.333768,
+          "sharpe": 0.0569,
+          "volatility": 0.249097,
+          "trades": 0,
+          "avg_exposure": 0.9421
+        },
+        "fold_win_rate": 0.4615,
+        "v2_fold_returns": [
+          -0.035665,
+          -0.011278,
+          0.054763,
+          -0.005308,
+          -0.004369,
+          0.242083,
+          0.020687,
+          -0.014282,
+          0.062047,
+          -0.009639,
+          0.01652,
+          -0.004304,
+          0.02948
+        ],
+        "v1_fold_returns": [
+          -0.048462,
+          0.01151,
+          0.037994,
+          0.016219,
+          -0.053029,
+          0.187301,
+          0.063952,
+          -0.040406,
+          0.14336,
+          -0.042241,
+          0.018408,
+          0.116195,
+          0.02949
+        ],
+        "v2_fold_mdd": [
+          -0.035665,
+          -0.014153,
+          -0.044718,
+          -0.005724,
+          -0.012284,
+          -0.128663,
+          -0.035322,
+          -0.022892,
+          -0.013376,
+          -0.038405,
+          -0.09576,
+          -0.056342,
+          -0.074768
+        ],
+        "v1_fold_mdd": [
+          -0.048462,
+          -0.020677,
+          -0.044721,
+          -0.046299,
+          -0.061225,
+          -0.128622,
+          -0.043391,
+          -0.043118,
+          -0.037854,
+          -0.052133,
+          -0.094077,
+          -0.04581,
+          -0.074771
+        ],
+        "v2_year_returns": {
+          "2023": -0.04654,
+          "2024": 0.321556,
+          "2025": 0.049151,
+          "2026": 0.031839
+        },
+        "v1_year_returns": {
+          "2023": -0.052815,
+          "2024": 0.199451,
+          "2025": 0.134375,
+          "2026": 0.158871
+        },
+        "bootstrap": {
+          "n_obs": 831,
+          "n_boot": 4000,
+          "seed": 42,
+          "mean_diff_pp": -3.149,
+          "ci95": [
+            -15.603,
+            8.356
+          ],
+          "prob_v2_better": 0.3165
+        }
+      },
+      "fixed_fold0": {
+        "candidate": "vol_amount_ma5_gt_ma20",
+        "label": "量能: amount MA5>MA20",
+        "oos": {
+          "bars": 832,
+          "total_return": 0.421024,
+          "annual_return": 0.112297,
+          "max_drawdown": -0.128632,
+          "sharpe": 0.721,
+          "volatility": 0.131788,
+          "trades": 27,
+          "avg_exposure": 0.1831
+        },
+        "fold_win_rate": 0.4615,
+        "fold_returns": [
+          -0.035665,
+          -0.011278,
+          0.03161,
+          -0.00781,
+          -0.021554,
+          0.184044,
+          0.045864,
+          -0.015512,
+          0.085688,
+          -0.037345,
+          0.052545,
+          0.030468,
+          0.076831
+        ]
+      },
+      "ensemble_all": {
+        "candidate": "ensemble_all_30",
+        "oos": {
+          "bars": 832,
+          "total_return": 0.140717,
+          "annual_return": 0.040683,
+          "max_drawdown": -0.150331,
+          "sharpe": 0.219,
+          "volatility": 0.127259,
+          "trades": 48,
+          "avg_exposure": 0.1669
+        },
+        "fold_win_rate": 0.3077,
+        "fold_returns": [
+          -0.040072,
+          0.004865,
+          0.0,
+          0.007098,
+          -0.011524,
+          0.170403,
+          0.00495,
+          -0.042835,
+          0.082931,
+          -0.04052,
+          0.046218,
+          -0.02934,
+          0.0
+        ]
+      },
+      "oracle_diagnostic": {
+        "note": "每个候选固定跑 OOS 后取事后最优；使用未来信息，仅用于诊断因子族上限，不参与决策",
+        "best": {
+          "name": "vol_amount_gt_ma60",
+          "annual": 0.152212,
+          "mdd": -0.128629,
+          "sharpe": 0.9696,
+          "trades": 50
+        },
+        "rows": [
+          {
+            "name": "mom10_v1_base",
+            "annual": 0.129185,
+            "mdd": -0.128622,
+            "sharpe": 0.6965,
+            "trades": 39
+          },
+          {
+            "name": "vol_amount_gt_ma20",
+            "annual": 0.127185,
+            "mdd": -0.128633,
+            "sharpe": 0.855,
+            "trades": 62
+          },
+          {
+            "name": "vol_amount_gt_ma60",
+            "annual": 0.152212,
+            "mdd": -0.128629,
+            "sharpe": 0.9696,
+            "trades": 50
+          },
+          {
+            "name": "vol_amount_gt_12x_ma20",
+            "annual": 0.109115,
+            "mdd": -0.128631,
+            "sharpe": 0.7766,
+            "trades": 46
+          },
+          {
+            "name": "vol_amount_gt_15x_ma20",
+            "annual": 0.043867,
+            "mdd": -0.113819,
+            "sharpe": 0.2763,
+            "trades": 32
+          },
+          {
+            "name": "vol_amount_ma5_gt_ma20",
+            "annual": 0.112297,
+            "mdd": -0.128632,
+            "sharpe": 0.721,
+            "trades": 27
+          },
+          {
+            "name": "mkt_indexvol_gt_ma20",
+            "annual": 0.059718,
+            "mdd": -0.141552,
+            "sharpe": 0.334,
+            "trades": 60
+          },
+          {
+            "name": "mkt_indexvol_gt_ma60",
+            "annual": 0.099826,
+            "mdd": -0.128616,
+            "sharpe": 0.5806,
+            "trades": 43
+          },
+          {
+            "name": "trend_close_gt_ma20",
+            "annual": 0.117062,
+            "mdd": -0.128615,
+            "sharpe": 0.6409,
+            "trades": 39
+          },
+          {
+            "name": "trend_close_gt_ma60",
+            "annual": 0.09256,
+            "mdd": -0.136379,
+            "sharpe": 0.5355,
+            "trades": 29
+          },
+          {
+            "name": "trend_close_gt_ma120",
+            "annual": 0.06245,
+            "mdd": -0.13522,
+            "sharpe": 0.3729,
+            "trades": 27
+          },
+          {
+            "name": "trend_close_gt_ma200",
+            "annual": 0.069367,
+            "mdd": -0.12784,
+            "sharpe": 0.4134,
+            "trades": 24
+          },
+          {
+            "name": "trend_ma20_gt_ma60",
+            "annual": -0.010972,
+            "mdd": -0.178854,
+            "sharpe": -0.2262,
+            "trades": 25
+          },
+          {
+            "name": "trend_adx_gt20",
+            "annual": 0.142241,
+            "mdd": -0.128662,
+            "sharpe": 0.7816,
+            "trades": 31
+          },
+          {
+            "name": "trend_adx_gt25",
+            "annual": 0.068819,
+            "mdd": -0.127838,
+            "sharpe": 0.4217,
+            "trades": 21
+          },
+          {
+            "name": "risk_vol20_lt_median",
+            "annual": 2.3e-05,
+            "mdd": -0.105836,
+            "sharpe": -0.2267,
+            "trades": 21
+          },
+          {
+            "name": "risk_vol20_lt_q75",
+            "annual": -0.021758,
+            "mdd": -0.190128,
+            "sharpe": -0.3904,
+            "trades": 33
+          },
+          {
+            "name": "prem_premium_gt0",
+            "annual": 0.021346,
+            "mdd": -0.127085,
+            "sharpe": 0.0728,
+            "trades": 100
+          },
+          {
+            "name": "prem_premium_chg5_gt0",
+            "annual": 0.055141,
+            "mdd": -0.097764,
+            "sharpe": 0.3124,
+            "trades": 99
+          },
+          {
+            "name": "prem_premium_lt_q80",
+            "annual": 0.060493,
+            "mdd": -0.136846,
+            "sharpe": 0.3739,
+            "trades": 79
+          },
+          {
+            "name": "combo_amount20_close60",
+            "annual": 0.114571,
+            "mdd": -0.128651,
+            "sharpe": 0.7966,
+            "trades": 48
+          },
+          {
+            "name": "combo_amount20_premium0",
+            "annual": 0.082843,
+            "mdd": -0.091558,
+            "sharpe": 0.6112,
+            "trades": 49
+          },
+          {
+            "name": "combo_close60_premium0",
+            "annual": 0.039298,
+            "mdd": -0.133175,
+            "sharpe": 0.2141,
+            "trades": 73
+          },
+          {
+            "name": "combo_indexvol20_close60",
+            "annual": 0.048023,
+            "mdd": -0.128667,
+            "sharpe": 0.265,
+            "trades": 42
+          },
+          {
+            "name": "combo_amount12x_close20",
+            "annual": 0.10349,
+            "mdd": -0.128626,
+            "sharpe": 0.7345,
+            "trades": 44
+          },
+          {
+            "name": "combo_lowvol_close60",
+            "annual": 0.021045,
+            "mdd": -0.088032,
+            "sharpe": 0.0473,
+            "trades": 17
+          },
+          {
+            "name": "combo_adx20_amount20",
+            "annual": 0.133356,
+            "mdd": -0.128652,
+            "sharpe": 0.8999,
+            "trades": 53
+          },
+          {
+            "name": "combo_premium0_close120",
+            "annual": -0.004288,
+            "mdd": -0.131502,
+            "sharpe": -0.1733,
+            "trades": 71
+          },
+          {
+            "name": "combo_amount20_indexvol20",
+            "annual": 0.127994,
+            "mdd": -0.128617,
+            "sharpe": 0.8767,
+            "trades": 50
+          },
+          {
+            "name": "combo_ma20_60_amount20",
+            "annual": 0.034628,
+            "mdd": -0.096157,
+            "sharpe": 0.2289,
+            "trades": 38
+          }
+        ]
+      },
+      "full_sample_table": [
+        {
+          "name": "mom10_v1_base",
+          "label": "v1 动量（无过滤）",
+          "annual": 0.107838,
+          "mdd": -0.128615,
+          "sharpe": 0.6193,
+          "trades": 55,
+          "avg_exposure": 0.4198,
+          "selected": true
+        },
+        {
+          "name": "vol_amount_gt_ma20",
+          "label": "量能: amount>MA20",
+          "annual": 0.090749,
+          "mdd": -0.12863,
+          "sharpe": 0.6309,
+          "trades": 95,
+          "avg_exposure": 0.1924,
+          "selected": true
+        },
+        {
+          "name": "vol_amount_gt_ma60",
+          "label": "量能: amount>MA60",
+          "annual": 0.118678,
+          "mdd": -0.128623,
+          "sharpe": 0.8087,
+          "trades": 79,
+          "avg_exposure": 0.1815,
+          "selected": true
+        },
+        {
+          "name": "vol_amount_gt_12x_ma20",
+          "label": "量能: amount>1.2×MA20",
+          "annual": 0.061232,
+          "mdd": -0.128625,
+          "sharpe": 0.4391,
+          "trades": 70,
+          "avg_exposure": 0.106,
+          "selected": false
+        },
+        {
+          "name": "vol_amount_gt_15x_ma20",
+          "label": "量能: amount>1.5×MA20",
+          "annual": 0.022596,
+          "mdd": -0.113816,
+          "sharpe": 0.0698,
+          "trades": 44,
+          "avg_exposure": 0.0542,
+          "selected": false
+        },
+        {
+          "name": "vol_amount_ma5_gt_ma20",
+          "label": "量能: amount MA5>MA20",
+          "annual": 0.107386,
+          "mdd": -0.128624,
+          "sharpe": 0.7446,
+          "trades": 41,
+          "avg_exposure": 0.202,
+          "selected": true
+        },
+        {
+          "name": "mkt_indexvol_gt_ma20",
+          "label": "大盘量能: index_volume>MA20",
+          "annual": 0.045731,
+          "mdd": -0.175782,
+          "sharpe": 0.254,
+          "trades": 91,
+          "avg_exposure": 0.2631,
+          "selected": false
+        },
+        {
+          "name": "mkt_indexvol_gt_ma60",
+          "label": "大盘量能: index_volume>MA60",
+          "annual": 0.055358,
+          "mdd": -0.138741,
+          "sharpe": 0.3238,
+          "trades": 67,
+          "avg_exposure": 0.2459,
+          "selected": false
+        },
+        {
+          "name": "trend_close_gt_ma20",
+          "label": "趋势: close>MA20",
+          "annual": 0.093991,
+          "mdd": -0.159269,
+          "sharpe": 0.5449,
+          "trades": 54,
+          "avg_exposure": 0.3876,
+          "selected": false
+        },
+        {
+          "name": "trend_close_gt_ma60",
+          "label": "趋势: close>MA60",
+          "annual": 0.072549,
+          "mdd": -0.136386,
+          "sharpe": 0.4417,
+          "trades": 43,
+          "avg_exposure": 0.3042,
+          "selected": false
+        },
+        {
+          "name": "trend_close_gt_ma120",
+          "label": "趋势: close>MA120",
+          "annual": 0.040889,
+          "mdd": -0.135194,
+          "sharpe": 0.2285,
+          "trades": 38,
+          "avg_exposure": 0.2664,
+          "selected": false
+        },
+        {
+          "name": "trend_close_gt_ma200",
+          "label": "趋势: close>MA200",
+          "annual": 0.037082,
+          "mdd": -0.127849,
+          "sharpe": 0.1978,
+          "trades": 33,
+          "avg_exposure": 0.2515,
+          "selected": false
+        },
+        {
+          "name": "trend_ma20_gt_ma60",
+          "label": "趋势: MA20>MA60",
+          "annual": -0.017317,
+          "mdd": -0.21603,
+          "sharpe": -0.317,
+          "trades": 36,
+          "avg_exposure": 0.2325,
+          "selected": false
+        },
+        {
+          "name": "trend_adx_gt20",
+          "label": "趋势: ADX14>20",
+          "annual": 0.124575,
+          "mdd": -0.128662,
+          "sharpe": 0.7518,
+          "trades": 42,
+          "avg_exposure": 0.3012,
+          "selected": true
+        },
+        {
+          "name": "trend_adx_gt25",
+          "label": "趋势: ADX14>25",
+          "annual": 0.0439,
+          "mdd": -0.127849,
+          "sharpe": 0.2564,
+          "trades": 30,
+          "avg_exposure": 0.191,
+          "selected": false
+        },
+        {
+          "name": "risk_vol20_lt_median",
+          "label": "波动: vol20<滚动中位数",
+          "annual": 0.011645,
+          "mdd": -0.124997,
+          "sharpe": -0.0659,
+          "trades": 34,
+          "avg_exposure": 0.2129,
+          "selected": false
+        },
+        {
+          "name": "risk_vol20_lt_q75",
+          "label": "波动: vol20<滚动75分位",
+          "annual": 0.001047,
+          "mdd": -0.206173,
+          "sharpe": -0.1468,
+          "trades": 48,
+          "avg_exposure": 0.2899,
+          "selected": false
+        },
+        {
+          "name": "prem_premium_gt0",
+          "label": "折溢价: premium>0",
+          "annual": 0.027202,
+          "mdd": -0.127084,
+          "sharpe": 0.1166,
+          "trades": 136,
+          "avg_exposure": 0.1884,
+          "selected": false
+        },
+        {
+          "name": "prem_premium_chg5_gt0",
+          "label": "折溢价: premium 5日变化>0",
+          "annual": 0.049643,
+          "mdd": -0.10007,
+          "sharpe": 0.2911,
+          "trades": 139,
+          "avg_exposure": 0.2158,
+          "selected": false
+        },
+        {
+          "name": "prem_premium_lt_q80",
+          "label": "折溢价: premium<滚动80分位",
+          "annual": 0.042623,
+          "mdd": -0.145101,
+          "sharpe": 0.2414,
+          "trades": 108,
+          "avg_exposure": 0.3469,
+          "selected": false
+        },
+        {
+          "name": "combo_amount20_close60",
+          "label": "组合: amount>MA20 & close>MA60",
+          "annual": 0.077614,
+          "mdd": -0.128662,
+          "sharpe": 0.5566,
+          "trades": 68,
+          "avg_exposure": 0.1516,
+          "selected": false
+        },
+        {
+          "name": "combo_amount20_premium0",
+          "label": "组合: amount>MA20 & premium>0",
+          "annual": 0.0607,
+          "mdd": -0.091564,
+          "sharpe": 0.4558,
+          "trades": 77,
+          "avg_exposure": 0.0942,
+          "selected": false
+        },
+        {
+          "name": "combo_close60_premium0",
+          "label": "组合: close>MA60 & premium>0",
+          "annual": 0.029556,
+          "mdd": -0.133165,
+          "sharpe": 0.1389,
+          "trades": 99,
+          "avg_exposure": 0.1397,
+          "selected": false
+        },
+        {
+          "name": "combo_indexvol20_close60",
+          "label": "组合: index_volume>MA20 & close>MA60",
+          "annual": 0.031279,
+          "mdd": -0.148275,
+          "sharpe": 0.1495,
+          "trades": 65,
+          "avg_exposure": 0.2113,
+          "selected": false
+        },
+        {
+          "name": "combo_amount12x_close20",
+          "label": "组合: amount>1.2×MA20 & close>MA20",
+          "annual": 0.054128,
+          "mdd": -0.12862,
+          "sharpe": 0.3741,
+          "trades": 67,
+          "avg_exposure": 0.1005,
+          "selected": false
+        },
+        {
+          "name": "combo_lowvol_close60",
+          "label": "组合: vol20<中位数 & close>MA60",
+          "annual": 0.021063,
+          "mdd": -0.094308,
+          "sharpe": 0.0494,
+          "trades": 31,
+          "avg_exposure": 0.1886,
+          "selected": false
+        },
+        {
+          "name": "combo_adx20_amount20",
+          "label": "组合: ADX>20 & amount>MA20",
+          "annual": 0.109011,
+          "mdd": -0.128662,
+          "sharpe": 0.8043,
+          "trades": 73,
+          "avg_exposure": 0.1453,
+          "selected": true
+        },
+        {
+          "name": "combo_premium0_close120",
+          "label": "组合: premium>0 & close>MA120",
+          "annual": -0.011198,
+          "mdd": -0.131489,
+          "sharpe": -0.2869,
+          "trades": 91,
+          "avg_exposure": 0.1248,
+          "selected": true
+        },
+        {
+          "name": "combo_amount20_indexvol20",
+          "label": "组合: amount>MA20 & index_volume>MA20",
+          "annual": 0.082307,
+          "mdd": -0.128626,
+          "sharpe": 0.5898,
+          "trades": 82,
+          "avg_exposure": 0.1421,
+          "selected": false
+        },
+        {
+          "name": "combo_ma20_60_amount20",
+          "label": "组合: MA20>MA60 & amount>MA20",
+          "annual": 0.009818,
+          "mdd": -0.144343,
+          "sharpe": -0.1062,
+          "trades": 52,
+          "avg_exposure": 0.1146,
+          "selected": false
+        }
+      ],
+      "chosen_sequence": [
+        "vol_amount_ma5_gt_ma20",
+        "vol_amount_ma5_gt_ma20",
+        "trend_adx_gt20",
+        "combo_premium0_close120",
+        "vol_amount_gt_ma20",
+        "combo_adx20_amount20",
+        "combo_adx20_amount20",
+        "combo_adx20_amount20",
+        "combo_adx20_amount20",
+        "vol_amount_gt_ma60",
+        "vol_amount_gt_ma60",
+        "vol_amount_gt_ma60",
+        "mom10_v1_base"
+      ]
+    }
+  },
+  "platform_oos_validation": {
+    "512100": {
+      "v2": {
+        "bars": 706,
+        "total_return": 0.504023,
+        "annual_return": 0.156829,
+        "max_drawdown": -0.12403,
+        "sharpe": 0.9491,
+        "oos_trades": 46,
+        "replica_annual_return": 0.156829,
+        "replica_trades": 46,
+        "annual_diff_pp": 0.0,
+        "trades_diff": 0,
+        "passed": true
+      },
+      "v1": {
+        "bars": 706,
+        "total_return": 0.538071,
+        "annual_return": 0.16611,
+        "max_drawdown": -0.123985,
+        "sharpe": 0.8644,
+        "oos_trades": 34,
+        "replica_annual_return": 0.16611,
+        "replica_trades": 34,
+        "annual_diff_pp": 0.0,
+        "trades_diff": 0,
+        "passed": true
+      },
+      "passed": true,
+      "note": "平台引擎 OOS 复算：把 v2 拼接 target / v1 target 转成平台 signal 序列，用 harness.run_backtest（DomesticEventEngine）跑全窗口后取 OOS 段"
+    },
+    "159845": {
+      "v2": {
+        "bars": 706,
+        "total_return": 0.336248,
+        "annual_return": 0.109007,
+        "max_drawdown": -0.128661,
+        "sharpe": 0.6899,
+        "oos_trades": 50,
+        "replica_annual_return": 0.109007,
+        "replica_trades": 50,
+        "annual_diff_pp": 0.0,
+        "trades_diff": 0,
+        "passed": true
+      },
+      "v1": {
+        "bars": 706,
+        "total_return": 0.570834,
+        "annual_return": 0.174916,
+        "max_drawdown": -0.128619,
+        "sharpe": 0.8883,
+        "oos_trades": 34,
+        "replica_annual_return": 0.174916,
+        "replica_trades": 34,
+        "annual_diff_pp": 0.0,
+        "trades_diff": 0,
+        "passed": true
+      },
+      "passed": true,
+      "note": "平台引擎 OOS 复算：把 v2 拼接 target / v1 target 转成平台 signal 序列，用 harness.run_backtest（DomesticEventEngine）跑全窗口后取 OOS 段"
+    }
+  },
+  "decision": {
+    "rule": {
+      "annual_improve_pp_ge": 1.0,
+      "mdd_not_worse_pp_ge": -1.0,
+      "fold_win_rate_ge": 0.6,
+      "cross_instrument": "159845 满足前两条 或 至少不劣化"
+    },
+    "checks": {
+      "c1_annual_improve": {
+        "passed": false,
+        "observed": -0.928,
+        "threshold": ">= +1.0pp"
+      },
+      "c2_mdd_not_worse": {
+        "passed": true,
+        "observed": -0.005,
+        "threshold": ">= -1.0pp"
+      },
+      "c3_fold_win_rate": {
+        "passed": true,
+        "observed": 0.6667,
+        "threshold": ">= 0.60"
+      },
+      "c4_cross_instrument": {
+        "passed": false,
+        "observed": {
+          "annual_diff_pp": -6.591,
+          "mdd_diff_pp": -0.004,
+          "fold_win_rate": 0.1667
+        },
+        "detail": {
+          "passes_first_two": false,
+          "not_worse": false
+        }
+      }
+    },
+    "decision": "保留 v1",
+    "all_passed": false,
+    "sensitivity_consistency": {
+      "sens_train756_test63": {
+        "annual_diff_pp": -1.038,
+        "mdd_diff_pp": 2.937,
+        "fold_win_rate": 0.4286,
+        "conclusion": "v2不优"
+      },
+      "sens_train378_test63": {
+        "annual_diff_pp": -2.461,
+        "mdd_diff_pp": -3.629,
+        "fold_win_rate": 0.4615,
+        "conclusion": "v2不优"
+      }
+    },
+    "cross_variants": {
+      "main_train504_test126": {
+        "annual_diff_pp": -6.591,
+        "mdd_diff_pp": -0.004,
+        "fold_win_rate": 0.1667
+      },
+      "sens_train756_test63": {
+        "annual_diff_pp": -10.518,
+        "mdd_diff_pp": 4.094,
+        "fold_win_rate": 0.4286
+      },
+      "sens_train378_test63": {
+        "annual_diff_pp": -3.058,
+        "mdd_diff_pp": -0.004,
+        "fold_win_rate": 0.4615
+      }
+    },
+    "fixed_vs_v1": {
+      "candidate": "vol_amount_ma5_gt_ma20",
+      "annual_diff_pp": -1.378,
+      "mdd_diff_pp": -0.187,
+      "fold_win_rate": 0.5
+    },
+    "ensemble_vs_v1": {
+      "annual_diff_pp": -5.233,
+      "mdd_diff_pp": -0.923,
+      "fold_win_rate": 0.1667
+    }
+  }
+}

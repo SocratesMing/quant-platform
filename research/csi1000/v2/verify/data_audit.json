@@ -1,0 +1,180 @@
+{
+  "checks": {
+    "512100": {
+      "rows": 1649,
+      "date_range": [
+        "2020-01-02",
+        "2026-10-27"
+      ],
+      "premium_alignment": {
+        "code": "512100",
+        "premium_std": 0.002001462132804433,
+        "premium_change_std": 0.0020837506780546845,
+        "raw_daily_return_std": 0.046235669995167976,
+        "std_ratio_dp_over_ret": 0.04511130459767369,
+        "corr_dp_vs_same_day_return": 0.02671046272869443,
+        "corr_premium_vs_next_day_return": 0.016953176311566356,
+        "verdict": "同一天对齐（无 T+1 净值前视）"
+      },
+      "premium_extreme_days": [],
+      "nav": {
+        "nav_missing": 0,
+        "nav_nonpositive": 0,
+        "nav_duplicate_dates": 0,
+        "dates_sorted": true,
+        "nav_stale_but_price_move_gt_0.5pct": 0,
+        "premium_abs_gt_1pct_days": 6,
+        "premium_abs_gt_2pct_days": 2,
+        "open_high_low_zero": 0,
+        "volume_zero_days": 0,
+        "amount_zero_days": 0,
+        "amount_vs_volume_consistency": 0.9991582843645914
+      },
+      "window_rows": 1210,
+      "window_range": [
+        "2021-10-28",
+        "2026-10-27"
+      ],
+      "close_raw_ratio_steps": [
+        {
+          "date": "2022-09-05",
+          "before": 2.732628,
+          "after": 1.0
+        }
+      ],
+      "remaining_split_gaps": [],
+      "index_close_mismatch_days": 0,
+      "index_volume_zero_days": 0,
+      "v1_qfq_compare": {
+        "rows": 1210,
+        "identical": false,
+        "pre_split_ratio_median": 0.9960286653588839,
+        "post_split_ratio_median": 1.0
+      },
+      "rebuild": {
+        "events": [
+          {
+            "date": "2022-09-05",
+            "factor": 2.732628
+          }
+        ],
+        "rows_compared": 1649,
+        "close_max_abs_diff": 4.440892098500626e-16,
+        "raw_close_max_abs_diff": 2.206436500173936e-08,
+        "premium_max_abs_diff": 1.9072532064096093e-08,
+        "premium_diff_gt_1bp_days": 0
+      },
+      "split_volume_breaks": [
+        {
+          "date": "2022-09-05",
+          "volume_jump": 0.327,
+          "amount_jump": 0.8975
+        }
+      ]
+    },
+    "159845": {
+      "rows": 1350,
+      "date_range": [
+        "2021-03-31",
+        "2026-10-27"
+      ],
+      "premium_alignment": {
+        "code": "159845",
+        "premium_std": 0.01900176269499069,
+        "premium_change_std": 0.001988233587090807,
+        "raw_daily_return_std": 0.05140875208443691,
+        "std_ratio_dp_over_ret": 0.13058056394222858,
+        "corr_dp_vs_same_day_return": -0.06156540429889051,
+        "corr_premium_vs_next_day_return": -0.9330372181258212,
+        "verdict": "同一天对齐（无 T+1 净值前视）"
+      },
+      "premium_extreme_days": [
+        {
+          "date": "2022-08-01",
+          "premium": -0.648,
+          "premium_prev": 0.0012,
+          "raw_close": 0.7579998318519567,
+          "nav": 2.1537,
+          "raw_close_prev": 0.752999832961113,
+          "nav_prev": 0.7521,
+          "price_scale_jump": 1.0066,
+          "nav_scale_jump": 2.8636
+        },
+        {
+          "date": "2023-02-28",
+          "premium": -0.2523,
+          "premium_prev": 0.0001,
+          "raw_close": 2.0799992285640947,
+          "nav": 2.782,
+          "raw_close_prev": 2.0619992352399823,
+          "nav_prev": 2.0618,
+          "price_scale_jump": 1.0087,
+          "nav_scale_jump": 1.3493
+        }
+      ],
+      "nav": {
+        "nav_missing": 0,
+        "nav_nonpositive": 0,
+        "nav_duplicate_dates": 0,
+        "dates_sorted": true,
+        "nav_stale_but_price_move_gt_0.5pct": 0,
+        "premium_abs_gt_1pct_days": 5,
+        "premium_abs_gt_2pct_days": 3,
+        "open_high_low_zero": 0,
+        "volume_zero_days": 4,
+        "amount_zero_days": 4,
+        "amount_vs_volume_consistency": 0.9993250307768897
+      },
+      "window_rows": 1211,
+      "window_range": [
+        "2021-10-28",
+        "2026-10-27"
+      ],
+      "close_raw_ratio_steps": [
+        {
+          "date": "2022-08-02",
+          "before": 3.816841,
+          "after": 1.335649
+        },
+        {
+          "date": "2023-03-01",
+          "before": 1.335649,
+          "after": 1.0
+        }
+      ],
+      "remaining_split_gaps": [],
+      "index_close_mismatch_days": 0,
+      "index_volume_zero_days": 0,
+      "rebuild": {
+        "events": [
+          {
+            "date": "2022-08-02",
+            "factor": 2.857668
+          },
+          {
+            "date": "2023-03-01",
+            "factor": 1.335649
+          }
+        ],
+        "rows_compared": 1350,
+        "close_max_abs_diff": 4.440892098500626e-16,
+        "raw_close_max_abs_diff": 8.177962360633728e-07,
+        "premium_max_abs_diff": 3.730330518647573e-07,
+        "premium_diff_gt_1bp_days": 0
+      },
+      "split_volume_breaks": [
+        {
+          "date": "2022-08-02",
+          "volume_jump": 0.4855,
+          "amount_jump": 1.3484
+        },
+        {
+          "date": "2023-03-01",
+          "volume_jump": 0.6626,
+          "amount_jump": 0.8919
+        }
+      ]
+    }
+  },
+  "notes": []
+}

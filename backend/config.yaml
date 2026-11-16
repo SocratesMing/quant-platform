@@ -1,0 +1,162 @@
+# 本地行情分析系统 · 统一配置（uv run main.py）
+# 键名与 app/core/config.py::Settings 字段一一对应。
+# 环境变量 QUANT_<NAME> 优先级高于本文件，便于容器 / CI 覆盖。
+# 敏感项（llm_api_key / oanda_token / oanda_account_id / polygon_api_key /
+# secret_key）通常由「设置」页面写入 data/settings.json（Fernet 加密）后
+# 在运行时覆盖本文件；这里留空表示未在界面上配置。
+
+# ---------------- 服务 ----------------
+app_name: Quant Research Platform
+app_version: "0.2.0"
+debug: false
+host: 127.0.0.1
+port: 8081
+api_prefix: /api/v1
+cors_origins:
+  - http://localhost:5175
+  - http://127.0.0.1:5175
+  - http://localhost:4175
+  - http://127.0.0.1:4175
+  # 兼容旧端口
+  - http://localhost:5173
+  - http://127.0.0.1:5173
+
+# ---------------- 数据库 ----------------
+database_url: sqlite+aiosqlite:///./data/quant.db
+db_echo: false
+
+# ---------------- 行情通道（akshare） ----------------
+data_mode: live
+akshare_enabled: true
+akshare_prefer: auto
+akshare_timeout: 20
+akshare_spot_ttl: 60
+quote_cache_ttl: 3
+kline_cache_ttl: 60
+symbol_cache_ttl: 600
+orderbook_cache_ttl: 2
+quote_push_interval: 2
+default_kline_limit: 500
+
+# ---------------- 标的缓存 ----------------
+symbols_cache_file: ./data/cache/symbols.parquet
+symbols_refresh_hours: 24
+symbols_max: 30000
+
+# ---------------- 定时同步 ----------------
+sync_on_startup: true
+# 启动同步是阻塞流程：A 股/期货必须至少有一个真实数据序列成功，否则服务拒绝就绪。
+sync_block_startup: true
+startup_sync_required: true
+startup_required_markets:
+  - a_share
+  - futures
+startup_sync_timeout_seconds: 300
+sync_interval_minutes: 60
+sync_ingest_history: true
+sync_refresh_symbols: true
+# 留空表示从上市日 / 数据源最早可得日期开始；跨市场默认从 1990-01-01 请求，
+# 数据源会自动返回该品种实际上市后的第一根 K 线。
+history_start_date: ""
+sync_bars: 2000
+sync_concurrency: 4
+sync_full_refresh_days: 7
+sync_markets:
+  - a_share
+  - futures
+  - metals
+  - forex
+  - us_stock
+  - hk_stock
+
+# ---------------- A 股市场全景 ----------------
+# ashare_cache_ttl：数据在多久内算「新鲜」；ashare_stale_ttl：过期后多久内仍可先
+# 返回旧值并在后台刷新（stale-while-revalidate）。两者搭配让首屏不再等取数。
+ashare_cache_ttl: 120
+ashare_stale_ttl: 1800
+
+# ---------------- 取数并发与预热 ----------------
+# akshare 每个接口都是同步阻塞调用，线程数太少会让并行拉取退化成串行排队。
+akshare_workers: 6
+prewarm_on_startup: true
+prewarm_delay_seconds: 1
+# 把最慢的快照落盘（data/cache/*.json）：重启后首个请求先返回上一份数据、
+# 同时后台刷新，避免「刚启动时打开页面要等十几秒」。
+snapshot_persist_enabled: true
+snapshot_persist_max_age_hours: 72
+
+# ---------------- 本地 parquet 行情库 ----------------
+store_enabled: true
+store_dir: ./data/store
+store_write_through: true
+store_daily_staleness_days: 5
+store_intraday_staleness_hours: 48
+
+# ---------------- 回测 ----------------
+backtest_engine: domestic
+backtest_require_real_data: true
+backtest_max_concurrency: 2
+backtest_worker_lease_seconds: 60
+backtest_embedded_worker: true
+default_initial_capital: 1000000
+default_commission_rate: 0.0003
+default_slippage_bps: 1.0
+default_min_commission: 5.0
+risk_free_rate: 0.02
+trading_days_per_year: 252
+
+# ---------------- 策略仿真运行中心 ----------------
+simulation_enabled: true
+simulation_poll_seconds: 15
+simulation_default_history_bars: 800
+
+# ---------------- 策略沙箱 ----------------
+strategy_max_code_bytes: 200000
+strategy_exec_timeout: 30
+
+# ---------------- 策略工作目录 ----------------
+# 每个策略一个独立目录（默认 backend/data/strategies/<id>-<名称>/），
+# 里面放 strategy.py（当前代码）、versions/、backtests/、logs/、meta.json。
+# strategy_editor：策略面板左侧「打开目录」默认用哪个程序，
+#   auto=自动探测（VS Code → Cursor → PyCharm → 资源管理器），
+#   也可显式写 explorer / vscode / cursor / pycharm / none（none=只返回路径不启动）。
+# strategy_editor_command：自定义命令模板，例如 'code-insiders {path}' 或 'subl {path}'。
+strategy_dir: ./data/strategies
+strategy_editor: auto
+strategy_editor_command: ""
+
+# ---------------- 第三方行情源（可选） ----------------
+oanda_token: ""
+oanda_account_id: ""
+oanda_env: practice
+polygon_api_key: ""
+fuyao_api_key: ""
+fuyao_timeout: 30
+ib_enabled: false
+ib_host: 127.0.0.1
+ib_port: 7497
+ib_client_id: 11
+ib_timeout: 15
+
+# ---------------- 大模型 ----------------
+# provider 可用：openai / deepseek / opencode_go / openrouter / dashscope /
+# moonshot / zhipu / siliconflow / volcengine / groq / together / ollama / custom
+llm_provider: custom
+llm_base_url: ""
+llm_api_key: ""
+llm_model: gpt-4o-mini
+llm_temperature: 0.2
+llm_max_tokens: 4000
+llm_timeout: 180
+
+# ---------------- 问答 Agent ----------------
+agent_enabled: true
+agent_max_steps: 25
+agent_auto_backtest: true
+agent_auto_save_strategy: true
+agent_default_bars: 500
+
+# ---------------- 安全存储 ----------------
+secret_key: ""
+settings_file: ./data/settings.json
+secret_key_file: ./data/.settings.key

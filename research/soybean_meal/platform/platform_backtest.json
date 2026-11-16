@@ -1,0 +1,115 @@
+{
+  "case": "soybean_meal",
+  "strategy_name": "豆粕多模型综合信号 · M-ENSEMBLE",
+  "strategy_id": 24,
+  "run_id": 49,
+  "generated_at": "2026-11-07T19:23:22",
+  "strategy": {
+    "source": "research/soybean_meal/platform/strategy_soybean_meal_ensemble.py",
+    "code_bytes": 15525,
+    "params": {
+      "enter_threshold": 0.35,
+      "min_agree": 2,
+      "adx_trend": 23.0
+    },
+    "tags": [
+      "期货",
+      "豆粕",
+      "多模型",
+      "综合信号"
+    ],
+    "description": "豆粕（M）规则多模型综合信号：趋势/波段/震荡三模型加权投票（趋势 0.45/0.40/0.15，震荡 0.15/0.35/0.50），ADX/ER 识别行情状态，加权得分≥0.35 且至少 2 个模型同向才持仓；空头/多头/空仓均可。源码来自 research/soybean_meal，回测区间 2019-01-02 ~ 2026-11-06。",
+    "workspace": {
+      "dir": "D:\\Code\\quant-platform\\backend\\data\\strategies\\24-豆粕多模型综合信号 · M-ENSEMBLE",
+      "files": [
+        "README.md",
+        "backtests/run-47.json",
+        "logs/run-47.log",
+        "meta.json",
+        "strategy.py",
+        "versions/v1.json",
+        "versions/v1.py"
+      ],
+      "backtests_artifact": "backtests/run-49.json",
+      "logs_artifact": "logs/run-49.log"
+    }
+  },
+  "market_data": {
+    "store": null,
+    "research_csv": "research/soybean_meal/data/raw/M_continuous.csv",
+    "adjust": "ratio（后复权主连，研究口径）"
+  },
+  "platform": {
+    "entry": "app.services.backtest.runner.execute + BacktestSpec",
+    "engine": "domestic",
+    "status": "success",
+    "spec": {
+      "market": "futures",
+      "symbol": "M0",
+      "period": "1d",
+      "start": "2019-01-02",
+      "end": "2026-11-06",
+      "initial_capital": 100000.0,
+      "position_pct": 0.06,
+      "allow_short": true,
+      "contract_multiplier": 10.0,
+      "margin_rate": 0.07,
+      "commission_per_lot": 0.03,
+      "slippage_bps": 3.3,
+      "persist": true
+    },
+    "metrics": {
+      "annual_return": 0.030158,
+      "max_drawdown": -0.119249,
+      "sharpe_ratio": 0.1679,
+      "total_return": 0.251099,
+      "final_equity": 125109.92,
+      "trade_count": 47,
+      "win_rate": 0.4043,
+      "profit_factor": 1.5745
+    },
+    "bars": 1900,
+    "first_bar": "2019-01-02T00:00",
+    "last_bar": "2026-11-05T00:00",
+    "trades": 47,
+    "logs": [
+      "行情源：local:parquet（1900 根 1d K 线，2019-01-02T00:00 → 2026-11-05T00:00）",
+      "国内规则引擎：CN_FUTURES · 乘数 10 · 保证金率 7.0% · 手数 1",
+      "完成 1900 根 K 线，成交 47 笔，费用 10.08"
+    ],
+    "error": null,
+    "duration_ms": 100.19
+  },
+  "research_baseline": {
+    "source": "research/soybean_meal/output/backtest/metrics.json",
+    "sizing": "1 手 / 5 万本金，1 吨乘数 10（研究口径）",
+    "metrics": {
+      "ann": 0.017826864391451425,
+      "mdd": -0.08459413498835933,
+      "sharpe": 0.3894279337366963,
+      "calmar": 0.21073404667953058,
+      "win_rate": 0.40816326530612246,
+      "profit_factor": 1.54,
+      "trades": 49
+    }
+  },
+  "signal_reproduction": {
+    "checked_bars": 2055,
+    "mismatch_bars": 0,
+    "identical": true,
+    "params": {
+      "enter_threshold": 0.35,
+      "min_agree": 2,
+      "adx_trend": 23.0
+    }
+  },
+  "platform_strategies_listed": {
+    "total": 0,
+    "items": []
+  },
+  "notes": [
+    "平台回测仓位按 position_pct/margin_rate 折算手数（约 0.6~1.1 倍名义敞口），与研究项目「固定 1 手 / 5 万本金」的绝对收益不可直接比较，方向与净值形态应一致。",
+    "平台行情库写入的是研究项目的比率后复权主连（最近一段为真实价格，历史段按换月比率缩放）；同一品种若被其它策略复用需注意复权口径。",
+    "平台策略沙箱只允许 numpy/pandas/math，故 4 个 ML 模型（sklearn/torch）未上平台，仍在研究端输出观察信号。"
+  ]
+}

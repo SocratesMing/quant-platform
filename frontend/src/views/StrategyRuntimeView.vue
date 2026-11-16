@@ -1,0 +1,583 @@
+<script setup lang="ts">
+/** Simulation strategy index. Detail views live at /runtime/simulations/:id. */
+import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
+import { runtimeApi } from '@/api'
+import MetricCard from '@/components/MetricCard.vue'
+import { SIMULATION_OPERATIONAL_REFRESH_MS } from '@/config/simulation'
+import { registerRefresh } from '@/utils/refreshScheduler'
+import { compact, dateTimeShort, fmt } from '@/utils/format'
+import type {
+  LiveTradingStatus,
+  SimulationAccount,
+  SimulationStatus,
+  SimulationSummary,
+} from '@/types'
+
+const route = useRoute()
+const router = useRouter()
+const activeMode = ref<'simulation' | 'live'>('simulation')
+const accounts = ref<SimulationAccount[]>([])
+const summary = ref<SimulationSummary | null>(null)
+const liveStatus = ref<LiveTradingStatus | null>(null)
+const loading = ref(false)
+const loadError = ref('')
+const keyword = ref('')
+const statusFilter = ref<'all' | SimulationStatus>('all')
+let stopRefresh: (() => void) | null = null
+
+const statusText: Record<string, string> = {
+  running: '运行中',
+  stopped: '已停止',
+  error: '异常',
+  superseded: '历史版本',
+}
+
+const statusTone: Record<string, 'success' | 'info' | 'warning' | 'danger'> = {
+  running: 'success',
+  stopped: 'info',
+  error: 'danger',
+  superseded: 'info',
+}
+
+const filteredAccounts = computed(() => {
+  const text = keyword.value.trim().toLowerCase()
+  return accounts.value.filter((account) => {
+    if (statusFilter.value !== 'all' && account.status !== statusFilter.value) return false
+    if (!text) return true
+    return [account.name, account.symbol, account.market, account.strategy_id]
+      .filter((value) => value != null)
+      .some((value) => String(value).toLowerCase().includes(text))
+  })
+})
+
+function pct(value: number | null | undefined, digits = 2) {
+  if (value === null || value === undefined || Number.isNaN(value)) return '--'
+  return `${value >= 0 ? '+' : ''}${(value * 100).toFixed(digits)}%`
+}
+
+function n(value: number | null | undefined, digits = 2) {
+  if (value === null || value === undefined || Number.isNaN(value)) return '--'
+  return value.toLocaleString('zh-CN', {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  })
+}
+
+async function load(showLoading = true): Promise<void> {
+  if (showLoading) loading.value = true
+  loadError.value = ''
+  try {
+    const [nextSummary, nextAccounts, live] = await Promise.all([
+      runtimeApi.summary(),
+      runtimeApi.simulations(false),
+      runtimeApi.liveStatus(),
+    ])
+    summary.value = nextSummary
+    accounts.value = nextAccounts
+    liveStatus.value = live
+  } catch (error) {
+    loadError.value = (error as { message?: string }).message ?? '仿真策略列表读取失败'
+    ElMessage.error(loadError.value)
+  } finally {
+    if (showLoading) loading.value = false
+  }
+}
+
+function openDetail(account: SimulationAccount): void {
+  void router.push(`/runtime/simulations/${account.id}`)
+}
+
+function openSignals(account: SimulationAccount): void {
+  void router.push(`/runtime/simulations/${account.id}/signals`)
+}
+
+onMounted(async () => {
+  const legacyId = Number(route.query.simulation)
+  if (Number.isFinite(legacyId) && legacyId > 0) {
+    await router.replace(`/runtime/simulations/${legacyId}`)
+    return
+  }
+  await load()
+  stopRefresh = registerRefresh('runtime:simulation-list', () => load(false), {
+    intervalMs: SIMULATION_OPERATIONAL_REFRESH_MS,
+  })
+})
+
+onUnmounted(() => stopRefresh?.())
+</script>
+
+<template>
+  <div class="runtime-index" v-loading="loading">
+    <section class="runtime-hero">
+      <div>
+        <div class="eyebrow">STRATEGY OPS</div>
+        <h1>策略运行中心</h1>
+        <p>
+          这里只展示已发布到仿真的策略。策略信号按账户轮询间隔求值，闲置仓位的损益与权益默认每
+          30 分钟更新一次。
+        </p>
+      </div>
+      <div class="hero-actions">
+        <el-tag :type="summary?.running ? 'success' : 'info'" effect="plain">
+          {{ summary?.running ?? 0 }} 个仿真运行中
+        </el-tag>
+        <el-button :loading="loading" @click="load()">
+          <el-icon><Refresh /></el-icon>刷新
+        </el-button>
+        <el-button @click="router.push('/backtests')">
+          <el-icon><Upload /></el-icon>回测中发布
+        </el-button>
+      </div>
+    </section>
+
+    <div class="mode-switch">
+      <button type="button" :class="{ active: activeMode === 'simulation' }" @click="activeMode = 'simulation'">
+        <el-icon><Cpu /></el-icon>
+        <span>仿真交易</span>
+        <el-tag size="small" effect="plain">{{ summary?.total ?? 0 }}</el-tag>
+      </button>
+      <button type="button" :class="{ active: activeMode === 'live' }" @click="activeMode = 'live'">
+        <el-icon><Connection /></el-icon>
+        <span>实盘交易</span>
+        <el-tag size="small" type="info" effect="plain">未接入</el-tag>
+      </button>
+    </div>
+
+    <template v-if="activeMode === 'simulation'">
+      <div class="summary-grid">
+        <MetricCard label="仿真策略" :value="summary?.total ?? 0" unit="个" />
+        <MetricCard label="运行 / 停止" :value="`${summary?.running ?? 0} / ${summary?.stopped ?? 0}`" />
+        <MetricCard label="总权益" :value="compact(summary?.total_equity)" unit="元" tone="accent" />
+        <MetricCard
+          label="累计损益"
+          :value="n(summary?.total_pnl)"
+          unit="元"
+          :tone="(summary?.total_pnl ?? 0) >= 0 ? 'up' : 'down'"
+        />
+        <MetricCard label="头寸 / 订单" :value="`${summary?.position_count ?? 0} / ${summary?.order_count ?? 0}`" />
+        <MetricCard label="已落库信号" :value="summary?.signal_count ?? 0" unit="条" />
+      </div>
+
+      <el-alert v-if="loadError" type="error" :closable="false" show-icon :title="loadError" />
+
+      <section class="terminal-panel strategy-index-panel">
+        <header class="terminal-panel__header">
+          <div>
+            <div class="terminal-panel__title">仿真策略列表</div>
+            <div class="terminal-panel__meta">
+              当前发布 {{ accounts.length }} 个，筛选后 {{ filteredAccounts.length }} 个
+            </div>
+          </div>
+          <div class="list-tools">
+            <el-input
+              v-model="keyword"
+              clearable
+              placeholder="策略名称 / 标的代码"
+              style="width: 210px"
+            >
+              <template #prefix><el-icon><Search /></el-icon></template>
+            </el-input>
+            <el-select v-model="statusFilter" style="width: 118px">
+              <el-option label="全部状态" value="all" />
+              <el-option label="运行中" value="running" />
+              <el-option label="已停止" value="stopped" />
+              <el-option label="异常" value="error" />
+            </el-select>
+          </div>
+        </header>
+
+        <div v-if="filteredAccounts.length" class="strategy-grid">
+          <article
+            v-for="account in filteredAccounts"
+            :key="account.id"
+            class="strategy-card"
+            tabindex="0"
+            @click="openDetail(account)"
+            @keydown.enter.prevent="openDetail(account)"
+          >
+            <header>
+              <div class="strategy-title">
+                <strong>{{ account.name }}</strong>
+                <span>账户 #{{ account.id }} · 代码 v{{ account.strategy_version_no }}</span>
+              </div>
+              <el-tag :type="statusTone[account.status]" effect="plain">
+                {{ statusText[account.status] ?? account.status }}
+              </el-tag>
+            </header>
+
+            <div class="strategy-meta">
+              <span>{{ account.market }} / {{ account.symbol }}</span>
+              <span>{{ account.period }}</span>
+              <span>回测 #{{ account.backtest_run_id ?? '--' }}</span>
+            </div>
+
+            <div class="strategy-stats">
+              <div>
+                <span>账户权益</span>
+                <strong>{{ compact(account.equity) }}</strong>
+              </div>
+              <div>
+                <span>累计收益</span>
+                <strong :class="account.total_return >= 0 ? 'up' : 'down'">{{ pct(account.total_return) }}</strong>
+              </div>
+              <div>
+                <span>头寸 / 订单 / 信号</span>
+                <strong>{{ account.position_count }} / {{ account.order_count }} / {{ account.signal_count }}</strong>
+              </div>
+              <div>
+                <span>最近运行</span>
+                <strong>{{ dateTimeShort(account.last_run_at) || '尚未运行' }}</strong>
+              </div>
+            </div>
+
+            <div v-if="account.last_error" class="strategy-error">{{ account.last_error }}</div>
+
+            <footer>
+              <span>最近信号 {{ dateTimeShort(account.last_signal_time) || '等待首次求值' }}</span>
+              <div class="card-actions">
+                <el-button size="small" @click.stop="openSignals(account)">
+                  <el-icon><Bell /></el-icon>信号
+                </el-button>
+                <el-button size="small" type="primary" plain @click.stop="openDetail(account)">
+                  查看运行状态<el-icon><ArrowRight /></el-icon>
+                </el-button>
+              </div>
+            </footer>
+          </article>
+        </div>
+
+        <el-empty v-else description="没有符合条件的仿真策略，请从回测报告发布" :image-size="76">
+          <el-button type="primary" @click="router.push('/backtests')">前往回测中心</el-button>
+        </el-empty>
+      </section>
+    </template>
+
+    <section v-else class="live-placeholder terminal-panel">
+      <div class="live-badge"><el-icon><Connection /></el-icon></div>
+      <h2>实盘交易暂未接入</h2>
+      <p>
+        运行中心已为实盘保留入口。接入券商网关、资金账户、风控审批和交易权限后，
+        实盘将复用仿真订单、头寸、信号与损益视图，但会使用独立账本和二次确认流程。
+      </p>
+      <el-descriptions :column="2" border class="live-status">
+        <el-descriptions-item label="当前状态">
+          <el-tag type="info">{{ liveStatus?.status ?? 'not_configured' }}</el-tag>
+        </el-descriptions-item>
+        <el-descriptions-item label="说明">{{ liveStatus?.reason ?? '实盘交易暂未接入' }}</el-descriptions-item>
+      </el-descriptions>
+    </section>
+  </div>
+</template>
+
+<style scoped>
+.runtime-index {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.runtime-hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.eyebrow {
+  color: var(--qp-accent);
+  font-family: var(--qp-font-data);
+  font-size: var(--qp-font-caption);
+  font-weight: 700;
+  letter-spacing: 0.13em;
+}
+
+h1 {
+  margin: 4px 0 0;
+  color: var(--qp-text);
+  font-family: var(--qp-font-heading);
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.runtime-hero p {
+  max-width: 760px;
+  margin: 6px 0 0;
+  color: var(--qp-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.hero-actions,
+.list-tools,
+.card-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.mode-switch {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--qp-border);
+  border-radius: var(--qp-radius);
+  background: var(--qp-panel-2);
+  align-self: flex-start;
+}
+
+.mode-switch button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 13px;
+  border: 0;
+  border-radius: var(--qp-radius-sm);
+  color: var(--qp-muted);
+  background: transparent;
+  cursor: pointer;
+}
+
+.mode-switch button.active {
+  color: var(--qp-text);
+  background: var(--qp-panel);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(120px, 1fr));
+  gap: 8px;
+}
+
+.terminal-panel {
+  overflow: hidden;
+  border: 1px solid var(--qp-border);
+  border-radius: var(--qp-radius);
+  background: var(--qp-panel);
+}
+
+.terminal-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 13px;
+  border-bottom: 1px solid var(--qp-border);
+  background: var(--qp-panel-2);
+}
+
+.terminal-panel__title {
+  color: var(--qp-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.terminal-panel__meta {
+  margin-top: 2px;
+  color: var(--qp-muted-2);
+  font-size: var(--qp-font-caption);
+}
+
+.strategy-index-panel {
+  padding-bottom: 12px;
+}
+
+.strategy-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+  gap: 10px;
+  padding: 12px;
+}
+
+.strategy-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 10px;
+  padding: 13px;
+  border: 1px solid var(--qp-border);
+  border-radius: var(--qp-radius);
+  background: var(--qp-panel);
+  cursor: pointer;
+  transition:
+    border-color var(--qp-duration-fast) var(--qp-ease-out),
+    background-color var(--qp-duration-fast) var(--qp-ease-out);
+}
+
+.strategy-card:hover,
+.strategy-card:focus-visible {
+  border-color: var(--qp-accent-border);
+  background: var(--qp-panel-2);
+  outline: none;
+}
+
+.strategy-card header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.strategy-title {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.strategy-title strong {
+  overflow: hidden;
+  color: var(--qp-text);
+  font-size: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.strategy-title span,
+.strategy-meta,
+.strategy-card footer {
+  color: var(--qp-muted-2);
+  font-size: var(--qp-font-caption);
+}
+
+.strategy-meta {
+  display: flex;
+  gap: 8px 14px;
+  flex-wrap: wrap;
+}
+
+.strategy-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--qp-border);
+  border-radius: var(--qp-radius-sm);
+  background: var(--qp-border);
+}
+
+.strategy-stats > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 10px;
+  background: var(--qp-panel-2);
+}
+
+.strategy-stats span {
+  color: var(--qp-muted-2);
+  font-size: var(--qp-font-caption);
+}
+
+.strategy-stats strong {
+  overflow: hidden;
+  color: var(--qp-text-2);
+  font-family: var(--qp-font-data);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.strategy-card footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 2px;
+}
+
+.strategy-error {
+  padding: 7px 9px;
+  border-radius: var(--qp-radius-sm);
+  color: var(--qp-danger);
+  background: color-mix(in srgb, var(--qp-danger) 9%, transparent);
+  font-size: var(--qp-font-caption);
+  line-height: 1.5;
+}
+
+.up {
+  color: var(--qp-up);
+}
+
+.down {
+  color: var(--qp-down);
+}
+
+.live-placeholder {
+  max-width: 860px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 52px 34px;
+  text-align: center;
+}
+
+.live-badge {
+  display: grid;
+  width: 58px;
+  height: 58px;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--qp-muted);
+  background: var(--qp-panel-2);
+  font-size: 26px;
+}
+
+.live-placeholder h2 {
+  margin: 4px 0 0;
+  color: var(--qp-text);
+}
+
+.live-placeholder p {
+  max-width: 650px;
+  margin: 0;
+  color: var(--qp-muted);
+  line-height: 1.7;
+}
+
+.live-status {
+  width: 100%;
+  margin-top: 10px;
+  text-align: left;
+}
+
+@media (max-width: 1200px) {
+  .summary-grid {
+    grid-template-columns: repeat(3, minmax(120px, 1fr));
+  }
+}
+
+@media (max-width: 850px) {
+  .runtime-hero {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .terminal-panel__header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .list-tools {
+    width: 100%;
+  }
+
+  .summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .strategy-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .strategy-card footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+</style>

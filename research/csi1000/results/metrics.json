@@ -1,0 +1,202 @@
+{
+  "strategy": "C1000-MOM10",
+  "symbol": "512100 中证1000ETF",
+  "period": "2021-10-28 ~ 2026-10-27",
+  "bars": 1210,
+  "params": {
+    "lookback": 10,
+    "entry_threshold": 1.0,
+    "exit_threshold": 0.0,
+    "smooth": 1
+  },
+  "metrics": {
+    "initial_capital": 1000000.0,
+    "final_equity": 1602512.07,
+    "total_return": 0.602512,
+    "annual_return": 0.103196,
+    "benchmark_return": -0.099281,
+    "excess_return": 0.701793,
+    "annual_volatility": 0.149193,
+    "sharpe_ratio": 0.5985,
+    "sortino_ratio": 0.6062,
+    "calmar_ratio": 0.8323,
+    "max_drawdown": -0.123989,
+    "max_drawdown_duration": 416,
+    "win_rate": 0.3393,
+    "profit_factor": 1.9061,
+    "trade_count": 56,
+    "avg_win": 66710.2,
+    "avg_loss": -17972.48,
+    "avg_holding_bars": 9.46,
+    "turnover": 126.7881,
+    "total_commission": 38036.43
+  },
+  "index_metrics": {
+    "initial_capital": 10000000.0,
+    "final_equity": 16477124.7,
+    "total_return": 0.647712,
+    "annual_return": 0.109415,
+    "benchmark_return": -0.094905,
+    "excess_return": 0.742617,
+    "annual_volatility": 0.149588,
+    "sharpe_ratio": 0.6348,
+    "sortino_ratio": 0.6243,
+    "calmar_ratio": 0.8528,
+    "max_drawdown": -0.128296,
+    "max_drawdown_duration": 549,
+    "win_rate": 0.3704,
+    "profit_factor": 1.9805,
+    "trade_count": 54,
+    "avg_win": 654142.48,
+    "avg_loss": -194286.03,
+    "avg_holding_bars": 9.8,
+    "turnover": 125.953,
+    "total_commission": 377858.89
+  },
+  "conservative_metrics": {
+    "initial_capital": 1000000.0,
+    "final_equity": 1560396.02,
+    "total_return": 0.560396,
+    "annual_return": 0.097094,
+    "benchmark_return": -0.099281,
+    "excess_return": 0.659677,
+    "annual_volatility": 0.14932,
+    "sharpe_ratio": 0.5609,
+    "sortino_ratio": 0.572,
+    "calmar_ratio": 0.778,
+    "max_drawdown": -0.124795,
+    "max_drawdown_duration": 416,
+    "win_rate": 0.3393,
+    "profit_factor": 1.8284,
+    "trade_count": 56,
+    "avg_win": 65096.84,
+    "avg_loss": -18282.27,
+    "avg_holding_bars": 9.46,
+    "turnover": 125.0156,
+    "total_commission": 68915.88
+  },
+  "benchmark_metrics": {
+    "initial_capital": 1000000.0,
+    "final_equity": 906006.58,
+    "total_return": -0.093993,
+    "annual_return": -0.020348,
+    "benchmark_return": -0.099281,
+    "excess_return": 0.005287,
+    "annual_volatility": 0.23716,
+    "sharpe_ratio": -0.0522,
+    "sortino_ratio": -0.0713,
+    "calmar_ratio": -0.0463,
+    "max_drawdown": -0.439055,
+    "max_drawdown_duration": 993,
+    "win_rate": 0.0,
+    "profit_factor": 0.0,
+    "trade_count": 1,
+    "avg_win": 0.0,
+    "avg_loss": -93993.42,
+    "avg_holding_bars": 1208.0,
+    "turnover": 1.8064,
+    "total_commission": 541.92
+  },
+  "cost_sensitivity": [
+    {
+      "commission": 0.0001,
+      "slippage_bps": 0.5,
+      "stamp_duty": 0.0,
+      "annual_return": 0.108593,
+      "max_drawdown": -0.123979,
+      "sharpe": 0.6312,
+      "total_commission": 12849.5,
+      "trades": 56
+    },
+    {
+      "commission": 0.0003,
+      "slippage_bps": 1.0,
+      "stamp_duty": 0.0,
+      "annual_return": 0.103196,
+      "max_drawdown": -0.123989,
+      "sharpe": 0.5985,
+      "total_commission": 38036.43,
+      "trades": 56
+    },
+    {
+      "commission": 0.0005,
+      "slippage_bps": 2.0,
+      "stamp_duty": 0.0,
+      "annual_return": 0.093671,
+      "max_drawdown": -0.126903,
+      "sharpe": 0.5403,
+      "total_commission": 62086.8,
+      "trades": 56
+    },
+    {
+      "commission": 0.0008,
+      "slippage_bps": 3.0,
+      "stamp_duty": 0.0005,
+      "annual_return": 0.076479,
+      "max_drawdown": -0.157337,
+      "sharpe": 0.4337,
+      "total_commission": 125354.95,
+      "trades": 56
+    },
+    {
+      "commission": 0.001,
+      "slippage_bps": 5.0,
+      "stamp_duty": 0.0005,
+      "annual_return": 0.069618,
+      "max_drawdown": -0.165584,
+      "sharpe": 0.3908,
+      "total_commission": 146973.65,
+      "trades": 56
+    }
+  ],
+  "yearly": [
+    {
+      "年份": 2021,
+      "策略收益": 0.037699060000000006,
+      "策略最大回撤": -0.02138,
+      "平均仓位": 0.4049382978723405,
+      "指数收益": 0.10215853351974324,
+      "买入持有收益": 0.10312199999999994
+    },
+    {
+      "年份": 2022,
+      "策略收益": 0.0007486908663134617,
+      "策略最大回撤": -0.099513,
+      "平均仓位": 0.43064937759336097,
+      "指数收益": -0.2131319688119906,
+      "买入持有收益": -0.21293035637550162
+    },
+    {
+      "年份": 2023,
+      "策略收益": 0.00672570345616208,
+      "策略最大回撤": -0.106992,
+      "平均仓位": 0.318401652892562,
+      "指数收益": -0.08351353837919917,
+      "买入持有收益": -0.07410251683222735
+    },
+    {
+      "年份": 2024,
+      "策略收益": 0.18813154749051164,
+      "策略最大回撤": -0.123989,
+      "平均仓位": 0.34251280991735533,
+      "指数收益": 0.01758709041156159,
+      "买入持有收益": 0.028036922652389773
+    },
+    {
+      "年份": 2025,
+      "策略收益": 0.09323479431773118,
+      "策略最大回撤": -0.12237,
+      "平均仓位": 0.5875345679012345,
+      "指数收益": 0.31018947613189995,
+      "买入持有收益": 0.30743040231696717
+    },
+    {
+      "年份": 2026,
+      "策略收益": 0.16088038737891952,
+      "策略最大回撤": -0.079975,
+      "平均仓位": 0.4055907692307692,
+      "指数收益": -0.15163776070818735,
+      "买入持有收益": -0.17079419614211555
+    }
+  ]
+}

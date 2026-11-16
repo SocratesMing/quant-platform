@@ -1,0 +1,81 @@
+[project]
+name = "quant-platform-backend"
+version = "0.1.0"
+description = "量化研究平台后端：统一行情中心、策略管理、回测引擎"
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "pydantic>=2.9.0",
+    "pydantic-settings>=2.6.0",
+    "sqlalchemy>=2.0.36",
+    "aiosqlite>=0.20.0",
+    "greenlet>=3.1.0",
+    "pandas>=2.2.0",
+    "numpy>=1.26.0",
+    "TA-Lib>=0.6.4,<0.9",
+    "openpyxl>=3.1.0",
+    "pyarrow>=17.0.0",
+    "httpx>=0.27.0",
+    "akshare>=1.15.0",
+    "loguru>=0.7.2",
+    "python-multipart>=0.0.12",
+    "deepagents>=0.7.15",
+    "langchain-openai>=1.6.2",
+    "cryptography>=50.0.1",
+    "exchange-calendars>=4.13.2",
+    "akquant>=0.3.84,<0.4",
+    # 同花顺 Fuyao 官方 Python SDK（GitHub monorepo 的 python 子项目）。
+    # 固定到 v0.2.4 对应提交，升级时显式变更并运行 uv lock。
+    "marketdb @ git+https://github.com/HiThink-Tech/Financial-API.git@d0856cf522cd5121c44ea3d4e0d2c0aee6974540#subdirectory=python",
+]
+
+[project.optional-dependencies]
+# 主回测/实盘框架。体积较大，按需安装：uv sync --extra nautilus
+nautilus = [
+    "nautilus_trader>=1.200.0",
+]
+# 第三方行情源（OANDA / Polygon 走 httpx，无需额外依赖）
+ib = ["ib_async>=1.0.0"]
+providers = ["ib_async>=1.0.0"]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "ruff>=0.8.0",
+    "mypy>=1.13.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.uv]
+package = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+extend-exclude = ["data"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["B008", "E501"]
+
+[tool.mypy]
+python_version = "3.11"
+ignore_missing_imports = true
+plugins = ["pydantic.mypy"]

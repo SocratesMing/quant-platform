@@ -1,0 +1,212 @@
+{
+  "item": "2. 未来函数检查",
+  "window": {
+    "bars": 1210,
+    "start": "2021-10-28",
+    "end": "2026-10-27"
+  },
+  "params": {
+    "lookback": 10,
+    "entry_threshold": 1.0,
+    "exit_threshold": 0.0,
+    "smooth": 1
+  },
+  "pointwise": {
+    "n_bars": 1210,
+    "n_mismatch": 0,
+    "mismatch_dates": [],
+    "pass": true,
+    "note": "逐点重算（只用 i 及更早收盘）与全样本信号逐日完全一致，不存在未来数据泄漏。"
+  },
+  "prefix_invariance": {
+    "tests": [
+      {
+        "k": 20,
+        "end_date": "2021-11-24",
+        "match": true
+      },
+      {
+        "k": 50,
+        "end_date": "2022-01-06",
+        "match": true
+      },
+      {
+        "k": 120,
+        "end_date": "2022-04-25",
+        "match": true
+      },
+      {
+        "k": 300,
+        "end_date": "2023-01-18",
+        "match": true
+      },
+      {
+        "k": 605,
+        "end_date": "2024-04-25",
+        "match": true
+      },
+      {
+        "k": 900,
+        "end_date": "2025-07-15",
+        "match": true
+      },
+      {
+        "k": 1100,
+        "end_date": "2026-05-15",
+        "match": true
+      }
+    ],
+    "pass": true,
+    "note": "任意截断样本的前 k 个信号与全样本前 k 个完全一致 → 信号不依赖未来数据。"
+  },
+  "warmup_sensitivity": {
+    "bars_compared": 1210,
+    "n_days_different": 1,
+    "first_diff_dates": [
+      "2021-11-10"
+    ],
+    "n_days_on": 530,
+    "mean_exposure_window": 0.438,
+    "n_days_on_full_warmup": 531,
+    "pass": true,
+    "note": "窗口内前 10 根因动量预热被迫空仓；若用 2016 年以来的样本外历史预热，前 10 个交易日信号会不同（差异仅限起始附近）。这是「口径」问题而非未来函数，但复现主口径必须按窗口内预热执行。"
+  },
+  "engine_source": {
+    "engine_file": "D:\\Code\\quant-platform\\backend\\app\\services\\backtest\\engine.py",
+    "patterns": {
+      "signal_lag_one_bar": {
+        "pattern": "positions.iloc[index - 1] if index > 0 else 0.0",
+        "lines": [
+          327
+        ],
+        "present": true
+      },
+      "open_price_fill": {
+        "pattern": "open_price = float(row.get(\"open\", 0.0) or 0.0)",
+        "lines": [
+          322
+        ],
+        "present": true
+      },
+      "buy_fill_with_slip": {
+        "pattern": "fill = self._round_price(open_price * (1 + direction * slip), spec.tick_size)",
+        "lines": [
+          551
+        ],
+        "present": true
+      },
+      "sell_fill_with_slip": {
+        "pattern": "fill = self._round_price(market_price * (1 + side * slip), spec.tick_size)",
+        "lines": [
+          608
+        ],
+        "present": true
+      },
+      "t_plus_one": {
+        "pattern": "and trade_date <= position.entry_date",
+        "lines": [
+          601
+        ],
+        "present": true
+      },
+      "equity_mark_to_close": {
+        "pattern": "return cash + position.quantity * close_price",
+        "lines": [
+          654
+        ],
+        "present": true
+      }
+    },
+    "pass": true,
+    "note": "DomesticEventEngine 第 index 根的目标仓位取 signals.iloc[index-1]，平/开仓价取该根 open（含滑点与 tick 取整），净值用该根 close 盯市 → 信号 t 根收盘生成、t+1 根开盘成交，无未来函数。"
+  },
+  "trade_audit_independent": {
+    "n_trades": 56,
+    "n_violations": 0,
+    "violations": [],
+    "sample_rows": [
+      {
+        "open_date": "2021-11-12",
+        "close_date": "2021-12-07",
+        "signal_date_entry": "2021-11-11",
+        "signal_date_exit": "2021-12-06",
+        "entry_signal_transition": true,
+        "exit_signal_transition": true,
+        "fill_equals_open_plus_slip": true,
+        "exit_fill_equals_open_minus_slip": true,
+        "entry_in_bar_range": true,
+        "exit_in_bar_range": true,
+        "holding_bars_equals_index_diff": true,
+        "next_bar_open": true
+      },
+      {
+        "open_date": "2021-12-13",
+        "close_date": "2021-12-14",
+        "signal_date_entry": "2021-12-10",
+        "signal_date_exit": "2021-12-13",
+        "entry_signal_transition": true,
+        "exit_signal_transition": true,
+        "fill_equals_open_plus_slip": true,
+        "exit_fill_equals_open_minus_slip": true,
+        "entry_in_bar_range": true,
+        "exit_in_bar_range": true,
+        "holding_bars_equals_index_diff": true,
+        "next_bar_open": true
+      },
+      {
+        "open_date": "2021-12-22",
+        "close_date": "2021-12-24",
+        "signal_date_entry": "2021-12-21",
+        "signal_date_exit": "2021-12-23",
+        "entry_signal_transition": true,
+        "exit_signal_transition": true,
+        "fill_equals_open_plus_slip": true,
+        "exit_fill_equals_open_minus_slip": true,
+        "entry_in_bar_range": true,
+        "exit_in_bar_range": true,
+        "holding_bars_equals_index_diff": true,
+        "next_bar_open": true
+      },
+      {
+        "open_date": "2022-01-04",
+        "close_date": "2022-01-06",
+        "signal_date_entry": "2021-12-31",
+        "signal_date_exit": "2022-01-05",
+        "entry_signal_transition": true,
+        "exit_signal_transition": true,
+        "fill_equals_open_plus_slip": true,
+        "exit_fill_equals_open_minus_slip": true,
+        "entry_in_bar_range": true,
+        "exit_in_bar_range": true,
+        "holding_bars_equals_index_diff": true,
+        "next_bar_open": true
+      },
+      {
+        "open_date": "2022-02-18",
+        "close_date": "2022-03-08",
+        "signal_date_entry": "2022-02-17",
+        "signal_date_exit": "2022-03-07",
+        "entry_signal_transition": true,
+        "exit_signal_transition": true,
+        "fill_equals_open_plus_slip": true,
+        "exit_fill_equals_open_minus_slip": true,
+        "entry_in_bar_range": true,
+        "exit_in_bar_range": true,
+        "holding_bars_equals_index_diff": true,
+        "next_bar_open": true
+      }
+    ],
+    "pass": true,
+    "note": "全部成交日都是信号日的下一根 K 线，成交价 = 当日开盘价 ± 1bp 滑点（tick 取整），且在当日高低区间内。"
+  },
+  "trade_audit_platform_csv": {
+    "n_trades_csv": 56,
+    "n_violations": 0,
+    "violations": [],
+    "pass": true
+  },
+  "pass": true,
+  "issues": [
+    "窗口内前 10 根因动量预热空仓（口径问题，非未来函数）；用样本外历史预热会改变起始几笔交易。"
+  ]
+}

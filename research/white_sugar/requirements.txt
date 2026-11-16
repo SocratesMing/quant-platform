@@ -1,0 +1,14 @@
+# 豆粕（M）多模型日频信号系统
+#
+# 环境要求：Python 3.11+（推荐 3.12，Windows）
+# 安装：pip install -r requirements.txt
+numpy>=1.26
+pandas>=2.2
+scikit-learn>=1.4
+xgboost>=2.0
+torch>=2.2          # LSTM 模型（CPU 即可）
+matplotlib>=3.8
+openpyxl>=3.1
+PyYAML>=6.0
+akshare>=1.16       # 行情刷新
+pytest>=8.0         # 测试

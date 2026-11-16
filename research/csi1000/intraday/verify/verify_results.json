@@ -1,0 +1,170 @@
+{
+  "task": "task-6 independent audit: CSI1000ETF intraday 3-slot signals",
+  "auditor": "intraday-verifier",
+  "date": "2026-11-07",
+  "verdicts": {
+    "data_time_alignment": "PASS",
+    "lookahead_free": "PASS",
+    "t_plus_one_and_execution_price": "PASS",
+    "independent_recompute": "PASS (diff 1e-15)",
+    "accuracy_statistics": "PARTIAL (reproduced exactly; baseline/horizon/multiplicity issues)",
+    "significance_vs_random": "FAIL",
+    "overall": "Numbers reproducible; no lookahead/T+1 bug; but no statistically significant after-cost alpha -> do not deploy"
+  },
+  "data_audit": {
+    "512100": {
+      "raw_5m_rows": 23712,
+      "decision_days": 494,
+      "bars_per_day": {"48": 494},
+      "rebuild_vs_decision_points_max_abs_diff": {
+        "open_0930": 0.0, "price_1130": 0.0, "open_1300": 0.0, "price_1455": 0.0,
+        "close_1500": 0.0, "vol_5m_sum": 0.0, "amount_5m_sum": 0.0, "bars": 0.0
+      },
+      "missing_bars_1130_1305_1455": 0,
+      "duplicate_timestamps": 0,
+      "vs_v1_daily_overlap": {"n": 486, "open_max_abs_diff": 0.0, "close_max_abs_diff": 0.0, "end": "2026-10-27"},
+      "decision_days_not_in_v1": 8,
+      "price_1455_barclose_vs_1500bar_open_max_abs_diff": 0.003,
+      "price_1455_semantics": "14:55 bar close (bar 14:50-14:55, observable at 14:55)"
+    },
+    "159845": {
+      "raw_5m_rows": 24000, "decision_days": 500, "bars_per_day": {"48": 500},
+      "rebuild_vs_decision_points_max_abs_diff": 0.0,
+      "vs_v1_daily_overlap": {"n": 500, "open_max_abs_diff": 0.0, "close_max_abs_diff": 0.0}
+    }
+  },
+  "independent_recompute": {
+    "engine": "own state machine (tier FIFO ledger) + own T+1 fill engine, position 95%, lot 100, commission 0.03% min 5, slip 1bp, no stamp duty",
+    "rows": [
+      {"variant": "three_slot_all", "report_annual": 0.021327, "my_annual": 0.021327, "diff_pp": 0.0,
+       "report_dd": -0.126286, "my_dd": -0.126286, "report_trades": 122, "my_trades": 122,
+       "report_avg_pos": 0.423352, "my_avg_pos": 0.423352},
+      {"variant": "only_0930", "report_annual": 0.020886, "my_annual": 0.020886, "diff_pp": 0.0,
+       "report_dd": -0.042571, "my_dd": -0.042571, "report_trades": 46, "my_trades": 46,
+       "report_avg_pos": 0.164198, "my_avg_pos": 0.164198},
+      {"variant": "only_1130", "report_annual": 0.084014, "my_annual": 0.084014, "diff_pp": 0.0,
+       "report_dd": -0.087394, "my_dd": -0.087394, "report_trades": 85, "my_trades": 85,
+       "report_avg_pos": 0.410755, "my_avg_pos": 0.410755},
+      {"variant": "only_1455", "report_annual": 0.058659, "my_annual": 0.058659, "diff_pp": 0.0,
+       "report_dd": -0.105232, "my_dd": -0.105232, "report_trades": 93, "my_trades": 93,
+       "report_avg_pos": 0.389669, "my_avg_pos": 0.389669},
+      {"variant": "v1_daily", "report_annual": 0.088988, "my_annual": 0.088988, "diff_pp": 0.0,
+       "report_dd": -0.122527, "my_dd": -0.122527, "report_trades": 49, "my_trades": 49,
+       "report_avg_pos": 0.997976, "my_avg_pos": 0.477932,
+       "note": "avg_position in report is a bug: (eq.diff().abs()>=0).mean()=(n-1)/n; true avg exposure 47.8%"}
+    ],
+    "accuracy_cells_compared": 48,
+    "accuracy_cells_with_same_n": 48,
+    "accuracy_max_abs_diff_pp": 0.0
+  },
+  "lookahead_tests": {
+    "prefix_truncation": {
+      "method": "run researcher run_signal_state on panel truncated to first K days; compare signals on common dates with full-sample run",
+      "results": {
+        "cut_120": {"action_identical": true, "level_identical": true, "max_abs_mom10_diff": 0.0, "max_abs_ma20_diff": 0.0},
+        "cut_250": {"action_identical": true, "level_identical": true, "max_abs_mom10_diff": 0.0, "max_abs_ma20_diff": 0.0},
+        "cut_400": {"action_identical": true, "level_identical": true, "max_abs_mom10_diff": 0.0, "max_abs_ma20_diff": 0.0}
+      },
+      "verdict": "PASS"
+    },
+    "code_review": {
+      "0930_signal_inputs": ["open_0930[t]", "close[t-1]", "close[t-10]", "close[t-19:t-1]"],
+      "1130_signal_inputs": ["price_1130[t]", "past closes only"],
+      "1455_signal_inputs": ["price_1455[t]", "past closes only"],
+      "execution_only_prices": {"1130": "open_1300", "1455": "close_1500"},
+      "full_sample_rolling_stats": "none",
+      "verdict": "PASS"
+    }
+  },
+  "t_plus_one_audit": {
+    "log_rows": 1482,
+    "violations": 0,
+    "t1_blocked_exits_logged_as_wait": 14,
+    "exec_price_mismatches": 0,
+    "state_machine_mismatches_vs_independent": 0,
+    "verdict": "PASS",
+    "spot_check_examples": [
+      {"date": "2024-11-18", "slot": "0930", "action": "open", "signal_price": 2.495, "exec_price": 2.495, "ret_to_next_slot": -0.00842},
+      {"date": "2024-12-02", "slot": "1455", "action": "add", "signal_price": 2.564, "exec_price": 2.564, "ret_to_next_slot": 0.00039},
+      {"date": "2024-12-06", "slot": "1130", "action": "open", "signal_price": 2.588, "exec_price": 2.585, "ret_to_next_slot": -0.00309},
+      {"date": "2025-01-22", "slot": "0930", "action": "close", "signal_price": 2.354, "exec_price": 2.354, "ret_to_next_slot": -0.0051},
+      {"date": "2025-02-06", "slot": "1130", "action": "open", "signal_price": 2.397, "exec_price": 2.397, "ret_to_next_slot": 0.01001},
+      {"date": "2026-03-03", "slot": "1455", "action": "close", "signal_price": 3.258, "exec_price": 3.268, "ret_to_next_slot": -0.00706}
+    ]
+  },
+  "accuracy_audit": {
+    "wilson_formula": "correct",
+    "cells_reproduced": "48/48 (n and hit_rate identical)",
+    "issues": [
+      "base_hit_rate for close(平仓) is P(up) not P(down); correct baseline is 1-base_hit (e.g. 0930 next_close 43.0% not 57.0%)",
+      "14:55 today_close horizon is only 14:55->15:00 (~5 min, execution drift); avg +0.012%, hit 29% (n=24) is not evidence of chasing highs - use next_close instead",
+      "no multiple-testing correction across ~48 cells",
+      "small n: 1130 open 28, 1130 close 12, 1455 close 9"
+    ],
+    "key_cell_binomial_tests": [
+      {"slot": "1130", "action": "open", "horizon": "next_close", "n": 28, "hits": 19, "hit_rate": 0.6786, "base_hit": 0.5416, "p_vs_base": 0.1019, "avg_return": 0.00514, "base_avg": 0.00053},
+      {"slot": "1130", "action": "open", "horizon": "next_slot", "n": 28, "hits": 16, "hit_rate": 0.5714, "base_hit": 0.5081, "p_vs_base": 0.3158},
+      {"slot": "0930", "action": "close", "horizon": "next_close", "n": 17, "hits": 6, "hit_rate": 0.3529, "base_down": 0.4300, "p_vs_base": 0.3501, "avg_return": 0.00830, "base_avg": 0.00197},
+      {"slot": "0930", "action": "close", "horizon": "today_close", "n": 18, "hits": 5, "hit_rate": 0.2778, "p_vs_base": 0.1649},
+      {"slot": "1455", "action": "add", "horizon": "today_close", "n": 24, "hits": 7, "hit_rate": 0.2917, "p_vs_base": 0.9814},
+      {"slot": "1130", "action": "add", "horizon": "d5", "n": 20, "hits": 9, "hit_rate": 0.45, "p_vs_base": 0.8397}
+    ]
+  },
+  "random_action_null": {
+    "method": "800 simulations; each decision point draws action from observed marginal action frequency, same state machine / T+1 / costs",
+    "three_slot_all": {"random_mean": 0.00668, "p5": -0.09006, "p50": 0.00570, "p95": 0.10760, "observed_annual": 0.02133, "p_value_random_ge_observed": 0.3863},
+    "only_1130": {"random_mean": 0.00652, "p5": -0.09061, "p50": 0.00793, "p95": 0.10251, "observed_annual": 0.08401, "p_value_random_ge_observed": 0.0838}
+  },
+  "robustness_independent": {
+    "halves": {"all3_first_half": -0.0351, "all3_second_half": 0.0978, "only1130_first_half": 0.0750, "only1130_second_half": 0.1122},
+    "cross_159845": {
+      "three_slot_all": {"annual": 0.0807, "dd": -0.1081, "trades": 111, "avg_pos": 0.434, "report_annual": 0.080746},
+      "only_0930": {"annual": 0.0329, "dd": -0.0451, "trades": 44, "avg_pos": 0.181},
+      "only_1130": {"annual": 0.0981, "dd": -0.0972, "trades": 82, "avg_pos": 0.424},
+      "only_1455": {"annual": 0.0993, "dd": -0.0952, "trades": 86, "avg_pos": 0.401}
+    }
+  },
+  "bugs_found": [
+    {
+      "location": "research/csi1000/intraday/research/intraday_backtest.py:370 (v1_daily_benchmark)",
+      "issue": "avg_position = ((eq.diff().abs() >= 0).mean()) = (n-1)/n = 99.8%, an artifact; true average exposure is 47.8%",
+      "impact": "does not change v1 annual (+8.90% reproduced exactly); only misleads exposure comparison in report table"
+    },
+    {
+      "location": "research/csi1000/intraday/research/intraday_backtest.py:451-463 (long_sample_open_only add branch)",
+      "issue": "add condition omits 'P > open_0930'; at the 09:30 slot P == open so the pre-registered rule can never add, but this 5y approximation allows adds -> different strategy",
+      "impact": "reported 5y open-only +6.67% / -12.95% / 139 trades; with adds disabled (faithful 09:30 rule) it is +3.25% / -5.95% / 100 trades. The +6.67% figure is not comparable to the 2y 09:30 result (+2.09%)."
+    },
+    {
+      "location": "report.md section 2 / signal_accuracy.csv",
+      "issue": "for 平仓, base_hit_rate column reports P(up) instead of P(down)=1-P(up)",
+      "impact": "readers overestimate close-signal edge; e.g. 09:30 next_close baseline should be 43.0%, not 57.0%"
+    },
+    {
+      "location": "report.md section 0",
+      "issue": "trade_count = fills (buy+sell); v1 comparison uses platform 56 round-trips vs here 49 fills - inconsistent definition",
+      "impact": "minor comparability issue"
+    },
+    {
+      "location": "report.md conclusion 2/4",
+      "issue": "'only 11:30 has verifiable increment' is an in-sample selection over 3 slots on 494 days; no cross-instrument confirmation of the 11:30-only claim (159845 14:55-only = +9.93% vs 11:30-only = +9.81%)",
+      "impact": "conclusion strength overstated; random-null p=0.084 and key-cell binomial p=0.10 do not support 'verifiable'"
+    }
+  ],
+  "final_judgment": {
+    "signal_effective": false,
+    "statistically_significant_after_cost": false,
+    "three_slot_worse_than_v1": true,
+    "only_1130_claim": "directionally plausible on 512100 but not statistically verifiable and not confirmed cross-instrument; do not describe as verified",
+    "deployable": false,
+    "recommendation": "keep v1 daily strategy; at most paper-trade the 11:30 slot with small capital; fix report bugs (v1 avg position, long-sample add condition, close baseline, horizon labeling) before citing numbers"
+  },
+  "artifacts": [
+    "research/csi1000/intraday/verify/audit_data.py",
+    "research/csi1000/intraday/verify/independent_check.py",
+    "research/csi1000/intraday/verify/data_audit_results.json",
+    "research/csi1000/intraday/verify/independent_results.json",
+    "research/csi1000/intraday/verify/run_independent.log",
+    "research/csi1000/intraday/verify/verification_report.md"
+  ]
+}

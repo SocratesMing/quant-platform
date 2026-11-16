@@ -1,0 +1,83 @@
+{
+  "item": "5. 运气检验（蒙特卡洛）",
+  "strategy": {
+    "mean_exposure": 0.438,
+    "round_trips": 56,
+    "avg_holding_bars": 9.46,
+    "annual_return": 0.103196,
+    "max_drawdown": -0.123989
+  },
+  "n_sim": 2000,
+  "seed": 20261028,
+  "nulls": {
+    "markov": {
+      "n_sim": 2000,
+      "null_mean": -0.016407,
+      "null_median": -0.017674,
+      "null_std": 0.057125,
+      "null_p05": -0.106543,
+      "null_p95": 0.081787,
+      "null_max": 0.175302,
+      "prob_null_above_5pct": 0.1215,
+      "n_null_ge_strategy": 53,
+      "p_value": 0.02699,
+      "percentile_of_strategy": 97.35,
+      "strategy_annual_return": 0.103196,
+      "note": "p 值 = (随机序列年化 >= 策略年化的次数 + 1) / (N + 1)，单边检验。",
+      "sample_trades_first_sim": {
+        "null": "markov",
+        "annual_return": -0.057536,
+        "max_drawdown": -0.354809,
+        "trades": 52,
+        "mean_exposure": 0.5504
+      }
+    },
+    "block_permutation": {
+      "n_sim": 2000,
+      "null_mean": -0.013836,
+      "null_median": -0.015726,
+      "null_std": 0.057716,
+      "null_p05": -0.107711,
+      "null_p95": 0.084023,
+      "null_max": 0.194335,
+      "prob_null_above_5pct": 0.13,
+      "n_null_ge_strategy": 48,
+      "p_value": 0.02449,
+      "percentile_of_strategy": 97.6,
+      "strategy_annual_return": 0.103196,
+      "note": "p 值 = (随机序列年化 >= 策略年化的次数 + 1) / (N + 1)，单边检验。"
+    },
+    "bernoulli": {
+      "n_sim": 2000,
+      "null_mean": -0.043509,
+      "null_median": -0.044844,
+      "null_std": 0.053452,
+      "null_p05": -0.129345,
+      "null_p95": 0.049608,
+      "null_max": 0.161275,
+      "prob_null_above_5pct": 0.05,
+      "n_null_ge_strategy": 6,
+      "p_value": 0.0035,
+      "percentile_of_strategy": 99.7,
+      "strategy_annual_return": 0.103196,
+      "note": "p 值 = (随机序列年化 >= 策略年化的次数 + 1) / (N + 1)，单边检验。",
+      "expected_trades_note": "伯努利序列的交易笔数约为策略的 4~5 倍，成本更高，仅作敏感性参考。"
+    }
+  },
+  "timing_edge": {
+    "n_in_position_days": 530,
+    "n_out_days": 679,
+    "mean_fwd_ret_in_position_bp": 14.151,
+    "mean_fwd_ret_out_of_position_bp": -10.344,
+    "difference_bp": 24.495,
+    "t_stat": 2.702,
+    "hit_rate_in_position": 0.5491,
+    "hit_rate_out_of_position": 0.4948,
+    "pass": true,
+    "note": "持仓日次日平均收益显著高于空仓日 → 10 日动量在本样本内确有择时信息；t 值可视为「边际是否显著」的粗略参考（日收益自相关会高估显著性）。"
+  },
+  "pass": true,
+  "issues": [
+    "蒙特卡洛零假设只保留「平均仓位 + 交易笔数」，不保留动量信号自相关，p 值应理解为「随机择时能否碰到同等年化」，不是严格的显著性检验。"
+  ]
+}

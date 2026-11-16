@@ -1,0 +1,306 @@
+{
+  "512100": {
+    "raw_rows": 23712,
+    "raw_start": "2024-10-25 09:35:00",
+    "raw_end": "2026-11-06 15:00:00",
+    "decision_rows": 494,
+    "decision_start": "2024-10-25",
+    "decision_end": "2026-11-06",
+    "n_unique_days_raw": 494,
+    "n_unique_days_dec": 494,
+    "bars_per_day_counts": {
+      "48": 494
+    },
+    "first_bar_labels": [
+      "09:35",
+      "09:40",
+      "09:45"
+    ],
+    "morning_bar_count": 24,
+    "afternoon_bar_count": 24,
+    "missing_1130_bars": 0,
+    "missing_1305_bars": 0,
+    "missing_1455_bars": 0,
+    "dup_raw_timestamps": 0,
+    "raw_days_not_in_dec": 0,
+    "dec_days_not_in_raw": 0,
+    "price1455_barclose_vs_nextopen_maxdiff": 0.0030000000000001137,
+    "cmp": [
+      {
+        "col": "open_0930",
+        "n": 494,
+        "max_abs_diff": 0.0,
+        "n_diff_gt_tol": 0,
+        "first_diff_dates": []
+      },
+      {
+        "col": "price_1130",
+        "n": 494,
+        "max_abs_diff": 0.0,
+        "n_diff_gt_tol": 0,
+        "first_diff_dates": []
+      },
+      {
+        "col": "open_1300",
+        "n": 494,
+        "max_abs_diff": 0.0,
+        "n_diff_gt_tol": 0,
+        "first_diff_dates": []
+      },
+      {
+        "col": "price_1455",
+        "n": 494,
+        "max_abs_diff": 0.0,
+        "n_diff_gt_tol": 0,
+        "first_diff_dates": []
+      },
+      {
+        "col": "close_1500",
+        "n": 494,
+        "max_abs_diff": 0.0,
+        "n_diff_gt_tol": 0,
+        "first_diff_dates": []
+      },
+      {
+        "col": "vol_5m_sum",
+        "n": 494,
+        "max_abs_diff": 0.0,
+        "n_diff_gt_tol": 0,
+        "first_diff_dates": []
+      },
+      {
+        "col": "amount_5m_sum",
+        "n": 494,
+        "max_abs_diff": 0.0,
+        "n_diff_gt_tol": 0,
+        "first_diff_dates": []
+      },
+      {
+        "col": "bars",
+        "n": 494,
+        "max_abs_diff": 0.0,
+        "n_diff_gt_tol": 0,
+        "first_diff_dates": []
+      }
+    ],
+    "intraday_gap_stats": {
+      "abs(price_1130-open_1300)_median": 0.0009999999999998899,
+      "abs(price_1455-close_1500)_median": 0.001000000000000334
+    },
+    "vs_v1_daily": {
+      "n_overlap": 486,
+      "open_max_abs_diff": 0.0,
+      "close_max_abs_diff": 0.0,
+      "n_open_diff_gt_1e-6": 0,
+      "n_close_diff_gt_1e-6": 0,
+      "overlap_start": "2024-10-25",
+      "overlap_end": "2026-10-27",
+      "dec_days_not_in_v1": 8
+    },
+    "sanity": {
+      "any_nonpositive_price": false,
+      "max_intraday_abs_move_pct": 6.4984445212582065
+    }
+  },
+  "159845": {
+    "raw_rows": 24000,
+    "raw_start": "2024-10-17 09:35:00",
+    "raw_end": "2026-11-06 15:00:00",
+    "decision_rows": 500,
+    "decision_start": "2024-10-17",
+    "decision_end": "2026-11-06",
+    "n_unique_days_raw": 500,
+    "n_unique_days_dec": 500,
+    "bars_per_day_counts": {
+      "48": 500
+    },
+    "first_bar_labels": [
+      "09:35",
+      "09:40",
+      "09:45"
+    ],
+    "morning_bar_count": 24,
+    "afternoon_bar_count": 24,
+    "missing_1130_bars": 0,
+    "missing_1305_bars": 0,
+    "missing_1455_bars": 0,
+    "dup_raw_timestamps": 0,
+    "raw_days_not_in_dec": 0,
+    "dec_days_not_in_raw": 0,
+    "price1455_barclose_vs_nextopen_maxdiff": 0.0050000000000003375,
+    "cmp": [
+      {
+        "col": "open_0930",
+        "n": 500,
+        "max_abs_diff": 0.0,
+        "n_diff_gt_tol": 0,
+        "first_diff_dates": []
+      },
+      {
+        "col": "price_1130",
+        "n": 500,
+        "max_abs_diff": 0.0,
+        "n_diff_gt_tol": 0,
+        "first_diff_dates": []
+      },
+      {
+        "col": "open_1300",
+        "n": 500,
+        "max_abs_diff": 0.0,
+        "n_diff_gt_tol": 0,
+        "first_diff_dates": []
+      },
+      {
+        "col": "price_1455",
+        "n": 500,
+        "max_abs_diff": 0.0,
+        "n_diff_gt_tol": 0,
+        "first_diff_dates": []
+      },
+      {
+        "col": "close_1500",
+        "n": 500,
+        "max_abs_diff": 0.0,
+        "n_diff_gt_tol": 0,
+        "first_diff_dates": []
+      },
+      {
+        "col": "vol_5m_sum",
+        "n": 500,
+        "max_abs_diff": 0.0,
+        "n_diff_gt_tol": 0,
+        "first_diff_dates": []
+      },
+      {
+        "col": "amount_5m_sum",
+        "n": 500,
+        "max_abs_diff": 5.960464477539063e-08,
+        "n_diff_gt_tol": 0,
+        "first_diff_dates": []
+      },
+      {
+        "col": "bars",
+        "n": 500,
+        "max_abs_diff": 0.0,
+        "n_diff_gt_tol": 0,
+        "first_diff_dates": []
+      }
+    ],
+    "intraday_gap_stats": {
+      "abs(price_1130-open_1300)_median": 0.0009999999999998899,
+      "abs(price_1455-close_1500)_median": 0.0019999999999997797
+    },
+    "vs_v1_daily": {
+      "n_overlap": 500,
+      "open_max_abs_diff": 0.0,
+      "close_max_abs_diff": 0.0,
+      "n_open_diff_gt_1e-6": 0,
+      "n_close_diff_gt_1e-6": 0,
+      "overlap_start": "2024-10-17",
+      "overlap_end": "2026-11-06"
+    },
+    "sanity": {
+      "any_nonpositive_price": false,
+      "max_intraday_abs_move_pct": 6.060606060606055
+    }
+  },
+  "000852": {
+    "raw_rows": 24000,
+    "raw_start": "2024-10-17 09:35:00",
+    "raw_end": "2026-11-06 15:00:00",
+    "decision_rows": 500,
+    "decision_start": "2024-10-17",
+    "decision_end": "2026-11-06",
+    "n_unique_days_raw": 500,
+    "n_unique_days_dec": 500,
+    "bars_per_day_counts": {
+      "48": 500
+    },
+    "first_bar_labels": [
+      "09:35",
+      "09:40",
+      "09:45"
+    ],
+    "morning_bar_count": 24,
+    "afternoon_bar_count": 24,
+    "missing_1130_bars": 0,
+    "missing_1305_bars": 0,
+    "missing_1455_bars": 0,
+    "dup_raw_timestamps": 0,
+    "raw_days_not_in_dec": 0,
+    "dec_days_not_in_raw": 0,
+    "price1455_barclose_vs_nextopen_maxdiff": 1.410200000000259,
+    "cmp": [
+      {
+        "col": "open_0930",
+        "n": 500,
+        "max_abs_diff": 0.0,
+        "n_diff_gt_tol": 0,
+        "first_diff_dates": []
+      },
+      {
+        "col": "price_1130",
+        "n": 500,
+        "max_abs_diff": 0.0,
+        "n_diff_gt_tol": 0,
+        "first_diff_dates": []
+      },
+      {
+        "col": "open_1300",
+        "n": 500,
+        "max_abs_diff": 0.0,
+        "n_diff_gt_tol": 0,
+        "first_diff_dates": []
+      },
+      {
+        "col": "price_1455",
+        "n": 500,
+        "max_abs_diff": 0.0,
+        "n_diff_gt_tol": 0,
+        "first_diff_dates": []
+      },
+      {
+        "col": "close_1500",
+        "n": 500,
+        "max_abs_diff": 0.0,
+        "n_diff_gt_tol": 0,
+        "first_diff_dates": []
+      },
+      {
+        "col": "vol_5m_sum",
+        "n": 500,
+        "max_abs_diff": 0.0,
+        "n_diff_gt_tol": 0,
+        "first_diff_dates": []
+      },
+      {
+        "col": "amount_5m_sum",
+        "n": 500,
+        "max_abs_diff": 0.0,
+        "n_diff_gt_tol": 0,
+        "first_diff_dates": []
+      },
+      {
+        "col": "bars",
+        "n": 500,
+        "max_abs_diff": 0.0,
+        "n_diff_gt_tol": 0,
+        "first_diff_dates": []
+      }
+    ],
+    "intraday_gap_stats": {
+      "abs(price_1130-open_1300)_median": 1.0800500000000284,
+      "abs(price_1455-close_1500)_median": 2.370100000000093
+    },
+    "sanity": {
+      "any_nonpositive_price": false,
+      "max_intraday_abs_move_pct": 6.018277064732147
+    }
+  },
+  "calendar_512100": {
+    "v1_trading_days_in_window": 486,
+    "decision_days": 494,
+    "v1_days_missing_in_decision": 0,
+    "decision_days_not_in_v1": 8
+  }
+}

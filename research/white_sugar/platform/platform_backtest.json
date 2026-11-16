@@ -1,0 +1,121 @@
+{
+  "case": "white_sugar",
+  "strategy_name": "白糖多模型综合信号 · SR-ENSEMBLE",
+  "strategy_id": 25,
+  "run_id": 50,
+  "generated_at": "2026-11-07T19:23:22",
+  "strategy": {
+    "source": "research/white_sugar/platform/strategy_white_sugar_ensemble.py",
+    "code_bytes": 7783,
+    "params": {
+      "enter_threshold": 0.2,
+      "adx_max": 30.0,
+      "boll_n": 15,
+      "boll_k": 2.0,
+      "rsi_low": 45.0,
+      "rsi_high": 60.0
+    },
+    "tags": [
+      "期货",
+      "白糖",
+      "多模型",
+      "综合信号"
+    ],
+    "description": "白糖（SR）规则多模型综合信号：按 IS 夏普筛选后仅震荡模型入选（布林 15/2.0 + RSI14 均值回归，ADX<30 才启用），|得分|≥0.20 才给目标仓位；多空双向。源码来自 research/white_sugar，回测区间 2019-09-02 ~ 2026-11-06。",
+    "workspace": {
+      "dir": "D:\\Code\\quant-platform\\backend\\data\\strategies\\25-白糖多模型综合信号 · SR-ENSEMBLE",
+      "files": [
+        "README.md",
+        "backtests/run-48.json",
+        "logs/run-48.log",
+        "meta.json",
+        "strategy.py",
+        "versions/v1.json",
+        "versions/v1.py"
+      ],
+      "backtests_artifact": "backtests/run-50.json",
+      "logs_artifact": "logs/run-50.log"
+    }
+  },
+  "market_data": {
+    "store": null,
+    "research_csv": "research/white_sugar/data/raw/SR_continuous.csv",
+    "adjust": "ratio（后复权主连，研究口径）"
+  },
+  "platform": {
+    "entry": "app.services.backtest.runner.execute + BacktestSpec",
+    "engine": "domestic",
+    "status": "success",
+    "spec": {
+      "market": "futures",
+      "symbol": "SR0",
+      "period": "1d",
+      "start": "2019-09-02",
+      "end": "2026-11-06",
+      "initial_capital": 100000.0,
+      "position_pct": 0.1,
+      "allow_short": true,
+      "contract_multiplier": 10.0,
+      "margin_rate": 0.09,
+      "commission_per_lot": 3.0,
+      "slippage_bps": 1.0,
+      "persist": true
+    },
+    "metrics": {
+      "annual_return": 0.048377,
+      "max_drawdown": -0.061868,
+      "sharpe_ratio": 0.5463,
+      "total_return": 0.38544,
+      "final_equity": 138544.0,
+      "trade_count": 83,
+      "win_rate": 0.6265,
+      "profit_factor": 1.7861
+    },
+    "bars": 1739,
+    "first_bar": "2019-09-02T00:00",
+    "last_bar": "2026-11-06T00:00",
+    "trades": 83,
+    "logs": [
+      "行情源：local:parquet（1739 根 1d K 线，2019-09-02T00:00 → 2026-11-06T00:00）",
+      "国内规则引擎：CN_FUTURES · 乘数 10 · 保证金率 9.0% · 手数 1",
+      "完成 1739 根 K 线，成交 83 笔，费用 996.00"
+    ],
+    "error": null,
+    "duration_ms": 112.16
+  },
+  "research_baseline": {
+    "source": "research/white_sugar/output/backtest/metrics.json",
+    "sizing": "1 手 / 5 万本金，1 吨乘数 10（研究口径）",
+    "metrics": {
+      "ann": 0.05159662927829922,
+      "mdd": -0.06066476237843321,
+      "sharpe": 1.0047063882107292,
+      "calmar": 0.8505205865051277,
+      "win_rate": 0.6265060240963856,
+      "profit_factor": 1.8771,
+      "trades": 83
+    }
+  },
+  "signal_reproduction": {
+    "checked_bars": 1802,
+    "mismatch_bars": 0,
+    "identical": true,
+    "params": {
+      "enter_threshold": 0.2,
+      "adx_max": 30.0,
+      "boll_n": 15,
+      "boll_k": 2.0,
+      "rsi_low": 45.0,
+      "rsi_high": 60.0
+    }
+  },
+  "platform_strategies_listed": {
+    "total": 0,
+    "items": []
+  },
+  "notes": [
+    "平台回测仓位按 position_pct/margin_rate 折算手数（约 0.6~1.1 倍名义敞口），与研究项目「固定 1 手 / 5 万本金」的绝对收益不可直接比较，方向与净值形态应一致。",
+    "平台行情库写入的是研究项目的比率后复权主连（最近一段为真实价格，历史段按换月比率缩放）；同一品种若被其它策略复用需注意复权口径。",
+    "平台策略沙箱只允许 numpy/pandas/math，故 4 个 ML 模型（sklearn/torch）未上平台，仍在研究端输出观察信号。"
+  ]
+}

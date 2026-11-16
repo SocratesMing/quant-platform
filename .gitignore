@@ -1,0 +1,51 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# 运行时数据
+backend/data/
+*.db
+*.sqlite3
+*.db-shm
+*.db-wal
+
+# 产物 / 报告 / 导出
+output/
+reports/
+*.parquet
+*.xlsx
+*.binarypb
+
+# 研究脚本产出的大体量数据（保留脚本与说明）
+research/**/*.csv
+research/**/*.png
+research/**/*.html
+research/**/*.mjs
+
+# 本地加密配置（含 API Key 密文与主密钥），严禁提交
+backend/data/settings.json
+backend/data/.settings.key
+
+# Node
+node_modules/
+dist/
+.vite/
+*.local
+
+# 编辑器 / 系统
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# 日志
+*.log
+logs/
+
+# 误生成的空文件
+backend/4.5

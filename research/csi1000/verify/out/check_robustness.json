@@ -1,0 +1,646 @@
+{
+  "item": "4. 稳健性",
+  "main_window_recheck": {
+    "annual_return": 0.103196,
+    "bars": 1210
+  },
+  "alt_windows": {
+    "windows": [
+      {
+        "window": "2019-10-08~2024-10-08",
+        "bars": 1212,
+        "annual_return": 0.053072,
+        "max_drawdown": -0.243839,
+        "sharpe": 0.2795,
+        "trades": 60,
+        "buy_hold_annual": 0.066956,
+        "buy_hold_mdd": -0.446502,
+        "excess_annual_pp": -1.39
+      },
+      {
+        "window": "2020-10-09~2025-10-09",
+        "bars": 1212,
+        "annual_return": 0.056342,
+        "max_drawdown": -0.152439,
+        "sharpe": 0.31,
+        "trades": 59,
+        "buy_hold_annual": 0.035206,
+        "buy_hold_mdd": -0.441101,
+        "excess_annual_pp": 2.11
+      },
+      {
+        "window": "2021-04-01~2026-04-01",
+        "bars": 1210,
+        "annual_return": 0.090769,
+        "max_drawdown": -0.123995,
+        "sharpe": 0.5248,
+        "trades": 58,
+        "buy_hold_annual": 0.045898,
+        "buy_hold_mdd": -0.441898,
+        "excess_annual_pp": 4.49
+      },
+      {
+        "window": "2022-10-10~2026-10-27",
+        "bars": 982,
+        "annual_return": 0.11108,
+        "max_drawdown": -0.123997,
+        "sharpe": 0.6335,
+        "trades": 46,
+        "buy_hold_annual": 0.021476,
+        "buy_hold_mdd": -0.367211,
+        "excess_annual_pp": 8.96
+      }
+    ],
+    "min_annual": 0.053072,
+    "max_annual": 0.11108,
+    "median_annual": 0.0735555,
+    "n_windows_above_5pct": 4,
+    "note": "包含 2019/2020 起点的窗口受「折算前 ETF 相对指数超额 +16pp」影响，年化偏高约 2~3pp；2022-10 起的窗口完全落在折算后，是最干净的口径外推样本。"
+  },
+  "halves": {
+    "前2.5年": {
+      "range": [
+        "2021-10-28",
+        "2024-04-25"
+      ],
+      "bars": 605,
+      "annual_return": 0.043061,
+      "max_drawdown": -0.106992,
+      "sharpe": 0.2512,
+      "trades": 25,
+      "buy_hold_annual": -0.113425,
+      "buy_hold_mdd": -0.439055
+    },
+    "后2.5年": {
+      "range": [
+        "2024-04-26",
+        "2026-10-27"
+      ],
+      "bars": 605,
+      "annual_return": 0.160931,
+      "max_drawdown": -0.123998,
+      "sharpe": 0.8247,
+      "trades": 31,
+      "buy_hold_annual": 0.073259,
+      "buy_hold_mdd": -0.26578
+    }
+  },
+  "costs": {
+    "scenarios": [
+      {
+        "scenario": "主口径(1bp/0.03%/免印花税)",
+        "annual_return": 0.103196,
+        "max_drawdown": -0.123989,
+        "sharpe": 0.5988,
+        "total_commission": 38036.43,
+        "trades": 56
+      },
+      {
+        "scenario": "成本加倍(3bp/0.06%/印花税0.05%)",
+        "annual_return": 0.081265,
+        "max_drawdown": -0.149594,
+        "sharpe": 0.4638,
+        "total_commission": 102636.71,
+        "trades": 56
+      },
+      {
+        "scenario": "最保守(5bp/0.1%/印花税0.05%)",
+        "annual_return": 0.069618,
+        "max_drawdown": -0.165584,
+        "sharpe": 0.3911,
+        "total_commission": 146973.65,
+        "trades": 56
+      },
+      {
+        "scenario": "最保守+零分红(同上,数据本身不含分红)",
+        "annual_return": 0.069618,
+        "max_drawdown": -0.165584,
+        "sharpe": 0.3911,
+        "total_commission": 146973.65,
+        "trades": 56
+      }
+    ],
+    "worst_annual_return": 0.069618,
+    "worst_above_5pct": true,
+    "note": "ETF 数据本身不含分红，所以「分红=0」已被覆盖；最保守档仍是年化 >5%。"
+  },
+  "param_neighborhood": {
+    "required_grid_8_10_12_x_0.5_1_1.5_2": [
+      {
+        "lookback": 8,
+        "entry": 0.5,
+        "annual_return": 0.049289,
+        "max_drawdown": -0.1874,
+        "sharpe": 0.2602,
+        "trades": 75
+      },
+      {
+        "lookback": 8,
+        "entry": 1.0,
+        "annual_return": 0.057141,
+        "max_drawdown": -0.179557,
+        "sharpe": 0.312,
+        "trades": 67
+      },
+      {
+        "lookback": 8,
+        "entry": 1.5,
+        "annual_return": 0.084708,
+        "max_drawdown": -0.141828,
+        "sharpe": 0.4911,
+        "trades": 56
+      },
+      {
+        "lookback": 8,
+        "entry": 2.0,
+        "annual_return": 0.121556,
+        "max_drawdown": -0.123988,
+        "sharpe": 0.734,
+        "trades": 43
+      },
+      {
+        "lookback": 10,
+        "entry": 0.5,
+        "annual_return": 0.109898,
+        "max_drawdown": -0.124089,
+        "sharpe": 0.6344,
+        "trades": 65
+      },
+      {
+        "lookback": 10,
+        "entry": 1.0,
+        "annual_return": 0.103196,
+        "max_drawdown": -0.123989,
+        "sharpe": 0.5988,
+        "trades": 56
+      },
+      {
+        "lookback": 10,
+        "entry": 1.5,
+        "annual_return": 0.107889,
+        "max_drawdown": -0.12711,
+        "sharpe": 0.6322,
+        "trades": 48
+      },
+      {
+        "lookback": 10,
+        "entry": 2.0,
+        "annual_return": 0.078224,
+        "max_drawdown": -0.168385,
+        "sharpe": 0.4533,
+        "trades": 44
+      },
+      {
+        "lookback": 12,
+        "entry": 0.5,
+        "annual_return": 0.067489,
+        "max_drawdown": -0.188657,
+        "sharpe": 0.3709,
+        "trades": 62
+      },
+      {
+        "lookback": 12,
+        "entry": 1.0,
+        "annual_return": 0.082195,
+        "max_drawdown": -0.19076,
+        "sharpe": 0.4652,
+        "trades": 51
+      },
+      {
+        "lookback": 12,
+        "entry": 1.5,
+        "annual_return": 0.100952,
+        "max_drawdown": -0.123991,
+        "sharpe": 0.5871,
+        "trades": 40
+      },
+      {
+        "lookback": 12,
+        "entry": 2.0,
+        "annual_return": 0.119288,
+        "max_drawdown": -0.12399,
+        "sharpe": 0.706,
+        "trades": 33
+      }
+    ],
+    "required_grid_min": 0.049289,
+    "required_grid_median": 0.09283,
+    "required_grid_max": 0.121556,
+    "required_grid_n_above_5pct": 11,
+    "required_grid_n": 12,
+    "full_grid_7x6": [
+      {
+        "lookback": 5,
+        "entry": 0.0,
+        "annual_return": 0.024598,
+        "max_drawdown": -0.184871,
+        "sharpe": 0.1048,
+        "trades": 114
+      },
+      {
+        "lookback": 5,
+        "entry": 0.5,
+        "annual_return": -0.001149,
+        "max_drawdown": -0.215513,
+        "sharpe": -0.0679,
+        "trades": 98
+      },
+      {
+        "lookback": 5,
+        "entry": 1.0,
+        "annual_return": 0.031852,
+        "max_drawdown": -0.16959,
+        "sharpe": 0.1505,
+        "trades": 87
+      },
+      {
+        "lookback": 5,
+        "entry": 1.5,
+        "annual_return": 0.053463,
+        "max_drawdown": -0.124001,
+        "sharpe": 0.2962,
+        "trades": 71
+      },
+      {
+        "lookback": 5,
+        "entry": 2.0,
+        "annual_return": 0.052968,
+        "max_drawdown": -0.127364,
+        "sharpe": 0.2955,
+        "trades": 67
+      },
+      {
+        "lookback": 5,
+        "entry": 3.0,
+        "annual_return": 0.060648,
+        "max_drawdown": -0.158032,
+        "sharpe": 0.3574,
+        "trades": 52
+      },
+      {
+        "lookback": 8,
+        "entry": 0.0,
+        "annual_return": 0.044603,
+        "max_drawdown": -0.218394,
+        "sharpe": 0.23,
+        "trades": 87
+      },
+      {
+        "lookback": 8,
+        "entry": 0.5,
+        "annual_return": 0.049289,
+        "max_drawdown": -0.1874,
+        "sharpe": 0.2602,
+        "trades": 75
+      },
+      {
+        "lookback": 8,
+        "entry": 1.0,
+        "annual_return": 0.057141,
+        "max_drawdown": -0.179557,
+        "sharpe": 0.312,
+        "trades": 67
+      },
+      {
+        "lookback": 8,
+        "entry": 1.5,
+        "annual_return": 0.084708,
+        "max_drawdown": -0.141828,
+        "sharpe": 0.4911,
+        "trades": 56
+      },
+      {
+        "lookback": 8,
+        "entry": 2.0,
+        "annual_return": 0.121556,
+        "max_drawdown": -0.123988,
+        "sharpe": 0.734,
+        "trades": 43
+      },
+      {
+        "lookback": 8,
+        "entry": 3.0,
+        "annual_return": 0.117594,
+        "max_drawdown": -0.123988,
+        "sharpe": 0.7296,
+        "trades": 34
+      },
+      {
+        "lookback": 10,
+        "entry": 0.0,
+        "annual_return": 0.097341,
+        "max_drawdown": -0.148877,
+        "sharpe": 0.5548,
+        "trades": 76
+      },
+      {
+        "lookback": 10,
+        "entry": 0.5,
+        "annual_return": 0.109898,
+        "max_drawdown": -0.124089,
+        "sharpe": 0.6344,
+        "trades": 65
+      },
+      {
+        "lookback": 10,
+        "entry": 1.0,
+        "annual_return": 0.103196,
+        "max_drawdown": -0.123989,
+        "sharpe": 0.5988,
+        "trades": 56
+      },
+      {
+        "lookback": 10,
+        "entry": 1.5,
+        "annual_return": 0.107889,
+        "max_drawdown": -0.12711,
+        "sharpe": 0.6322,
+        "trades": 48
+      },
+      {
+        "lookback": 10,
+        "entry": 2.0,
+        "annual_return": 0.078224,
+        "max_drawdown": -0.168385,
+        "sharpe": 0.4533,
+        "trades": 44
+      },
+      {
+        "lookback": 10,
+        "entry": 3.0,
+        "annual_return": 0.11205,
+        "max_drawdown": -0.159084,
+        "sharpe": 0.6771,
+        "trades": 35
+      },
+      {
+        "lookback": 12,
+        "entry": 0.0,
+        "annual_return": 0.059587,
+        "max_drawdown": -0.188476,
+        "sharpe": 0.3217,
+        "trades": 66
+      },
+      {
+        "lookback": 12,
+        "entry": 0.5,
+        "annual_return": 0.067489,
+        "max_drawdown": -0.188657,
+        "sharpe": 0.3709,
+        "trades": 62
+      },
+      {
+        "lookback": 12,
+        "entry": 1.0,
+        "annual_return": 0.082195,
+        "max_drawdown": -0.19076,
+        "sharpe": 0.4652,
+        "trades": 51
+      },
+      {
+        "lookback": 12,
+        "entry": 1.5,
+        "annual_return": 0.100952,
+        "max_drawdown": -0.123991,
+        "sharpe": 0.5871,
+        "trades": 40
+      },
+      {
+        "lookback": 12,
+        "entry": 2.0,
+        "annual_return": 0.119288,
+        "max_drawdown": -0.12399,
+        "sharpe": 0.706,
+        "trades": 33
+      },
+      {
+        "lookback": 12,
+        "entry": 3.0,
+        "annual_return": 0.112726,
+        "max_drawdown": -0.123918,
+        "sharpe": 0.6823,
+        "trades": 31
+      },
+      {
+        "lookback": 15,
+        "entry": 0.0,
+        "annual_return": 0.030916,
+        "max_drawdown": -0.250908,
+        "sharpe": 0.1449,
+        "trades": 67
+      },
+      {
+        "lookback": 15,
+        "entry": 0.5,
+        "annual_return": 0.055051,
+        "max_drawdown": -0.188849,
+        "sharpe": 0.2929,
+        "trades": 52
+      },
+      {
+        "lookback": 15,
+        "entry": 1.0,
+        "annual_return": 0.045347,
+        "max_drawdown": -0.187834,
+        "sharpe": 0.2342,
+        "trades": 47
+      },
+      {
+        "lookback": 15,
+        "entry": 1.5,
+        "annual_return": 0.039694,
+        "max_drawdown": -0.183783,
+        "sharpe": 0.1996,
+        "trades": 42
+      },
+      {
+        "lookback": 15,
+        "entry": 2.0,
+        "annual_return": 0.045692,
+        "max_drawdown": -0.180102,
+        "sharpe": 0.2375,
+        "trades": 36
+      },
+      {
+        "lookback": 15,
+        "entry": 3.0,
+        "annual_return": 0.068949,
+        "max_drawdown": -0.164712,
+        "sharpe": 0.3886,
+        "trades": 25
+      },
+      {
+        "lookback": 20,
+        "entry": 0.0,
+        "annual_return": -0.016068,
+        "max_drawdown": -0.2403,
+        "sharpe": -0.1499,
+        "trades": 53
+      },
+      {
+        "lookback": 20,
+        "entry": 0.5,
+        "annual_return": -0.00729,
+        "max_drawdown": -0.241242,
+        "sharpe": -0.095,
+        "trades": 45
+      },
+      {
+        "lookback": 20,
+        "entry": 1.0,
+        "annual_return": -0.009495,
+        "max_drawdown": -0.247324,
+        "sharpe": -0.1096,
+        "trades": 42
+      },
+      {
+        "lookback": 20,
+        "entry": 1.5,
+        "annual_return": -0.007858,
+        "max_drawdown": -0.261486,
+        "sharpe": -0.1009,
+        "trades": 37
+      },
+      {
+        "lookback": 20,
+        "entry": 2.0,
+        "annual_return": 0.002783,
+        "max_drawdown": -0.218697,
+        "sharpe": -0.0352,
+        "trades": 33
+      },
+      {
+        "lookback": 20,
+        "entry": 3.0,
+        "annual_return": 0.024341,
+        "max_drawdown": -0.198714,
+        "sharpe": 0.1019,
+        "trades": 27
+      },
+      {
+        "lookback": 30,
+        "entry": 0.0,
+        "annual_return": 0.03187,
+        "max_drawdown": -0.285471,
+        "sharpe": 0.1505,
+        "trades": 48
+      },
+      {
+        "lookback": 30,
+        "entry": 0.5,
+        "annual_return": 0.008816,
+        "max_drawdown": -0.273319,
+        "sharpe": -0.0056,
+        "trades": 41
+      },
+      {
+        "lookback": 30,
+        "entry": 1.0,
+        "annual_return": 0.014445,
+        "max_drawdown": -0.270256,
+        "sharpe": 0.0319,
+        "trades": 37
+      },
+      {
+        "lookback": 30,
+        "entry": 1.5,
+        "annual_return": 0.024524,
+        "max_drawdown": -0.244492,
+        "sharpe": 0.1007,
+        "trades": 32
+      },
+      {
+        "lookback": 30,
+        "entry": 2.0,
+        "annual_return": 0.038331,
+        "max_drawdown": -0.207165,
+        "sharpe": 0.1955,
+        "trades": 24
+      },
+      {
+        "lookback": 30,
+        "entry": 3.0,
+        "annual_return": 0.042952,
+        "max_drawdown": -0.20565,
+        "sharpe": 0.2291,
+        "trades": 19
+      }
+    ],
+    "full_grid_min": -0.016068,
+    "full_grid_median": 0.0511285,
+    "full_grid_max": 0.121556,
+    "full_grid_n_above_5pct": 21,
+    "full_grid_n": 42,
+    "default_rank_in_required": 5,
+    "note": "参数邻域整体为正：说明不是单点参数运气；但 10 日窗口是局部最优之一（12 组里排名见 default_rank_in_required），存在参数选择偏差的可能。"
+  },
+  "yearly": {
+    "yearly": {
+      "2021": {
+        "strategy_return": 0.037699,
+        "index_return": 0.102159,
+        "avg_position": 0.4049,
+        "bars": 47
+      },
+      "2022": {
+        "strategy_return": -0.004514,
+        "index_return": -0.213132,
+        "avg_position": 0.4307,
+        "bars": 241
+      },
+      "2023": {
+        "strategy_return": 0.006726,
+        "index_return": -0.083514,
+        "avg_position": 0.3184,
+        "bars": 242
+      },
+      "2024": {
+        "strategy_return": 0.188132,
+        "index_return": 0.017587,
+        "avg_position": 0.3425,
+        "bars": 242
+      },
+      "2025": {
+        "strategy_return": 0.093235,
+        "index_return": 0.310189,
+        "avg_position": 0.5875,
+        "bars": 243
+      },
+      "2026": {
+        "strategy_return": 0.186331,
+        "index_return": -0.151638,
+        "avg_position": 0.4056,
+        "bars": 195
+      }
+    },
+    "total_return": 0.602512,
+    "annual_return": 0.103196,
+    "annual_return_excluding_2026": 0.089299,
+    "gain_2026": 251697.93,
+    "share_of_total_gain_from_2026_pct": 41.77,
+    "rolling_1y": {
+      "n_windows": 958,
+      "min": -0.083325,
+      "median": 0.10269,
+      "max": 0.401571,
+      "pct_positive": 0.8017
+    },
+    "max_drawdown_window": {
+      "mdd": -0.123989,
+      "duration_bars": 416
+    },
+    "note": "2026 年贡献需单独看：剔除 2026 后年化明显下降，说明结论对单一年份敏感。"
+  },
+  "index_instrument": {
+    "bars": 1212,
+    "annual_return": 0.11414,
+    "max_drawdown": -0.121751,
+    "trades": 54,
+    "note": "指数本位（lot=1、佣金万分之一）年化与 ETF 口径接近 → 结论不依赖 ETF 特有数据。"
+  },
+  "pass": true,
+  "issues": [
+    "包含 2019/2020 起点的替代窗口被折算前 ETF 溢价漂移抬高，需按 -2~3pp/年 打折。",
+    "前后半段表现差异大，后半段（2024-05 起）是主要贡献期，样本短。"
+  ]
+}

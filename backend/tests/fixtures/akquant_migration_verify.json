@@ -1,0 +1,308 @@
+{
+  "schema_version": 1,
+  "expected_cases": 33,
+  "current_cases": 33,
+  "missing": [],
+  "extra": [],
+  "passed": 33,
+  "failed": 0,
+  "cases": {
+    "template/breakout": {
+      "ok": true,
+      "checks": {
+        "mode": true,
+        "params": true,
+        "series_hash": true,
+        "result": true
+      }
+    },
+    "template/dual_ma": {
+      "ok": true,
+      "checks": {
+        "mode": true,
+        "params": true,
+        "series_hash": true,
+        "result": true
+      }
+    },
+    "template/etf_flow": {
+      "ok": true,
+      "checks": {
+        "mode": true,
+        "params": true,
+        "series_hash": true,
+        "result": true
+      }
+    },
+    "template/momentum": {
+      "ok": true,
+      "checks": {
+        "mode": true,
+        "params": true,
+        "series_hash": true,
+        "result": true
+      }
+    },
+    "template/rsi_reversion": {
+      "ok": true,
+      "checks": {
+        "mode": true,
+        "params": true,
+        "series_hash": true,
+        "result": true
+      }
+    },
+    "template/stock_follow": {
+      "ok": true,
+      "checks": {
+        "mode": true,
+        "params": true,
+        "series_hash": true,
+        "result": true
+      }
+    },
+    "workspace/1-AI 策略 09-18 235401-e679": {
+      "ok": true,
+      "checks": {
+        "mode": true,
+        "params": true,
+        "series_hash": true,
+        "result": true
+      }
+    },
+    "workspace/10-个股跟随 08·趋势确认慢": {
+      "ok": true,
+      "checks": {
+        "mode": true,
+        "params": true,
+        "series_hash": true,
+        "result": true
+      }
+    },
+    "workspace/11-个股跟随 09·市场量能确认": {
+      "ok": true,
+      "checks": {
+        "mode": true,
+        "params": true,
+        "series_hash": true,
+        "result": true
+      }
+    },
+    "workspace/12-个股跟随 10·多周期共振": {
+      "ok": true,
+      "checks": {
+        "mode": true,
+        "params": true,
+        "series_hash": true,
+        "result": true
+      }
+    },
+    "workspace/13-ETF资金流 01·均衡资金流": {
+      "ok": true,
+      "checks": {
+        "mode": true,
+        "params": true,
+        "series_hash": true,
+        "result": true
+      }
+    },
+    "workspace/14-ETF资金流 02·短周期流入": {
+      "ok": true,
+      "checks": {
+        "mode": true,
+        "params": true,
+        "series_hash": true,
+        "result": true
+      }
+    },
+    "workspace/15-ETF资金流 03·放量顺风": {
+      "ok": true,
+      "checks": {
+        "mode": true,
+        "params": true,
+        "series_hash": true,
+        "result": true
+      }
+    },
+    "workspace/16-ETF资金流 04·趋势确认": {
+      "ok": true,
+      "checks": {
+        "mode": true,
+        "params": true,
+        "series_hash": true,
+        "result": true
+      }
+    },
+    "workspace/17-ETF资金流 05·弱市防守": {
+      "ok": true,
+      "checks": {
+        "mode": true,
+        "params": true,
+        "series_hash": true,
+        "result": true
+      }
+    },
+    "workspace/18-ETF资金流 06·进攻行业": {
+      "ok": true,
+      "checks": {
+        "mode": true,
+        "params": true,
+        "series_hash": true,
+        "result": true
+      }
+    },
+    "workspace/19-ETF资金流 07·低波动轮动": {
+      "ok": true,
+      "checks": {
+        "mode": true,
+        "params": true,
+        "series_hash": true,
+        "result": true
+      }
+    },
+    "workspace/2-汾择时策略": {
+      "ok": true,
+      "checks": {
+        "mode": true,
+        "params": true,
+        "series_hash": true,
+        "result": true
+      }
+    },
+    "workspace/20-ETF资金流 08·成交额龙头": {
+      "ok": true,
+      "checks": {
+        "mode": true,
+        "params": true,
+        "series_hash": true,
+        "result": true
+      }
+    },
+    "workspace/21-ETF资金流 09·十日稳健": {
+      "ok": true,
+      "checks": {
+        "mode": true,
+        "params": true,
+        "series_hash": true,
+        "result": true
+      }
+    },
+    "workspace/22-ETF资金流 10·双周期共振": {
+      "ok": true,
+      "checks": {
+        "mode": true,
+        "params": true,
+        "series_hash": true,
+        "result": true
+      }
+    },
+    "workspace/23-中证1000十日动量择时 · C1000-MOM10": {
+      "ok": true,
+      "checks": {
+        "mode": true,
+        "params": true,
+        "series_hash": true,
+        "result": true
+      }
+    },
+    "workspace/24-豆粕多模型综合信号 · M-ENSEMBLE": {
+      "ok": true,
+      "checks": {
+        "mode": true,
+        "params": true,
+        "series_hash": true,
+        "result": true
+      }
+    },
+    "workspace/25-白糖多模型综合信号 · SR-ENSEMBLE": {
+      "ok": true,
+      "checks": {
+        "mode": true,
+        "params": true,
+        "series_hash": true,
+        "result": true
+      }
+    },
+    "workspace/26-红利低波ETF 底仓+回撤加仓 · DIV-CORE": {
+      "ok": true,
+      "checks": {
+        "mode": true,
+        "params": true,
+        "series_hash": true,
+        "result": true
+      }
+    },
+    "workspace/27-集合竞价·五强板块周频选股 · AUCTION-FLOW5": {
+      "ok": true,
+      "checks": {
+        "mode": true,
+        "params": true,
+        "series_hash": true,
+        "result": true
+      }
+    },
+    "workspace/3-个股跟随 01·均衡趋势跟随": {
+      "ok": true,
+      "checks": {
+        "mode": true,
+        "params": true,
+        "series_hash": true,
+        "result": true
+      }
+    },
+    "workspace/4-个股跟随 02·放量突破": {
+      "ok": true,
+      "checks": {
+        "mode": true,
+        "params": true,
+        "series_hash": true,
+        "result": true
+      }
+    },
+    "workspace/5-个股跟随 03·低换手慢趋势": {
+      "ok": true,
+      "checks": {
+        "mode": true,
+        "params": true,
+        "series_hash": true,
+        "result": true
+      }
+    },
+    "workspace/6-个股跟随 04·稳健大盘": {
+      "ok": true,
+      "checks": {
+        "mode": true,
+        "params": true,
+        "series_hash": true,
+        "result": true
+      }
+    },
+    "workspace/7-个股跟随 05·强动量": {
+      "ok": true,
+      "checks": {
+        "mode": true,
+        "params": true,
+        "series_hash": true,
+        "result": true
+      }
+    },
+    "workspace/8-个股跟随 06·量价质量": {
+      "ok": true,
+      "checks": {
+        "mode": true,
+        "params": true,
+        "series_hash": true,
+        "result": true
+      }
+    },
+    "workspace/9-个股跟随 07·高弹性": {
+      "ok": true,
+      "checks": {
+        "mode": true,
+        "params": true,
+        "series_hash": true,
+        "result": true
+      }
+    }
+  }
+}

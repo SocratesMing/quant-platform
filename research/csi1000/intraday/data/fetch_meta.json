@@ -1,0 +1,32 @@
+{
+  "512100": {
+    "name": "中证1000ETF（南方）",
+    "bars_5m": 23712,
+    "raw_start": "2024-10-25 09:35:00",
+    "raw_end": "2026-11-06 15:00:00",
+    "decision_days": 494,
+    "decision_start": "2024-10-25",
+    "decision_end": "2026-11-06",
+    "missing_days": 0
+  },
+  "159845": {
+    "name": "中证1000ETF（华夏）",
+    "bars_5m": 24000,
+    "raw_start": "2024-10-17 09:35:00",
+    "raw_end": "2026-11-06 15:00:00",
+    "decision_days": 500,
+    "decision_start": "2024-10-17",
+    "decision_end": "2026-11-06",
+    "missing_days": 0
+  },
+  "000852": {
+    "name": "中证1000指数",
+    "bars_5m": 24000,
+    "raw_start": "2024-10-17 09:35:00",
+    "raw_end": "2026-11-06 15:00:00",
+    "decision_days": 500,
+    "decision_start": "2024-10-17",
+    "decision_end": "2026-11-06",
+    "missing_days": 0
+  }
+}
