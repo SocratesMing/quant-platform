@@ -138,6 +138,27 @@ npm run dev            # http://127.0.0.1:5175
 > `.ps1` 按 ANSI 解码，中文注释会连带吞掉紧随其后的引号，导致脚本直接解析失败。
 > 用编辑器另存时请留意保留 BOM。
 
+### 登录 Windows 自动启动
+
+```powershell
+# 注册：当前用户登录后延迟 30 秒启动前后端（任务名 QuantPlatformAutoStart）
+powershell -ExecutionPolicy Bypass -File scripts\install_autostart.ps1 -Action install
+
+# 查看任务与下次运行时间
+powershell -ExecutionPolicy Bypass -File scripts\install_autostart.ps1 -Action status
+
+# 立即按自启逻辑跑一次（方便验证）
+powershell -ExecutionPolicy Bypass -File scripts\install_autostart.ps1 -Action run
+
+# 删除自启任务（不会停止当前服务）
+powershell -ExecutionPolicy Bypass -File scripts\install_autostart.ps1 -Action remove
+```
+
+自启脚本是 `scripts/autostart.ps1`，它会调用 `serve.ps1 start`；启动日志在
+`logs/autostart.log`，服务日志与 pid 仍在 `logs/` 下。自启时会把启动行情同步改为
+后台模式（`QUANT_SYNC_BLOCK_STARTUP=false`），避免登录后因数据源慢而卡住后端启动；
+后台仍会立即同步一次，之后按 `sync_interval_minutes` 周期运行。
+
 前端顶部出现「后端不可达 · 已切换本地演示数据」时，先 `./scripts/serve.ps1 status`
 确认后端是否在跑；后端恢复后页面会在数秒内自动切回真实数据，无需刷新。
 
@@ -193,7 +214,7 @@ uv run python scripts/check_live_markets.py
 | 市场 key | 中文名 | 代表品种 | 行情来源 |
 | --- | --- | --- | --- |
 | `a_share` | A 股 | 000001 平安银行、300750 宁德时代 | 东财 → **新浪** → 合成 |
-| `futures` | 期货 | RB0 螺纹、IF0 沪深300、AU0 沪金 | **新浪**（日线 / 分钟线） |
+| `futures` | 期货 | RB0 螺纹、IF0 沪深300、AU0 沪金；行情中心按交易所 / 分类 / 品种导航 | **AKShare**（期货目录 / 日线 / 分钟线） |
 | `metals` | 贵金属 | Au99.99、Ag(T+D)、XAUUSD | **上金所** + 东财外盘 + 合成 |
 | `forex` | 外汇 | EURUSD、USDCNH、GBPUSD | 东财 → **中行牌价**（人民币交叉盘）→ **欧洲央行参考汇率**（主要外币对） |
 | `us_stock` | 美股 | AAPL、NVDA、TSLA | 东财 → **新浪** → 合成 |
@@ -213,6 +234,9 @@ uv run python scripts/check_live_markets.py
 ```
 历史/K 线：本地库 → 已配置的第三方源(Fuyao/OANDA/Polygon/IB) → akshare
 实时快照 ：已配置的第三方源 → akshare → 本地库（标记 stale）
+
+期货是统一数据源例外：实时目录、K 线、快照和盘口派生只使用 AKShare，不接 IB，
+也不再优先读取本地库。回测允许读取已由 AKShare 下载并落库的本地历史数据。
 搜索     ：第三方源 → akshare → 本地库 → 内置目录
 ```
 
@@ -371,6 +395,7 @@ uv run main.py        # 统一读取 config.yaml 后启动，默认 http://127.0
 | parquet 行情库 | `backend/data/store/<市场>/<品种>/<周期>/<复权>.parquet`（`none` / `qfq` / `hfq` 独立存储；旧库迁移为 `unknown`） |
 | 标的字典与搜索 | `data/cache/symbols.parquet`，`GET /api/v1/markets/search`（`limit≤1000`，输入「600」可列全 600 开头的股票）；全站标的输入框统一为 `SymbolSearch` 搜索组件 |
 | 市场情绪与资金 | 行情中心主面板：涨跌家数 / 涨停跌停 / 成交额 / 主力净流入 / 领涨领跌 / 板块资金榜（A 股为全市场口径） |
+| 中美国债收益率 | 行情中心「债券」页签：1Y / 2Y / 3Y / 5Y / 7Y / 10Y / 20Y / 30Y 收益率曲线、日变动 BP、2s10s 与中美利差；点击期限进入真实收益率日 K 详情 |
 | A 股市场全景 | 行情中心 `/markets` 的 A 股页签内：指数涨跌、涨停板、资金详情、板块详情（默认品种为 000001 平安银行） |
 | 详情页下钻 | 行情中心每张卡片可点击：`/detail/index/{code}`、`/detail/sector`、`/detail/stock/{symbol}`、`/detail/breadth`、`/detail/fund-flow` |
 | 个股基本面 | 个股详情页展示公司简况（巨潮）、财务信息（同花顺按报告期）、资金流入流出（新浪成交分布：超大单/大单/中单/小单四档 + 近 3/5/10/20 日累计），不再单列历史数据表 |

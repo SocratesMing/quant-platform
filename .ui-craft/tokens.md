@@ -2,43 +2,41 @@
 
 ## Dark Theme
 
-- Canvas: `#131722`
-- Navigation/topbar: `#171b26`
-- Panel: `#1e222d`
-- Raised/hover: `#252a37` / `#2a2e39`
-- Border: `#2f3440`
-- Strong border: `#3b414e`
-- Text: `#d1d4dc`
-- Secondary text: `#b2b5be`
-- Muted text: `#9aa0ad`
-- Interactive blue: `#2962ff`
-- Blue text/focus: `#8fb1ff`
+- Canvas: `#0b0e14`
+- Navigation/topbar: `#0f131c`
+- Panel: `#141924`
+- Raised/hover: `#1b2230` / `#21293a`
+- Border: `#222b3c`
+- Strong border: `#364561`
+- Text: `#e7ecf5`
+- Secondary text: `#b7c2d6`
+- Muted text: `#8290a8`
+- Interactive blue: `#3b82f6`
+- Blue text/focus: `#7cb3ff`
 - Market up: `#f23645`
-- Market down: `#089981`
+- Market down: `#08b38c`
+- Amber warning: `#f59e0b`
 
 ## Light Theme
 
-- Canvas: `#f4f5f8`
-- Navigation: `#eef1f5`
+- Canvas: `#f1f4f9`
+- Navigation: `#eaeff7`
 - Panel: `#ffffff`
-- Raised/hover: `#f0f2f6` / `#e8ebf0`
-- Border: `#dfe3eb`
-- Strong border: `#c8ceda`
-- Text: `#131722`
-- Secondary text: `#454955`
-- Muted text: `#6a6d78`
-- Interactive blue: `#2962ff`
-- Market up: `#d32f2f`
-- Market down: `#007a63`
+- Raised/hover: `#f6f8fc` / `#eaf0f7`
+- Border: `#dce3ef`
+- Strong border: `#b4c2da`
+- Text: `#0f172a`
+- Secondary text: `#334155`
+- Muted text: `#64748b`
+- Interactive blue: `#1d4ed8`
+- Market up: `#d92d20`
+- Market down: `#058060`
 
 ## Type And Shape
 
-- Body/UI and numeric data share one system UI stack (Segoe UI Variable / Segoe UI,
-  PingFang SC, HarmonyOS Sans SC, Microsoft YaHei UI, Noto Sans CJK SC) so Chinese and
-  Latin numerals keep the same baseline and x-height.
-- Numeric alignment uses `tabular-nums` and `slashed-zero` instead of a separate display font.
-- Code, identifiers and timestamps use the system mono stack (`ui-monospace`, Cascadia Mono,
-  JetBrains Mono, Consolas).
+- UI text uses `Inter`, `PingFang SC`, `HarmonyOS Sans SC`, `Noto Sans SC`, `Microsoft YaHei UI`.
+- Financial numeric data uses `JetBrains Mono` / `DIN Alternate` with `tabular-nums lining-nums slashed-zero` for institutional column alignment.
+- Code, tickers and timestamps use `JetBrains Mono`, `Cascadia Mono`, `Consolas`.
 - UI 13px, dense data 12px, metadata 11px minimum.
 - Standard font weights only: 400 / 500 / 600 / 700.
 - Spacing: 4/8/12/16/24/32.

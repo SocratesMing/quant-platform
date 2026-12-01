@@ -11,6 +11,7 @@ from typing import Any
 
 from app.core.logging import logger
 from app.schemas.market import MarketKey, OrderBookResponse, QuoteSnapshot
+from app.services.market.base import use_background_pool
 from app.services.market.service import market_service
 
 QuoteLoader = Callable[[MarketKey, list[str]], Awaitable[list[QuoteSnapshot]]]
@@ -49,10 +50,31 @@ class QuoteHub:
         self._task: asyncio.Task[None] | None = None
         self._wake = asyncio.Event()
         self._next_id = 0
+        # 市场连续取数失败时的退避表：避免挂掉的市场（如夜间超时的期货）每 2 秒打满线程池
+        self._market_backoff: dict[MarketKey, tuple[int, float]] = {}
 
     @property
     def client_count(self) -> int:
         return len(self._clients)
+
+    def stats(self) -> dict[str, object]:
+        """返回 WS 行情聚合 Hub 的实时订阅与退避状态，供诊断接口使用。"""
+        markets: dict[str, int] = {}
+        orderbooks = 0
+        for client in self._clients.values():
+            for market, symbols in client.subscriptions.items():
+                markets[market.value] = markets.get(market.value, 0) + len(symbols)
+            orderbooks += sum(len(items) for items in client.orderbooks.values())
+        return {
+            "clients": len(self._clients),
+            "running": self._task is not None and not self._task.done(),
+            "subscribed_markets": markets,
+            "orderbooks": orderbooks,
+            "backoff_markets": {
+                market.value: {"fails": fails}
+                for market, (fails, _until) in self._market_backoff.items()
+            },
+        }
 
     def register(
         self,
@@ -87,6 +109,8 @@ class QuoteHub:
         client.orderbooks = {
             market: dict(books) for market, books in (orderbooks or {}).items()
         }
+        for market in client.subscriptions:
+            self._market_backoff.pop(market, None)
         self._wake.set()
 
     def unregister(self, client: QuoteClient) -> None:
@@ -107,6 +131,7 @@ class QuoteHub:
         task = self._task
         self._task = None
         self._clients.clear()
+        self._market_backoff.clear()
         if task is None:
             return
         task.cancel()
@@ -163,32 +188,51 @@ class QuoteHub:
                 book_errors: dict[tuple[MarketKey, str, int], str] = {}
                 quote_future = None
                 book_future = None
-                if union:
-                    quote_future = asyncio.gather(
-                        *(
-                            self._loader(market, symbols)
-                            for market, symbols in union.items()
-                        ),
-                        return_exceptions=True,
-                    )
+                active_union: dict[MarketKey, list[str]] = {}
+                for market, symbols in union.items():
+                    backoff = self._market_backoff.get(market)
+                    if backoff is not None and backoff[1] > started:
+                        continue
+                    active_union[market] = symbols
+                if active_union:
+                    with use_background_pool():
+                        quote_future = asyncio.gather(
+                            *(
+                                self._loader(market, symbols)
+                                for market, symbols in active_union.items()
+                            ),
+                            return_exceptions=True,
+                        )
                 if book_union:
-                    book_future = asyncio.gather(
-                        *(
-                            self._book_loader(market, symbol, depth)
-                            for market, symbol, depth in book_union
-                        ),
-                        return_exceptions=True,
-                    )
+                    with use_background_pool():
+                        book_future = asyncio.gather(
+                            *(
+                                self._book_loader(market, symbol, depth)
+                                for market, symbol, depth in book_union
+                            ),
+                            return_exceptions=True,
+                        )
 
                 if quote_future is not None:
                     outcomes = await quote_future
+                    finished_at = asyncio.get_running_loop().time()
                     for (market, _symbols), outcome in zip(
-                        union.items(), outcomes, strict=True
+                        active_union.items(), outcomes, strict=True
                     ):
                         if isinstance(outcome, BaseException):
                             errors[market] = str(outcome)
+                            prev_fails = self._market_backoff.get(market, (0, 0.0))[0] + 1
+                            delay = min(30.0, 5.0 * (2 ** min(prev_fails - 1, 3)))
+                            self._market_backoff[market] = (prev_fails, finished_at + delay)
                         else:
-                            snapshots[market] = list(outcome)
+                            items = list(outcome)
+                            snapshots[market] = items
+                            if items and all(item.status == "error" for item in items):
+                                prev_fails = self._market_backoff.get(market, (0, 0.0))[0] + 1
+                                delay = min(30.0, 5.0 * (2 ** min(prev_fails - 1, 3)))
+                                self._market_backoff[market] = (prev_fails, finished_at + delay)
+                            else:
+                                self._market_backoff.pop(market, None)
                 if book_future is not None:
                     outcomes = await book_future
                     for key, outcome in zip(book_union, outcomes, strict=True):

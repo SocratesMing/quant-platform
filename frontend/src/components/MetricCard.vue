@@ -74,14 +74,16 @@ withDefaults(
 .value {
   color: var(--qp-text);
   font-family: var(--qp-font-data);
-  font-size: 22px;
-  font-weight: 500;
-  line-height: 1.25;
-  font-variant-numeric: tabular-nums;
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums lining-nums slashed-zero;
 }
 
 .metric-card.primary .value {
-  font-size: 30px;
+  font-size: 28px;
+  font-weight: 700;
   color: var(--qp-accent-text);
 }
 

@@ -57,7 +57,17 @@ const activeStats = computed(() => {
     ? quotes.reduce((sum, quote) => sum + quote.change_pct, 0) / quotes.length
     : 0
   const leader = [...quotes].sort((left, right) => right.change_pct - left.change_pct)[0]
-  return { up, down, flat, average, leader }
+  const total = quotes.length
+  return {
+    up,
+    down,
+    flat,
+    total,
+    upPct: total ? (up / total) * 100 : 0,
+    downPct: total ? (down / total) * 100 : 0,
+    average,
+    leader,
+  }
 })
 
 const quoteCount = computed(() =>
@@ -159,14 +169,21 @@ onUnmounted(() => {
 <template>
   <div class="dashboard page-stack">
     <section class="pulse-board" aria-label="市场脉搏">
-      <div class="pulse-hero">
-        <span class="pulse-label">市场脉搏</span>
+      <div class="pulse-hero" :class="tone(activeStats.average)">
+        <div class="pulse-head">
+          <span class="pulse-label">市场脉搏</span>
+          <span class="pulse-market-pill">{{ activeMarket?.presentation.label ?? '市场' }}</span>
+        </div>
         <strong class="pulse-value data-value" :class="tone(activeStats.average)">
           {{ pct(activeStats.average) }}
         </strong>
         <span class="pulse-context">
-          {{ activeMarket?.presentation.label ?? '市场' }}默认品种样本 · 平均涨跌幅
+          默认样本平均涨跌幅 · {{ activeStats.total }} 标的
         </span>
+        <div v-if="activeStats.total" class="pulse-breadth-bar" aria-hidden="true">
+          <i class="seg-up" :style="{ width: `${activeStats.upPct}%` }" />
+          <i class="seg-down" :style="{ width: `${activeStats.downPct}%` }" />
+        </div>
       </div>
 
       <div class="pulse-stats">
@@ -264,13 +281,13 @@ onUnmounted(() => {
               @keydown.enter.prevent="openSymbol(activeMarket.key, quote)"
               @keydown.space.prevent="openSymbol(activeMarket.key, quote)"
             >
-              <span class="symbol mono" role="cell">{{ quote.symbol }}</span>
+              <span class="symbol" role="cell"><span class="code-badge">{{ quote.symbol }}</span></span>
               <span class="name" role="cell">{{ quote.name || '--' }}</span>
               <span class="price data-value" role="cell">
                 {{ fmt(quote.price, quote.price < 10 ? 4 : 2) }}
               </span>
-              <span class="change data-value" :class="tone(quote.change_pct)" role="cell">
-                {{ pct(quote.change_pct) }}
+              <span class="change" role="cell">
+                <span class="pct-badge" :class="tone(quote.change_pct)">{{ pct(quote.change_pct) }}</span>
               </span>
               <span class="secondary data-value" role="cell">{{ fmt(quote.open) }}</span>
               <span class="secondary data-value" role="cell">{{ fmt(quote.high) }}</span>
@@ -332,27 +349,79 @@ onUnmounted(() => {
 }
 
 .pulse-hero {
+  position: relative;
   display: flex;
   min-width: 0;
   flex-direction: column;
   justify-content: center;
-  padding: 12px 16px;
+  padding: 14px 16px;
   border-right: 1px solid var(--qp-border);
-  background: color-mix(in srgb, var(--qp-accent) 5%, var(--qp-panel));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--qp-accent) 7%, var(--qp-panel)), var(--qp-panel));
+}
+
+.pulse-hero.up {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--qp-up) 10%, var(--qp-panel)), var(--qp-panel));
+  box-shadow: inset 3px 0 0 var(--qp-up);
+}
+
+.pulse-hero.down {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--qp-down) 10%, var(--qp-panel)), var(--qp-panel));
+  box-shadow: inset 3px 0 0 var(--qp-down);
+}
+
+.pulse-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pulse-market-pill {
+  padding: 1px 6px;
+  border: 1px solid var(--qp-border-2);
+  border-radius: var(--qp-radius-xs);
+  background: var(--qp-panel-3);
+  color: var(--qp-text-2);
+  font-size: 11px;
+  font-weight: 500;
 }
 
 .pulse-label {
-  color: var(--qp-text-2);
-  font-size: 13px;
+  color: var(--qp-muted);
+  font-size: 12px;
   font-weight: 600;
+  letter-spacing: 0.03em;
 }
 
 .pulse-value {
-  margin: 2px 0;
+  margin: 4px 0 2px;
   color: var(--qp-text);
-  font-size: 34px;
-  font-weight: 500;
-  line-height: 1.05;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+
+.pulse-breadth-bar {
+  display: flex;
+  height: 4px;
+  margin-top: 8px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--qp-panel-2);
+}
+
+.pulse-breadth-bar .seg-up {
+  display: block;
+  height: 100%;
+  background: var(--qp-up);
+}
+
+.pulse-breadth-bar .seg-down {
+  display: block;
+  height: 100%;
+  margin-left: auto;
+  background: var(--qp-down);
 }
 
 .pulse-value.up {

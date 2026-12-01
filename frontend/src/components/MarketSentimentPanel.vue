@@ -13,15 +13,55 @@ import { marketApi } from '@/api'
 import MetricCard from '@/components/MetricCard.vue'
 import { blockIssues, dateTime } from '@/utils/format'
 import { markRefreshed, registerRefresh } from '@/utils/refreshScheduler'
+import { readSnapshot, writeSnapshot } from '@/utils/snapshotCache'
 import type { MarketKey, MarketSentiment, MarketSentimentItem } from '@/types'
 
 const props = withDefaults(
-  defineProps<{ market: MarketKey; rankingLimit?: number; autoRefreshSeconds?: number }>(),
-  { rankingLimit: 10, autoRefreshSeconds: 60 },
+  defineProps<{
+    market: MarketKey
+    rankingLimit?: number
+    autoRefreshSeconds?: number
+    /** 行情中心工具栏的「刷新」按钮递增此值。 */
+    refreshSignal?: number
+  }>(),
+  { rankingLimit: 10, autoRefreshSeconds: 60, refreshSignal: 0 },
 )
 
+/* ------------------------------------------------------------------ 跨页面缓存
+ * 面板会随路由切换反复挂载。数据放在模块级 + localStorage 里，
+ * 回到行情中心时先用上一份结果渲染，只有过期才后台刷新，不再每次盖骨架屏。 */
+interface CachedSentiment {
+  data: MarketSentiment
+  savedAt: number
+}
+
+const CACHE_TTL_MS = 60_000
+const STORAGE_PREFIX = 'qp:sentiment:'
+const STORAGE_MAX_AGE_MS = 30 * 60_000
+const cache = new Map<string, CachedSentiment>()
+
+function cacheKey(market: MarketKey, limit: number): string {
+  return `${market}:${limit}`
+}
+
+function currentKey(): string {
+  return cacheKey(props.market, props.rankingLimit)
+}
+
+function readCache(key: string): CachedSentiment | null {
+  const memory = cache.get(key)
+  if (memory) return memory
+  const stored = readSnapshot<MarketSentiment>(`${STORAGE_PREFIX}${key}`, STORAGE_MAX_AGE_MS)
+  if (!stored || !stored.value?.breadth) return null
+  const entry: CachedSentiment = { data: stored.value, savedAt: stored.savedAt }
+  cache.set(key, entry)
+  return entry
+}
+
 const router = useRouter()
-const data = ref<MarketSentiment | null>(null)
+const initial = readCache(currentKey())
+const data = ref<MarketSentiment | null>(initial?.data ?? null)
+const loadedAt = ref(initial?.savedAt ?? 0)
 const loading = ref(false)
 const loadError = ref('')
 let stopRefresh: (() => void) | null = null
@@ -36,6 +76,13 @@ const scopeTag = computed(() => {
   if (data.value?.scope === 'market') return { text: '全市场口径', type: 'success' as const }
   if (data.value?.scope === 'sample') return { text: '采样口径', type: 'warning' as const }
   return { text: '暂无数据', type: 'info' as const }
+})
+
+const capitalUnit = computed(() => {
+  if (props.market === 'us_stock') return '美元'
+  if (props.market === 'hk_stock') return '港元'
+  if (props.market === 'forex') return '报价货币'
+  return '元'
 })
 
 const issues = computed(() =>
@@ -72,6 +119,26 @@ function money(value: number | null | undefined): string {
   return value.toFixed(0)
 }
 
+function volume(value: number | null | undefined): string {
+  if (value === undefined || value === null || value <= 0) return '--'
+  if (value >= 1e8) return `${(value / 1e8).toFixed(2)} 亿`
+  if (value >= 1e4) return `${(value / 1e4).toFixed(2)} 万`
+  return value.toFixed(0)
+}
+
+function averagePrice(row: MarketSentimentItem): string {
+  if (!row.volume || row.volume <= 0) return '--'
+  return fmt(row.amount / row.volume, row.price < 10 ? 4 : 2)
+}
+
+function amplitude(row: MarketSentimentItem): string {
+  const previous = Number(row.prev_close ?? 0)
+  const high = Number(row.high ?? 0)
+  const low = Number(row.low ?? 0)
+  if (previous <= 0 || high <= 0 || low <= 0) return '--'
+  return pct(((high - low) / previous) * 100)
+}
+
 function tone(value: number | null | undefined): 'up' | 'down' | 'default' {
   const num = value ?? 0
   if (num > 0) return 'up'
@@ -81,11 +148,15 @@ function tone(value: number | null | undefined): 'up' | 'down' | 'default' {
 
 async function load(notify = false) {
   const requestId = ++loadRequestId
+  const key = currentKey()
   loading.value = true
   try {
     const payload = await marketApi.sentiment(props.market, props.rankingLimit)
     if (requestId === loadRequestId) {
       data.value = payload
+      loadedAt.value = Date.now()
+      cache.set(key, { data: payload, savedAt: loadedAt.value })
+      writeSnapshot(`${STORAGE_PREFIX}${key}`, payload)
       loadError.value = ''
       if (notify) ElMessage.success('市场情绪已刷新')
     }
@@ -97,6 +168,19 @@ async function load(notify = false) {
   } finally {
     if (requestId === loadRequestId) loading.value = false
   }
+}
+
+/** 缓存还在 TTL 内就复用；过期、或整体没取到数据时后台刷新，已有内容不会被骨架屏盖住。 */
+async function ensureFresh(): Promise<void> {
+  const entry = cache.get(currentKey())
+  const missingCore = !entry?.data?.breadth
+  if (entry && !missingCore && Date.now() - entry.savedAt <= CACHE_TTL_MS) {
+    data.value = entry.data
+    loadedAt.value = entry.savedAt
+    loading.value = false
+    return
+  }
+  await load()
 }
 
 function openStock(row: MarketSentimentItem) {
@@ -136,15 +220,26 @@ async function manualRefresh() {
 
 watch(
   () => [props.market, props.rankingLimit] as const,
-  () => {
-    void load()
+  async () => {
+    // 切换市场：丢弃在途请求的写入，先换成目标市场自己的缓存。
+    loadRequestId += 1
+    loading.value = false
+    const entry = readCache(currentKey())
+    data.value = entry?.data ?? null
+    loadedAt.value = entry?.savedAt ?? 0
+    loadError.value = ''
+    await ensureFresh()
     restartRefresh()
   },
 )
 watch(() => props.autoRefreshSeconds, restartRefresh)
+watch(
+  () => props.refreshSignal,
+  () => void manualRefresh(),
+)
 
 onMounted(async () => {
-  await load()
+  await ensureFresh()
   restartRefresh()
 })
 
@@ -280,7 +375,7 @@ onUnmounted(() => {
             </el-tag>
           </span>
           <span class="head-right">
-            <span class="muted">单位：元</span>
+            <span class="muted">单位：{{ capitalUnit }}</span>
             <el-button v-if="props.market === 'a_share'" link type="primary" @click="openFundFlow">
               资金流详情<el-icon><ArrowRight /></el-icon>
             </el-button>
@@ -312,25 +407,41 @@ onUnmounted(() => {
         v-if="props.market !== 'a_share'"
         :data="capital?.amount_top ?? []"
         size="small"
-        max-height="360"
         style="margin-top: 12px"
         @row-click="(row: any) => openStock(row)"
       >
-        <el-table-column type="index" label="#" width="56" align="center" />
-        <el-table-column prop="symbol" label="代码" width="110" />
-        <el-table-column prop="name" label="名称" min-width="120" show-overflow-tooltip />
-        <el-table-column label="最新价" width="110" align="right">
+        <el-table-column type="index" label="#" width="48" align="center" />
+        <el-table-column label="代码" min-width="92">
+          <template #default="{ row }"><span class="code-badge">{{ row.symbol }}</span></template>
+        </el-table-column>
+        <el-table-column prop="name" label="名称" min-width="112" show-overflow-tooltip />
+        <el-table-column label="最新价" min-width="92" align="right">
           <template #default="{ row }">{{ fmt(row.price, row.price < 10 ? 4 : 2) }}</template>
         </el-table-column>
-        <el-table-column label="涨跌幅" width="104" align="right">
+        <el-table-column label="涨跌幅" min-width="98" align="right">
           <template #default="{ row }">
-            <span :class="row.change_pct >= 0 ? 'up' : 'down'">{{ pct(row.change_pct) }}</span>
+            <span class="pct-badge" :class="row.change_pct >= 0 ? 'up' : 'down'">{{ pct(row.change_pct) }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="成交额" width="140" align="right">
+        <el-table-column label="成交量" min-width="92" align="right">
+          <template #default="{ row }">{{ volume(row.volume) }}</template>
+        </el-table-column>
+        <el-table-column label="成交均价" min-width="92" align="right">
+          <template #default="{ row }">{{ averagePrice(row) }}</template>
+        </el-table-column>
+        <el-table-column label="日内振幅" min-width="88" align="right">
+          <template #default="{ row }">{{ amplitude(row) }}</template>
+        </el-table-column>
+        <el-table-column label="昨收" min-width="92" align="right">
+          <template #default="{ row }">{{ fmt(row.prev_close, row.price < 10 ? 4 : 2) }}</template>
+        </el-table-column>
+        <el-table-column label="成交额" min-width="108" align="right">
           <template #default="{ row }">{{ money(row.amount) }}</template>
         </el-table-column>
       </el-table>
+      <div v-if="props.market !== 'a_share'" class="table-hint">
+        成交均价 = 成交额 / 成交量；日内振幅 =（最高价 - 最低价）/ 昨收
+      </div>
     </el-card>
 
     <div v-if="data" class="ranking">
@@ -344,15 +455,18 @@ onUnmounted(() => {
         <el-table
           :data="data?.top_gainers ?? []"
           size="small"
-          max-height="420"
           @row-click="(row: any) => openStock(row)"
         >
           <el-table-column type="index" label="#" width="56" align="center" />
-          <el-table-column prop="symbol" label="代码" width="104" />
-          <el-table-column prop="name" label="名称" min-width="110" show-overflow-tooltip />
-          <el-table-column label="涨跌幅" width="104" align="right">
+          <el-table-column label="代码" width="108">
             <template #default="{ row }">
-              <span class="up">{{ pct(row.change_pct) }}</span>
+              <span class="code-badge">{{ row.symbol }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column prop="name" label="名称" min-width="110" show-overflow-tooltip />
+          <el-table-column label="涨跌幅" width="110" align="right">
+            <template #default="{ row }">
+              <span class="pct-badge up">{{ pct(row.change_pct) }}</span>
             </template>
           </el-table-column>
           <el-table-column label="成交额" width="120" align="right">
@@ -373,15 +487,18 @@ onUnmounted(() => {
         <el-table
           :data="data?.top_losers ?? []"
           size="small"
-          max-height="420"
           @row-click="(row: any) => openStock(row)"
         >
           <el-table-column type="index" label="#" width="56" align="center" />
-          <el-table-column prop="symbol" label="代码" width="104" />
-          <el-table-column prop="name" label="名称" min-width="110" show-overflow-tooltip />
-          <el-table-column label="涨跌幅" width="104" align="right">
+          <el-table-column label="代码" width="108">
             <template #default="{ row }">
-              <span class="down">{{ pct(row.change_pct) }}</span>
+              <span class="code-badge">{{ row.symbol }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column prop="name" label="名称" min-width="110" show-overflow-tooltip />
+          <el-table-column label="涨跌幅" width="110" align="right">
+            <template #default="{ row }">
+              <span class="pct-badge down">{{ pct(row.change_pct) }}</span>
             </template>
           </el-table-column>
           <el-table-column label="成交额" width="120" align="right">

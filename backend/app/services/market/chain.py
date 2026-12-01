@@ -60,11 +60,16 @@ class ChainAdapter(MarketAdapter):
         }
 
     # ------------------------------------------------------------------ 工具
-    @staticmethod
-    def _ordered(chain: Sequence[MarketAdapter]) -> list[MarketAdapter]:
+    def _health_key(self, child: MarketAdapter) -> str:
+        """按市场隔离远程源健康度，避免期货/贵金属超时牵连 A 股链路；local 保持全局键兼容。"""
+        if child.name == "local":
+            return "adapter:local"
+        return f"adapter:{self.market.value}:{child.name}"
+
+    def _ordered(self, chain: Sequence[MarketAdapter]) -> list[MarketAdapter]:
         """健康的源优先；全部处于冷却期时仍按原顺序尝试一遍。"""
-        healthy = [item for item in chain if health.is_healthy(f"adapter:{item.name}")]
-        cooling = [item for item in chain if not health.is_healthy(f"adapter:{item.name}")]
+        healthy = [item for item in chain if health.is_healthy(self._health_key(item))]
+        cooling = [item for item in chain if not health.is_healthy(self._health_key(item))]
         return healthy + cooling
 
     async def _write_through(self, response: KlineResponse) -> None:
@@ -96,11 +101,11 @@ class ChainAdapter(MarketAdapter):
                 errors.append(f"{child.name}: {exc}")
                 continue
             except Exception as exc:  # noqa: BLE001
-                health.record(f"adapter:{child.name}", False, str(exc))
+                health.record(self._health_key(child), False, str(exc))
                 errors.append(f"{child.name}: {exc}")
                 continue
             if results:
-                health.record(f"adapter:{child.name}", True)
+                health.record(self._health_key(child), True)
                 return results
             errors.append(f"{child.name}: 空结果")
         logger.debug("搜索全链路未命中 {} {}：{}", self.market.value, keyword, errors[-2:])
@@ -124,13 +129,13 @@ class ChainAdapter(MarketAdapter):
                 errors.append(f"{child.name}: {exc}")
                 continue
             except Exception as exc:  # noqa: BLE001
-                health.record(f"adapter:{child.name}", False, str(exc))
+                health.record(self._health_key(child), False, str(exc))
                 errors.append(f"{child.name}: {exc}")
                 continue
             if not response.bars:
                 errors.append(f"{child.name}: 空数据")
                 continue
-            health.record(f"adapter:{child.name}", True)
+            health.record(self._health_key(child), True)
             await self._write_through(response)
             return response
         raise MarketDataError(f"{self.market.value}/{symbol} 全链路取数失败：{' | '.join(errors[-3:])}")
@@ -145,13 +150,13 @@ class ChainAdapter(MarketAdapter):
                 errors.append(f"{child.name}: {exc}")
                 continue
             except Exception as exc:  # noqa: BLE001
-                health.record(f"adapter:{child.name}", False, str(exc))
+                health.record(self._health_key(child), False, str(exc))
                 errors.append(f"{child.name}: {exc}")
                 continue
             if snapshot.price <= 0:
                 errors.append(f"{child.name}: 价格无效")
                 continue
-            health.record(f"adapter:{child.name}", True)
+            health.record(self._health_key(child), True)
             return snapshot
         raise MarketDataError(f"{self.market.value}/{symbol} 快照取数失败：{' | '.join(errors[-3:])}")
 
@@ -163,10 +168,10 @@ class ChainAdapter(MarketAdapter):
             except MarketDataMiss:
                 continue
             except Exception as exc:  # noqa: BLE001
-                health.record(f"adapter:{child.name}", False, str(exc))
+                health.record(self._health_key(child), False, str(exc))
                 continue
             if book.bids and book.asks:
-                health.record(f"adapter:{child.name}", True)
+                health.record(self._health_key(child), True)
                 return book
         # 所有子源都没有盘口，用快照派生，保证前端与下单测算可用
         snapshot = await self.quote(symbol)
@@ -182,4 +187,28 @@ class ChainAdapter(MarketAdapter):
             timestamp=snapshot.timestamp,
             data_as_of=snapshot.data_as_of,
             source=f"{snapshot.source}:derived",
+        )
+
+    # ------------------------------------------------------------------ 市场级快照
+    async def spot_frame(self, symbols: Sequence[str] | None = None):
+        """按 quote_chain 优先级依次尝试全市场/样本快照，保持统一数据源路由。"""
+        errors: list[str] = []
+        for child in self._ordered(self.quote_chain):
+            try:
+                frame, source = await child.spot_frame(symbols)
+            except MarketDataMiss as exc:
+                errors.append(f"{child.name}: {exc}")
+                continue
+            except Exception as exc:  # noqa: BLE001
+                health.record(self._health_key(child), False, str(exc))
+                errors.append(f"{child.name}: {exc}")
+                continue
+            if frame is not None and not frame.empty:
+                health.record(self._health_key(child), True)
+                return frame, source
+            errors.append(f"{child.name}: 空快照")
+        if symbols is not None:
+            return await super().spot_frame(symbols)
+        raise MarketDataError(
+            f"{self.market.value} 市场快照取数失败：{' | '.join(errors[-3:])}"
         )

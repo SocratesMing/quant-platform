@@ -95,21 +95,24 @@ const imbalance = computed(() => {
 
 .imbalance .bar {
   height: 6px;
-  border-radius: 4px;
-  background: var(--qp-down-soft);
+  border-radius: 999px;
+  background: var(--qp-up-soft);
   overflow: hidden;
+  border: 1px solid var(--qp-border);
 }
 
 .imbalance .bar i {
   display: block;
   height: 100%;
-  background: var(--qp-up);
+  background: var(--qp-down);
+  transition: width var(--qp-duration-base) var(--qp-ease-out);
 }
 
 .legend {
   display: flex;
   justify-content: space-between;
-  font-size: 12px;
+  font-family: var(--qp-font-data);
+  font-size: 11.5px;
   margin-top: 4px;
 }
 
@@ -117,24 +120,27 @@ const imbalance = computed(() => {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  font-family: var(--qp-font-data);
   font-size: 12px;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
 .row {
   display: grid;
-  grid-template-columns: 34px 1fr 72px;
+  grid-template-columns: 36px 1fr 78px;
   align-items: center;
   gap: 8px;
   position: relative;
-  padding: 3px 4px;
-  border-radius: 4px;
-  background: var(--qp-panel);
+  padding: 4px 6px;
+  border-radius: var(--qp-radius-xs);
+  background: transparent;
   overflow: hidden;
 }
 
 .row .tag {
   color: var(--qp-muted);
+  font-family: var(--qp-font-ui);
+  font-size: 11.5px;
   z-index: 1;
 }
 
@@ -143,35 +149,42 @@ const imbalance = computed(() => {
   z-index: 1;
 }
 
+.row .price {
+  font-weight: 600;
+}
+
 .row .volume {
   text-align: right;
-  color: var(--qp-text);
+  color: var(--qp-text-2);
 }
 
 .depth {
   position: absolute;
+  top: 0;
   bottom: 0;
-  left: 0;
-  height: 2px;
-  opacity: 0.72;
+  right: 0;
+  border-radius: var(--qp-radius-xs);
+  transition: width var(--qp-duration-base) var(--qp-ease-out);
 }
 
 .row.ask .depth {
-  background: var(--qp-up);
+  background: var(--qp-up-soft);
 }
 
 .row.bid .depth {
-  background: var(--qp-down);
+  background: var(--qp-down-soft);
 }
 
 .spread {
   text-align: center;
   color: var(--qp-muted);
-  font-size: 12px;
-  padding: 4px 0;
+  font-size: 11.5px;
+  padding: 5px 0;
   border-top: 1px dashed var(--qp-border-2);
   border-bottom: 1px dashed var(--qp-border-2);
   margin: 4px 0;
+  background: var(--qp-panel-3);
+  border-radius: var(--qp-radius-xs);
 }
 
 .up {

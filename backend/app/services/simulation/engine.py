@@ -13,6 +13,7 @@ import pandas as pd
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.cache import cache
 from app.core.config import settings
 from app.db.models import (
     SimulationAccount,
@@ -29,6 +30,8 @@ from app.services.backtest.loader import load_bars, load_portfolio_frames
 from app.services.market.auction import AuctionSnapshot, AuctionSnapshotError, auction_service
 from app.services.market.catalog import find_symbol
 from app.services.market.service import market_service
+from app.services.market.symbols import symbol_cache
+from app.services.simulation.signal_push import derive_action, sign, summarize_actions
 from app.services.strategy.runtime import StrategyError, StrategyNamespace, strategy_runtime
 
 
@@ -245,6 +248,29 @@ class SimulationEngine:
             allow_simulated=True,
         )
         return response.bars[-1].time if response.bars else ""
+
+    async def refresh_market_data(self, account: SimulationAccount) -> int:
+        """失效本账户相关行情缓存，确保本轮读到上游最新数据。
+
+        行情中心默认带 TTL（K 线 60 秒、快照 3 秒），仅靠定时唤醒可能命中
+        旧缓存而跳过重算。这里按标签精确清理，不影响其它账户的缓存。
+        """
+        execution = _execution(account)
+        market = MarketKey(account.market)
+        period = Period(account.period)
+        adjust = _adjust(market)
+        symbols = [account.symbol, *execution.symbols]
+        if market is MarketKey.A_SHARE:
+            symbols.append("000300")
+        tags: set[str] = set()
+        for symbol in dict.fromkeys(item for item in symbols if item):
+            tags.add(f"dataset:{market.value}:{symbol}:{period.value}:{adjust}")
+            tags.add(f"quote:{market.value}:{symbol}")
+            if market is MarketKey.A_SHARE:
+                # 组合策略与基准固定使用 A 股日线前复权。
+                tags.add(f"dataset:a_share:{symbol}:1d:qfq")
+                tags.add(f"quote:a_share:{symbol}")
+        return cache.invalidate_tags(tags)
 
     async def evaluate(self, account: SimulationAccount) -> TargetPlan:
         execution = _execution(account)
@@ -488,6 +514,17 @@ class SimulationEngine:
                     * instrument.multiplier
                     * instrument.margin_rate
                 )
+        try:
+            names = symbol_cache.name_map(
+                market,
+                sorted({position.symbol for position in positions}),
+            )
+        except Exception:  # noqa: BLE001 - 名称补全失败不应阻断盯市
+            names = {}
+        for position in positions:
+            resolved = names.get(position.symbol, "")
+            if resolved and (not position.name or position.name == position.symbol):
+                position.name = resolved
         account.position_value = round(gross, 2)
         account.margin_used = round(margin, 2)
         account.unrealized_pnl = round(unrealized, 2)
@@ -582,6 +619,19 @@ class SimulationEngine:
             prices = await self._quotes(account, all_symbols, plan.prices)
         positions, _ = await self._mark_positions(session, account, prices)
         by_symbol = {item.symbol: item for item in positions if item.quantity != 0}
+        try:
+            cached_names = symbol_cache.name_map(market, all_symbols)
+        except Exception:  # noqa: BLE001 - 名称补全失败不应阻断撮合
+            cached_names = {}
+        display_names = {
+            symbol: (
+                str(auction_payload.get(symbol, {}).get("name") or "").strip()
+                if str(auction_payload.get(symbol, {}).get("name") or "").strip()
+                not in {"", symbol}
+                else cached_names.get(symbol, "")
+            )
+            for symbol in all_symbols
+        }
         trade_date = plan.signal_time[:10] or datetime.now().date().isoformat()
 
         # A 股 T+1：跨交易日才把上一日持仓转为可卖。
@@ -600,11 +650,23 @@ class SimulationEngine:
             if price <= 0:
                 continue
             instrument = _instrument(account, symbol, execution, price)
-            desired_notional = account.notional_capital * weight * execution.position_pct
-            desired_quantity[symbol] = _round_lot(
-                desired_notional / (price * instrument.multiplier),
-                instrument.lot_size,
-            )
+            if market is MarketKey.FUTURES:
+                # 期货按保证金预算折算手数，与 BacktestConfig.position_pct 口径一致：
+                # 可用保证金 ≈ 账户资金 × position_pct，而不是合约名义价值。
+                margin_per_lot = price * instrument.multiplier * max(
+                    instrument.margin_rate, 1e-9
+                )
+                raw_quantity = (
+                    max(0.0, account.cash) * execution.position_pct * weight
+                ) / margin_per_lot
+            else:
+                desired_notional = (
+                    account.notional_capital * weight * execution.position_pct
+                )
+                raw_quantity = desired_notional / (
+                    price * instrument.multiplier
+                )
+            desired_quantity[symbol] = _round_lot(raw_quantity, instrument.lot_size)
 
         deltas: list[tuple[str, float]] = []
         for symbol in all_symbols:
@@ -689,6 +751,7 @@ class SimulationEngine:
                 fee,
                 instrument,
                 trade_date,
+                name=display_names.get(symbol, ""),
             )
             if position is not None:
                 by_symbol[symbol] = position
@@ -699,15 +762,12 @@ class SimulationEngine:
                 order_ref=f"SIM-{uuid.uuid4().hex[:16].upper()}",
                 symbol=symbol,
                 name=(
-                    position.name
-                    if position is not None
-                    else str(
-                        auction_payload.get(symbol, {}).get("name")
-                        or (
-                            find_symbol(market, symbol).name
-                            if find_symbol(market, symbol)
-                            else symbol
-                        )
+                    (position.name if position is not None and position.name != symbol else "")
+                    or display_names.get(symbol, "")
+                    or (
+                        find_symbol(market, symbol).name
+                        if find_symbol(market, symbol)
+                        else symbol
                     )
                 ),
                 side=side,
@@ -806,14 +866,33 @@ class SimulationEngine:
         )
         if existing is not None:
             return
+        prior = dict(account.last_targets or {})
+        actions = {
+            symbol: derive_action(sign(prior.get(symbol, 0)), sign(target))
+            for symbol, target in plan.targets.items()
+        }
+        # 组合账户的候选池可能有几百只，未选中的目标都是 0；信号表只保存
+        # 真正有目标或刚被调出的标的，避免前端和推送里出现整页 0 目标。
+        active_targets = {
+            symbol: value
+            for symbol, value in plan.targets.items()
+            if abs(float(value)) > 1e-9
+        }
+        active_prices = {
+            symbol: value
+            for symbol, value in plan.prices.items()
+            if symbol in active_targets
+        }
         session.add(
             SimulationSignal(
                 simulation_id=account.id,
                 signal_time=signal_time,
                 market_time=plan.market_time,
                 source=plan.source,
-                targets=self._normalized_values(plan.targets),
-                prices=self._normalized_values(plan.prices),
+                targets=self._normalized_values(active_targets),
+                prices=self._normalized_values(active_prices),
+                slot="bar",
+                action=summarize_actions(actions) or ("flat" if not active_targets else ""),
                 changed=self._targets_changed(plan.targets, account.last_targets),
                 order_count=order_count,
             )
@@ -841,6 +920,8 @@ class SimulationEngine:
         fee: float,
         instrument: PaperInstrument,
         trade_date: str,
+        *,
+        name: str = "",
     ) -> tuple[SimulationPosition | None, float]:
         old_q = float(position.quantity) if position else 0.0
         old_avg = float(position.avg_price) if position else 0.0
@@ -883,10 +964,15 @@ class SimulationEngine:
             return None, realized
         if position is None:
             known = find_symbol(MarketKey(account.market), symbol)
+            display_name = (
+                str(name or "").strip()
+                or (known.name if known and known.name != symbol else "")
+                or symbol
+            )
             position = SimulationPosition(
                 simulation_id=account.id,
                 symbol=symbol,
-                name=known.name if known else symbol,
+                name=display_name,
                 quantity=new_q,
                 available_quantity=available,
                 avg_price=fill,
@@ -899,6 +985,8 @@ class SimulationEngine:
             )
             session.add(position)
         else:
+            if name and (not position.name or position.name == position.symbol):
+                position.name = str(name).strip()
             position.quantity = new_q
             position.available_quantity = available
             position.avg_price = new_avg

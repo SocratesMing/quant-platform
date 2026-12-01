@@ -56,6 +56,12 @@ const routes: RouteRecordRaw[] = [
     meta: { title: '资金流详情' },
   },
   {
+    path: '/detail/bond/:tenor(\\d+)',
+    name: 'bond-detail',
+    component: () => import('@/views/BondDetailView.vue'),
+    meta: { title: '国债收益率 K线' },
+  },
+  {
     path: '/strategies',
     name: 'strategies',
     component: () => import('@/views/StrategyManageView.vue'),

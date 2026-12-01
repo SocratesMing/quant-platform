@@ -87,6 +87,10 @@ def _rows(market: MarketKey, frame: pd.DataFrame) -> list[dict[str, Any]]:
     symbol_col = pick_column(frame, "symbol", "代码")
     name_col = pick_column(frame, "name", "名称")
     price_col = pick_column(frame, "price", "最新价", "现价")
+    prev_close_col = pick_column(frame, "prev_close", "昨收", "昨收价")
+    open_col = pick_column(frame, "open", "今开", "开盘", "开盘价")
+    high_col = pick_column(frame, "high", "最高", "最高价")
+    low_col = pick_column(frame, "low", "最低", "最低价")
     pct_col = pick_column(frame, "change_pct", "涨跌幅")
     amount_col = pick_column(frame, "amount", "成交额")
     volume_col = pick_column(frame, "volume", "成交量")
@@ -102,6 +106,12 @@ def _rows(market: MarketKey, frame: pd.DataFrame) -> list[dict[str, Any]]:
                 "symbol": symbol,
                 "name": name or symbol,
                 "price": to_float(record.get(price_col) if price_col else 0),
+                "prev_close": to_float(
+                    record.get(prev_close_col) if prev_close_col else 0
+                ),
+                "open": to_float(record.get(open_col) if open_col else 0),
+                "high": to_float(record.get(high_col) if high_col else 0),
+                "low": to_float(record.get(low_col) if low_col else 0),
                 "change_pct": to_float(record.get(pct_col) if pct_col else 0),
                 "amount": to_float(record.get(amount_col) if amount_col else 0),
                 "volume": to_float(record.get(volume_col) if volume_col else 0),

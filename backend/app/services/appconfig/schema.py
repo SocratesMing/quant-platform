@@ -78,6 +78,96 @@ class FieldSpec:
 FIELDS: tuple[FieldSpec, ...] = (
     # ------------------------------------------------------------ 数据源
     FieldSpec(
+        key="datasource.primary",
+        label="全局主行情数据源",
+        group="datasource",
+        target="market_data_source",
+        kind="enum",
+        default="auto",
+        choices=("auto", "akshare", "fuyao", "oanda", "polygon", "ib"),
+        description=(
+            "统一控制实时报价、K 线、盘口、自选、同步入库与回测的主数据源；"
+            "auto=按市场自动择优（已配置增强源优先、AkShare 兜底）。"
+        ),
+        section="统一行情数据源路由",
+    ),
+    FieldSpec(
+        key="datasource.fallback",
+        label="主源异常时自动降级到备用源",
+        group="datasource",
+        target="market_data_fallback",
+        kind="bool",
+        default=True,
+        description="开启后，主数据源暂不可用或不支持分钟级周期时自动切换到备用通道；关闭则严格只用所选主源。",
+        section="统一行情数据源路由",
+    ),
+    FieldSpec(
+        key="datasource.market.a_share",
+        label="A 股数据源",
+        group="datasource",
+        target="market_source_a_share",
+        kind="enum",
+        default="inherit",
+        choices=("inherit", "auto", "akshare", "fuyao"),
+        description="inherit=跟随全局主数据源；可单独为 A 股指定 AkShare 或 Fuyao。",
+        section="分市场数据源覆盖",
+    ),
+    FieldSpec(
+        key="datasource.market.futures",
+        label="国内期货数据源",
+        group="datasource",
+        target="market_source_futures",
+        kind="enum",
+        default="inherit",
+        choices=("inherit", "auto", "akshare"),
+        description="inherit=跟随全局；国内期货主力连续统一使用 AkShare 通道。",
+        section="分市场数据源覆盖",
+    ),
+    FieldSpec(
+        key="datasource.market.metals",
+        label="贵金属数据源",
+        group="datasource",
+        target="market_source_metals",
+        kind="enum",
+        default="inherit",
+        choices=("inherit", "auto", "akshare", "oanda", "ib"),
+        description="支持 AkShare、OANDA 或 Interactive Brokers。",
+        section="分市场数据源覆盖",
+    ),
+    FieldSpec(
+        key="datasource.market.forex",
+        label="外汇数据源",
+        group="datasource",
+        target="market_source_forex",
+        kind="enum",
+        default="inherit",
+        choices=("inherit", "auto", "akshare", "oanda", "ib"),
+        description="支持 AkShare、OANDA 或 Interactive Brokers。",
+        section="分市场数据源覆盖",
+    ),
+    FieldSpec(
+        key="datasource.market.us_stock",
+        label="美股数据源",
+        group="datasource",
+        target="market_source_us_stock",
+        kind="enum",
+        default="inherit",
+        choices=("inherit", "auto", "akshare", "polygon", "ib"),
+        description="支持 AkShare、Polygon.io 或 Interactive Brokers。",
+        section="分市场数据源覆盖",
+    ),
+    FieldSpec(
+        key="datasource.market.hk_stock",
+        label="港股数据源",
+        group="datasource",
+        target="market_source_hk_stock",
+        kind="enum",
+        default="inherit",
+        choices=("inherit", "auto", "akshare"),
+        description="支持 AkShare 港股通道。",
+        section="分市场数据源覆盖",
+    ),
+    FieldSpec(
         key="akshare.enabled",
         label="启用 akshare 通道",
         group="datasource",
@@ -86,6 +176,7 @@ FIELDS: tuple[FieldSpec, ...] = (
         default=True,
         description="akshare 是内置的免费数据通道，覆盖 A 股 / 期货 / 贵金属 / 外汇 / 美股 / 港股。",
         provider="akshare",
+        section="AkShare · 内置免费通道",
     ),
     FieldSpec(
         key="akshare.prefer",
@@ -97,6 +188,7 @@ FIELDS: tuple[FieldSpec, ...] = (
         choices=("auto", "em", "sina"),
         description="auto=按内置顺序；em=东方财富优先；sina=新浪优先（同一标的可多站点互为备份）。",
         provider="akshare",
+        section="AkShare · 内置免费通道",
     ),
     FieldSpec(
         key="akshare.timeout",
@@ -107,6 +199,7 @@ FIELDS: tuple[FieldSpec, ...] = (
         default=20.0,
         description="所有 akshare 同步取数调用的超时保护，超时后链路自动降级到下一个来源。",
         provider="akshare",
+        section="AkShare · 内置免费通道",
     ),
     FieldSpec(
         key="akshare.spot_ttl",
@@ -117,6 +210,7 @@ FIELDS: tuple[FieldSpec, ...] = (
         default=60.0,
         description="搜索 / 列表页用的全市场快照缓存时长，调大可减少对上游站点的请求。",
         provider="akshare",
+        section="AkShare · 内置免费通道",
     ),
     FieldSpec(
         key="akshare.workers",
@@ -130,6 +224,7 @@ FIELDS: tuple[FieldSpec, ...] = (
             "调小可降低被上游限流的概率。生效需重启服务。"
         ),
         provider="akshare",
+        section="AkShare · 内置免费通道",
     ),
     FieldSpec(
         key="oanda.token",
@@ -141,6 +236,7 @@ FIELDS: tuple[FieldSpec, ...] = (
         placeholder="个人访问令牌",
         description="覆盖外汇 / 贵金属，纯 HTTP，无需额外依赖。",
         provider="oanda",
+        section="OANDA · 外汇与贵金属",
     ),
     FieldSpec(
         key="oanda.account_id",
@@ -151,6 +247,7 @@ FIELDS: tuple[FieldSpec, ...] = (
         placeholder="例如 101-004-1234567-001",
         description="可选；填写后实时报价走账户 pricing 接口，否则退回分钟线。",
         provider="oanda",
+        section="OANDA · 外汇与贵金属",
     ),
     FieldSpec(
         key="oanda.env",
@@ -162,6 +259,7 @@ FIELDS: tuple[FieldSpec, ...] = (
         choices=("practice", "live"),
         description="practice 为模拟环境，接入实盘前请保持 practice。",
         provider="oanda",
+        section="OANDA · 外汇与贵金属",
     ),
     FieldSpec(
         key="polygon.api_key",
@@ -173,6 +271,7 @@ FIELDS: tuple[FieldSpec, ...] = (
         placeholder="Polygon dashboard 中的 API Key",
         description="覆盖美股；免费档仅提供 EOD 聚合数据。",
         provider="polygon",
+        section="Polygon.io · 美股行情",
     ),
     FieldSpec(
         key="fuyao.api_key",
@@ -209,6 +308,7 @@ FIELDS: tuple[FieldSpec, ...] = (
         default=False,
         description="需要本机运行 TWS 或 IB Gateway，并安装 ib_async 可选依赖。",
         provider="ib",
+        section="Interactive Brokers · TWS / Gateway",
     ),
     FieldSpec(
         key="ib.host",
@@ -218,6 +318,7 @@ FIELDS: tuple[FieldSpec, ...] = (
         kind="str",
         default="127.0.0.1",
         provider="ib",
+        section="Interactive Brokers · TWS / Gateway",
     ),
     FieldSpec(
         key="ib.port",
@@ -228,6 +329,7 @@ FIELDS: tuple[FieldSpec, ...] = (
         default=7497,
         description="TWS 模拟 7497 / 实盘 7496；IB Gateway 为 4002 / 4001。",
         provider="ib",
+        section="Interactive Brokers · TWS / Gateway",
     ),
     FieldSpec(
         key="ib.client_id",
@@ -237,6 +339,7 @@ FIELDS: tuple[FieldSpec, ...] = (
         kind="int",
         default=11,
         provider="ib",
+        section="Interactive Brokers · TWS / Gateway",
     ),
     # ------------------------------------------------------------ 策略工作目录
     FieldSpec(
@@ -292,6 +395,15 @@ FIELDS: tuple[FieldSpec, ...] = (
         kind="float",
         default=15.0,
         description="后台检查到期仿真账户的间隔；单个账户的实际求值频率由其发布参数控制。",
+    ),
+    FieldSpec(
+        key="strategy.simulation_market_refresh_seconds",
+        label="仿真行情拉取间隔（秒）",
+        group="strategy",
+        target="simulation_market_refresh_seconds",
+        kind="int",
+        default=1800,
+        description="新建仿真账户默认每轮强制拉取最新行情并重跑的间隔，默认 30 分钟；发布时可单独覆盖。",
     ),
     FieldSpec(
         key="strategy.simulation_pnl_refresh_seconds",
@@ -574,6 +686,51 @@ FIELDS: tuple[FieldSpec, ...] = (
         description=(
             "外部策略调用信号发布 API 时必须携带 Authorization: Bearer <Token>。启用推送前必须配置。"
         ),
+    ),
+    FieldSpec(
+        key="notify.simulation.enabled",
+        label="启用仿真时段信号",
+        group="notify",
+        target="simulation_signal_push_enabled",
+        kind="bool",
+        default=True,
+        section="仿真信号",
+        description=(
+            "运行中的仿真账户按交易时段记录信号，目标变化时才自动推送；手动立即推送不受限制。"
+            "期货日盘和夜盘按品种在收盘前10分钟触发，无夜盘品种自动跳过。"
+        ),
+    ),
+    FieldSpec(
+        key="notify.simulation.morning_time",
+        label="早盘信号时间",
+        group="notify",
+        target="simulation_signal_morning_time",
+        kind="str",
+        default="08:55",
+        placeholder="08:55",
+        section="仿真信号",
+        description="交易所本地时间，HH:MM；建议设在开盘前 5 分钟。",
+    ),
+    FieldSpec(
+        key="notify.simulation.close_time",
+        label="A 股 / 非期货收盘信号时间",
+        group="notify",
+        target="simulation_signal_close_time",
+        kind="str",
+        default="15:05",
+        placeholder="15:05",
+        section="仿真信号",
+        description="交易所本地时间，HH:MM；期货日盘与夜盘按品种自动识别。",
+    ),
+    FieldSpec(
+        key="notify.simulation.weekdays_only",
+        label="仅交易日发送",
+        group="notify",
+        target="simulation_signal_weekdays_only",
+        kind="bool",
+        default=True,
+        section="仿真信号",
+        description="按交易所日历跳过周末与节假日。",
     ),
     FieldSpec(
         key="notify.email.enabled",

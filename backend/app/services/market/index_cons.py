@@ -182,7 +182,9 @@ async def _enrich(items: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], li
     stages: dict[str, dict[str, float | None]] = {}
     try:
         async with httpx.AsyncClient(
-            timeout=httpx.Timeout(SINA_KLINE_TIMEOUT, connect=4.0), headers=SINA_QUOTE_HEADERS
+            timeout=httpx.Timeout(SINA_KLINE_TIMEOUT, connect=4.0),
+            headers=SINA_QUOTE_HEADERS,
+            trust_env=False,
         ) as client:
             stages = await _stage_returns(
                 client, stage_targets, asyncio.Semaphore(SINA_KLINE_CONCURRENCY)

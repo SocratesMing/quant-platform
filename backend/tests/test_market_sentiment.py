@@ -138,3 +138,30 @@ def test_sampled_market_reports_failure(monkeypatch) -> None:
     payload = asyncio.run(sentiment._build(MarketKey.METALS, 5))
     assert payload["scope"] == "unavailable"
     assert "上游不可用" in payload["errors"]["sentiment"]
+
+
+def test_sentiment_rows_keep_intraday_metrics_for_wide_tables() -> None:
+    frame = pd.DataFrame(
+        [
+            {
+                "symbol": "NVDA",
+                "name": "英伟达",
+                "price": 155.38,
+                "prev_close": 165.05,
+                "open": 160.0,
+                "high": 162.0,
+                "low": 154.0,
+                "change_pct": -5.8588,
+                "volume": 382_926_488,
+                "amount": 59_499_117_705.44,
+            }
+        ]
+    )
+
+    item = sentiment._rows(MarketKey.US_STOCK, frame)[0]
+
+    assert item["prev_close"] == 165.05
+    assert item["open"] == 160.0
+    assert item["high"] == 162.0
+    assert item["low"] == 154.0
+    assert item["volume"] == 382_926_488

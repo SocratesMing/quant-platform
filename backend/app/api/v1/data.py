@@ -17,8 +17,7 @@ from app.services.market.ingest import (
     ingest_many,
     resolve_history_start,
 )
-from app.services.market.providers import provider_status
-from app.services.market.registry import adapter_detail
+from app.services.market.registry import datasource_overview
 from app.services.market.store import default_adjust, get_store
 from app.services.sync.events import publish_changed_datasets
 
@@ -135,10 +134,4 @@ async def clear_store(
 
 @router.get("/providers", summary="数据源配置状态与链路组成")
 async def providers() -> dict[str, object]:
-    return {
-        "data_mode": settings.data_mode,
-        "store_enabled": settings.store_enabled,
-        "history_start_date": settings.history_start_date,
-        "providers": provider_status(),
-        "markets": adapter_detail(),
-    }
+    return datasource_overview()

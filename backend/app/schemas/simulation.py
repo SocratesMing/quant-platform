@@ -8,7 +8,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field, field_validator
 
 from app.core.config import settings
-from app.schemas.market import MarketKey, Period
+from app.schemas.market import KlineBar, MarketKey, Period
 
 SimulationStatus = Literal["running", "stopped", "error", "superseded"]
 
@@ -25,12 +25,17 @@ class SimulationExecutionConfig(BaseModel):
         default=False,
         description="由外部周频任务生成完整信号并直接驱动仿真，内置轮询器跳过该账户",
     )
-    poll_interval_seconds: int = Field(default=60, ge=10, le=86400)
+    poll_interval_seconds: int = Field(
+        default_factory=lambda: settings.simulation_market_refresh_seconds,
+        ge=10,
+        le=86400,
+        description="行情拉取与策略重跑间隔（秒），默认 1800 秒即 30 分钟",
+    )
     snapshot_interval_seconds: int = Field(
-        default=1800,
+        default_factory=lambda: settings.simulation_pnl_refresh_seconds,
         ge=30,
         le=86400,
-        description="自动损益刷新与权益快照的默认间隔，平台定时任务为 30 分钟",
+        description="无新行情时的闲置盯市与权益快照间隔，默认 30 分钟",
     )
     history_bars: int = Field(
         default_factory=lambda: settings.simulation_default_history_bars,
@@ -39,6 +44,30 @@ class SimulationExecutionConfig(BaseModel):
     )
     position_pct: float = Field(default=0.95, gt=0, le=1)
     allow_short: bool = False
+    signal_push_enabled: bool = Field(
+        default=True,
+        description="是否为该账户生成早盘、日盘收盘及适用夜盘信号并推送",
+    )
+    signal_push_morning: str = Field(
+        default="",
+        description="该账户的早盘信号时间（HH:MM）；留空使用全局配置",
+    )
+    signal_push_close: str = Field(
+        default="",
+        description="该账户的日盘收盘信号时间（HH:MM）；期货留空自动取收盘前10分钟",
+    )
+    signal_push_night: str = Field(
+        default="",
+        description="该账户的夜盘信号时间（HH:MM）；留空按期货品种自动识别",
+    )
+    signal_push_close_always: bool = Field(
+        default=False,
+        description="收盘目标未变化时仍强制推送；用于需要每日尾盘确认的策略",
+    )
+    signal_push_night_always: bool = Field(
+        default=False,
+        description="夜盘目标未变化时仍强制推送；仅对有夜盘的期货账户生效",
+    )
     commission_rate: float | None = Field(default=None, ge=0, le=0.05)
     min_commission: float | None = Field(default=None, ge=0)
     slippage_bps: float = Field(default=1.0, ge=0, le=200)
@@ -54,6 +83,21 @@ class SimulationExecutionConfig(BaseModel):
     @classmethod
     def _unique_symbols(cls, value: list[str]) -> list[str]:
         return list(dict.fromkeys(item.strip() for item in value if item.strip()))
+
+    @field_validator("signal_push_morning", "signal_push_close", "signal_push_night")
+    @classmethod
+    def _clock_text(cls, value: str) -> str:
+        text = str(value or "").strip()
+        if not text:
+            return ""
+        try:
+            hour, minute = text.split(":", 1)
+            hour_i, minute_i = int(hour), int(minute)
+        except (TypeError, ValueError) as exc:
+            raise ValueError("时间必须是 HH:MM 格式") from exc
+        if not (0 <= hour_i <= 23 and 0 <= minute_i <= 59):
+            raise ValueError("时间必须是 HH:MM 格式")
+        return f"{hour_i:02d}:{minute_i:02d}"
 
 
 class SimulationPublishRequest(BaseModel):
@@ -152,9 +196,24 @@ class SimulationSignalRead(BaseModel):
     source: str = ""
     targets: dict[str, float] = Field(default_factory=dict)
     prices: dict[str, float] = Field(default_factory=dict)
+    slot: str = "bar"
+    action: str = ""
+    action_cn: str = ""
     changed: bool = False
     order_count: int = 0
     created_at: datetime
+
+
+class SimulationSignalPushResponse(BaseModel):
+    account_id: int
+    slot: str
+    action: str = ""
+    action_cn: str = ""
+    message: str = ""
+    saved_path: str = ""
+    dispatched: bool = False
+    reason: str = ""
+    channels: list[dict[str, Any]] = Field(default_factory=list)
 
 
 class SimulationEquityPointRead(BaseModel):
@@ -176,8 +235,55 @@ class SimulationLogRead(BaseModel):
     created_at: datetime
 
 
+class SimulationChartSymbol(BaseModel):
+    """仿真策略关联的可查看 K 线品种。"""
+
+    symbol: str
+    name: str = ""
+    position_quantity: float = 0.0
+    avg_price: float = 0.0
+    last_price: float = 0.0
+    unrealized_pnl: float = 0.0
+    order_count: int = 0
+    target_weight: float = 0.0
+
+
+class SimulationTradeMarker(BaseModel):
+    """K 线图上的仿真买卖点标注（含成交价、成交量与对齐后的 K 线时间）。"""
+
+    order_id: int
+    order_ref: str
+    symbol: str
+    side: Literal["buy", "sell"]
+    time: str
+    signal_time: str = ""
+    price: float
+    quantity: float
+    unit: str = ""
+    notional: float = 0.0
+    fee: float = 0.0
+    realized_pnl: float = 0.0
+    reason: str = ""
+
+
+class SimulationKlineResponse(BaseModel):
+    """仿真策略品种 K 线与买卖点数据。"""
+
+    account_id: int
+    market: MarketKey
+    symbol: str
+    name: str = ""
+    period: Period
+    adjust: str = "none"
+    source: str = ""
+    bars: list[KlineBar] = Field(default_factory=list)
+    markers: list[SimulationTradeMarker] = Field(default_factory=list)
+    symbols: list[SimulationChartSymbol] = Field(default_factory=list)
+
+
 class SimulationPnlAnalysis(BaseModel):
     account_id: int
+    interval: Literal["daily", "hourly"] = "daily"
     start: str = ""
     end: str = ""
     points: list[SimulationEquityPointRead] = Field(default_factory=list)
@@ -219,3 +325,31 @@ class SimulationPublishResponse(BaseModel):
     account: SimulationAccountRead
     superseded_id: int | None = None
     warning: str = ""
+
+
+class SimulationSignalPushUpdate(BaseModel):
+    """原地更新仿真账户的信号发送开关与可选推送选项（不重建账本）。"""
+
+    enabled: bool = Field(description="是否开启该仿真策略的信号发送")
+    close_always: bool | None = Field(default=None, description="收盘目标不变时是否仍强制推送")
+    night_always: bool | None = Field(default=None, description="夜盘目标不变时是否仍强制推送")
+    morning_time: str | None = Field(default=None, description="早盘信号时间 HH:MM，空串回退全局")
+    close_time: str | None = Field(default=None, description="收盘信号时间 HH:MM，空串回退默认")
+    night_time: str | None = Field(default=None, description="夜盘信号时间 HH:MM，空串按品种自动")
+
+    @field_validator("morning_time", "close_time", "night_time")
+    @classmethod
+    def _validate_clock(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        text = str(value).strip()
+        if not text:
+            return ""
+        try:
+            hour, minute = text.split(":", 1)
+            hour_i, minute_i = int(hour), int(minute)
+        except (TypeError, ValueError) as exc:
+            raise ValueError("时间必须是 HH:MM 格式") from exc
+        if not (0 <= hour_i <= 23 and 0 <= minute_i <= 59):
+            raise ValueError("时间必须是 HH:MM 格式")
+        return f"{hour_i:02d}:{minute_i:02d}"

@@ -6,7 +6,6 @@ defineProps<{
   activePath: string
   collapsed: boolean
   expanded: Record<string, boolean>
-  version: string
 }>()
 
 const emit = defineEmits<{
@@ -23,10 +22,19 @@ const emit = defineEmits<{
       :title="collapsed ? 'Quant Research' : undefined"
       @click="emit('navigate', '/')"
     >
-      <span class="logo">Q</span>
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
+          <path d="M5 17V11M5 11V7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity="0.55" />
+          <rect x="3.4" y="10.5" width="3.2" height="4.8" rx="0.8" fill="#08b38c" />
+          <path d="M12 18V6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity="0.55" />
+          <rect x="10.4" y="8.2" width="3.2" height="6.8" rx="0.8" fill="#f23645" />
+          <path d="M19 16V4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity="0.55" />
+          <rect x="17.4" y="6.2" width="3.2" height="5.8" rx="0.8" fill="currentColor" />
+        </svg>
+      </span>
       <span v-if="!collapsed" class="brand-text">
-        <strong>Quant Research</strong>
-        <span>多市场量化研究工作台</span>
+        <strong>Quant Terminal</strong>
+        <span>多市场量化行情工作台</span>
       </span>
     </button>
 
@@ -75,9 +83,6 @@ const emit = defineEmits<{
         <el-icon><Setting /></el-icon>
         <span v-if="!collapsed">设置</span>
       </button>
-      <div v-if="!collapsed" class="runtime">
-        <span class="version">v{{ version }}</span>
-      </div>
     </footer>
   </div>
 </template>
@@ -152,29 +157,29 @@ const emit = defineEmits<{
 .nav-scroll {
   flex: 1;
   min-height: 0;
-  padding: 6px 0 8px;
+  padding: 4px 0 6px;
   overscroll-behavior: contain;
   overflow-y: auto;
 }
 
 .nav-group + .nav-group {
-  margin-top: 4px;
+  margin-top: 2px;
 }
 
 .group-toggle {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  width: calc(100% - 16px);
-  min-height: 32px;
-  margin: 1px 8px;
-  padding: 4px 8px;
+  width: calc(100% - 14px);
+  min-height: 28px;
+  margin: 1px 7px;
+  padding: 3px 8px;
   border: 0;
   border-radius: var(--qp-radius-sm);
   background: transparent;
   color: var(--qp-nav-muted);
   font-family: var(--qp-font-heading);
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 600;
   text-align: left;
   cursor: pointer;
@@ -203,11 +208,11 @@ const emit = defineEmits<{
 .nav-item {
   display: flex;
   align-items: center;
-  gap: 9px;
-  width: calc(100% - 16px);
-  height: 36px;
-  margin: 0 8px;
-  padding: 0 9px;
+  gap: 8px;
+  width: calc(100% - 14px);
+  height: 34px;
+  margin: 0 7px;
+  padding: 0 8px;
   border: 0;
   border-radius: var(--qp-radius-sm);
   background: transparent;
@@ -226,9 +231,9 @@ const emit = defineEmits<{
 }
 
 .nav-item .el-icon {
-  width: 18px;
+  width: 17px;
   flex: 0 0 auto;
-  font-size: 17px;
+  font-size: 16px;
 }
 
 .nav-item:hover,
@@ -245,21 +250,7 @@ const emit = defineEmits<{
 }
 
 .nav-footer {
-  padding: 8px 0 12px;
+  padding: 6px 0 8px;
   border-top: 1px solid var(--qp-border);
-}
-
-.runtime {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-  margin: 7px 16px 0;
-  color: var(--qp-nav-muted);
-  font-size: 11px;
-}
-
-.version {
-  font-family: var(--qp-font-mono);
 }
 </style>

@@ -112,8 +112,9 @@ kline → │ LocalStore   │ ──────────► │ OANDA / Pol
   策略版本、源码和合并后的运行参数。
 - 每次发布创建新的 `simulation_accounts`，旧账户标记为 `superseded`，重新设置
   名义本金或参数不会覆盖历史订单。
-- 后台 `SimulationService` 按账户 `poll_interval_seconds` 求值；服务启动时先恢复所有
-  `auto_start=true` 的账户，再进入轮询循环。
+- 后台 `SimulationService` 按账户 `poll_interval_seconds` 求值，默认 1800 秒（30 分钟），
+  可在发布 / 重新发布仿真时按账户覆盖。每轮执行前先按标签失效该账户的 K 线与快照缓存，
+  强制拉取上游最新行情；服务启动时先恢复所有 `auto_start=true` 的账户，再进入轮询循环。
 - 仿真执行器兼容信号、连续权重和组合权重三类策略入口。订单进入
   `simulation_orders`，完整目标计划进入 `simulation_signals`，净头寸进入
   `simulation_positions`，权益变化进入 `simulation_equity_points`。
@@ -124,6 +125,9 @@ kline → │ LocalStore   │ ──────────► │ OANDA / Pol
 - 行情没有出现新 K 线时不重复执行完整策略；运行中账户的闲置持仓盯市、损益和权益
   快照默认每 30 分钟更新一次（`simulation_pnl_refresh_seconds=1800`），成交发生时
   仍立即刷新账本。旧版默认的 300 秒快照配置会在服务启动时自动迁移到当前默认周期。
+  损益曲线支持日线 / 小时线聚合，并按账户所在市场交易日历剔除周末与休市日。
+- 期货行情统一走 AKShare：实时目录、K 线、快照与盘口派生不混用 IB 或新浪直连；
+  本地库只保存 AKShare 下载结果，并作为回测历史缓存。
 - A 股 / 期货沿用国内手数、T+1、保证金和费用规则；其它市场使用现金账户近似。
 - `/runtime` 只展示仿真策略列表；单策略详情和信号历史分别由
   `/runtime/simulations/{id}`、`/runtime/simulations/{id}/signals` 提供。

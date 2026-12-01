@@ -3,7 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#131722" id="theme-color-meta" />
+    <meta name="theme-color" content="#0b0e14" id="theme-color-meta" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+    />
     <title>量化研究平台 · Quant Research Platform</title>
     <script>
       // 在首屏渲染前确定主题，避免深浅色闪一下
@@ -14,7 +21,7 @@
           document.documentElement.classList.toggle('dark', dark)
           document.documentElement.dataset.theme = dark ? 'dark' : 'light'
           document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
-          document.getElementById('theme-color-meta').setAttribute('content', dark ? '#131722' : '#f4f5f8')
+          document.getElementById('theme-color-meta').setAttribute('content', dark ? '#0b0e14' : '#f1f4f9')
         } catch (e) {
           document.documentElement.classList.add('dark')
           document.documentElement.dataset.theme = 'dark'

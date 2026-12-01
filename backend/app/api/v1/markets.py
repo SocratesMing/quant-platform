@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
-import asyncio
-
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from app.api.deps import get_market_service, http_error
 from app.schemas.market import (
+    BondYieldHistory,
+    BondYieldOverview,
+    FuturesCatalog,
     KlineResponse,
     MarketInfo,
     MarketKey,
@@ -16,6 +17,8 @@ from app.schemas.market import (
     QuoteSnapshot,
     SymbolInfo,
 )
+from app.services.market.bond_yields import bond_yield_service
+from app.services.market.futures_catalog import build_futures_catalog
 from app.services.market.sentiment import market_sentiment
 from app.services.market.service import MarketService, normalize_symbols
 from app.services.market.synthetic import catalog_symbols
@@ -38,6 +41,53 @@ async def search_symbols(
 ) -> list[SymbolInfo]:
     try:
         return await service.search(keyword, market, limit)
+    except Exception as exc:  # noqa: BLE001
+        raise http_error(exc) from exc
+
+
+@router.get(
+    "/futures/catalog",
+    response_model=FuturesCatalog,
+    summary="期货交易所 / 分类 / 品种目录",
+)
+async def futures_catalog(
+    service: MarketService = Depends(get_market_service),
+) -> FuturesCatalog:
+    try:
+        items = await service.search("", MarketKey.FUTURES, 1000)
+    except Exception as exc:  # noqa: BLE001
+        raise http_error(exc) from exc
+    return build_futures_catalog(items)
+
+
+@router.get(
+    "/bonds/yields",
+    response_model=BondYieldOverview,
+    summary="中国与美国国债收益率曲线",
+)
+async def bond_yields() -> BondYieldOverview:
+    try:
+        return await bond_yield_service.overview()
+    except Exception as exc:  # noqa: BLE001
+        raise http_error(exc) from exc
+
+
+@router.get(
+    "/bonds/yields/{region}/{tenor}/history",
+    response_model=BondYieldHistory,
+    summary="单期限国债收益率日K",
+)
+async def bond_yield_history(
+    region: str,
+    tenor: int,
+    limit: int = Query(500, ge=30, le=1000),
+) -> BondYieldHistory:
+    if region not in {"cn", "us"}:
+        raise HTTPException(status_code=404, detail="不支持的国债市场")
+    if tenor not in {1, 2, 3, 5, 7, 10, 20, 30}:
+        raise HTTPException(status_code=404, detail="不支持的国债期限")
+    try:
+        return await bond_yield_service.history(region, tenor, limit)
     except Exception as exc:  # noqa: BLE001
         raise http_error(exc) from exc
 
@@ -116,22 +166,8 @@ async def market_snapshot(
     limit: int = Query(5, ge=1, le=20),
     service: MarketService = Depends(get_market_service),
 ) -> dict[str, object]:
-    """一次性返回该市场默认品种的快照，前端首屏只需一个请求。"""
-    symbols = catalog_symbols(market)[:limit]
-    codes = [item.symbol for item in symbols] or service.get_market(market).default_symbols[:limit]
-    quotes = await asyncio.gather(
-        *(service.quote(market, code) for code in codes), return_exceptions=True
-    )
-    payload = []
-    for code, outcome in zip(codes, quotes, strict=True):
-        if isinstance(outcome, BaseException):
-            empty = QuoteSnapshot.empty(market, code)
-            empty.status = "error"
-            empty.extra = {"error": str(outcome)}
-            payload.append(empty.model_dump())
-        else:
-            payload.append(outcome.model_dump())
-    return {"market": market.value, "count": len(payload), "quotes": payload}
+    """一次性返回该市场默认品种的快照，统一经由 MarketService 批量取数。"""
+    return await service.snapshot(market, limit=limit)
 
 
 @router.get("/{market}/sentiment", summary="市场情绪与资金概览（行情中心）")

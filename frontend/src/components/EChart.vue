@@ -1,11 +1,32 @@
 <script setup lang="ts">
-import * as echarts from 'echarts'
+import * as echarts from 'echarts/core'
+import { BarChart, LineChart } from 'echarts/charts'
+import {
+  DataZoomComponent,
+  GridComponent,
+  LegendComponent,
+  MarkLineComponent,
+  TooltipComponent,
+} from 'echarts/components'
+import { CanvasRenderer } from 'echarts/renderers'
+import type { EChartsOption } from 'echarts'
 import { onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { useThemeStore } from '@/stores/theme'
 
+echarts.use([
+  LineChart,
+  BarChart,
+  GridComponent,
+  TooltipComponent,
+  LegendComponent,
+  DataZoomComponent,
+  MarkLineComponent,
+  CanvasRenderer,
+])
+
 const props = withDefaults(
   defineProps<{
-    option: echarts.EChartsOption
+    option: EChartsOption
     height?: string
     loading?: boolean
   }>(),

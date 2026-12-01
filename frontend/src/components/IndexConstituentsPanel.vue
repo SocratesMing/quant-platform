@@ -85,16 +85,15 @@ function openStock(row: AshareIndexConstituent) {
         size="small"
         style="width: 100%"
         class="cons-table"
-        max-height="620"
         @row-click="openStock"
       >
-        <el-table-column prop="rank" label="#" width="52" align="center" fixed />
-        <el-table-column prop="symbol" label="代码" width="86" fixed />
-        <el-table-column prop="name" label="名称" min-width="112" fixed show-overflow-tooltip />
+        <el-table-column prop="rank" label="#" width="48" align="center" fixed />
+        <el-table-column prop="symbol" label="代码" width="84" fixed />
+        <el-table-column prop="name" label="名称" min-width="108" fixed show-overflow-tooltip />
         <el-table-column
           label="权重"
           align="right"
-          width="152"
+          min-width="136"
           sortable
           :sort-method="byNumber((row) => row.weight)"
         >
@@ -107,24 +106,24 @@ function openStock(row: AshareIndexConstituent) {
             </div>
           </template>
         </el-table-column>
-        <el-table-column label="最新价" align="right" width="94">
+        <el-table-column label="最新价" align="right" min-width="88">
           <template #default="{ row }">{{ fmt(row.price) }}</template>
         </el-table-column>
         <el-table-column
           label="今日涨跌幅"
           align="right"
-          width="112"
+          min-width="104"
           sortable
           :sort-method="byNumber((row) => row.change_pct)"
         >
           <template #default="{ row }">
-            <span :class="tone(row.change_pct)">{{ pct(row.change_pct) }}</span>
+            <span class="pct-badge" :class="tone(row.change_pct)">{{ pct(row.change_pct) }}</span>
           </template>
         </el-table-column>
         <el-table-column
           label="近 5 日"
           align="right"
-          width="102"
+          min-width="94"
           sortable
           :sort-method="byNumber((row) => row.change_pct_5d)"
         >
@@ -135,7 +134,7 @@ function openStock(row: AshareIndexConstituent) {
         <el-table-column
           label="近 10 日"
           align="right"
-          width="102"
+          min-width="94"
           sortable
           :sort-method="byNumber((row) => row.change_pct_10d)"
         >

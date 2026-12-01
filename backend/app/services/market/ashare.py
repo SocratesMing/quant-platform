@@ -10,7 +10,8 @@ import asyncio
 import re
 import time
 from collections.abc import Awaitable, Callable, Sequence
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
+from datetime import time as clock_time
 from typing import Any
 
 import pandas as pd
@@ -18,8 +19,11 @@ import pandas as pd
 from app.core.cache import cache
 from app.core.config import settings
 from app.core.logging import logger
+from app.schemas.market import MarketKey
 from app.services.market import persist
 from app.services.market.base import pick_column, run_blocking, to_float
+from app.services.market.market_time import market_timezone
+from app.services.market.trading_calendar import is_trading_day, latest_closed_session
 
 # 沪深科创北 关键指数（代码 -> 展示名），akshare 返回代码带 sh/sz/bj 前缀
 KEY_INDICES: dict[str, str] = {
@@ -84,15 +88,21 @@ async def _safe(label: str, factory: Callable[[], Awaitable[Any]]) -> tuple[Any,
 async def _with_retry(
     factory: Callable[[], Awaitable[Any]], *, attempts: int = 2, delay: float = 0.5
 ) -> Any:
-    """上游（多为东财 push2）偶发 RemoteDisconnected，快速重试一次通常就能拿到数据。"""
+    """上游（多为东财 push2）偶发 RemoteDisconnected，快速重试一次通常就能拿到数据。
+
+    超时错误不再重试，避免把一次 20s 超时直接翻倍成 40s。
+    """
     last: Exception | None = None
     for index in range(max(1, attempts)):
         try:
             return await factory()
         except Exception as exc:  # noqa: BLE001
             last = exc
-            if index + 1 < attempts:
-                await asyncio.sleep(delay * (index + 1))
+            message = str(exc).lower()
+            is_timeout = isinstance(exc, TimeoutError) or "超时" in message or "timed out" in message
+            if is_timeout or index + 1 >= attempts:
+                break
+            await asyncio.sleep(delay * (index + 1))
     raise last if last is not None else RuntimeError("取数失败")
 
 
@@ -234,6 +244,7 @@ async def _em_ulist(secids: str, fields: str) -> list[dict[str, Any]]:
     async with httpx.AsyncClient(
         timeout=httpx.Timeout(EM_PROBE_TIMEOUT, connect=3.0),
         headers={"User-Agent": EM_USER_AGENT},
+        trust_env=False,
     ) as client:
         for host in EM_CLIST_HOSTS:
             try:
@@ -749,6 +760,19 @@ def _normalize_index_bars(frame: pd.DataFrame, limit: int) -> list[dict[str, Any
     return bars[-limit:]
 
 
+def _required_index_bar_date(now: datetime | None = None) -> date:
+    moment = now or datetime.now(market_timezone(MarketKey.A_SHARE))
+    if moment.tzinfo is not None:
+        moment = moment.astimezone(market_timezone(MarketKey.A_SHARE))
+    today = moment.date()
+    if (
+        is_trading_day(MarketKey.A_SHARE, now=moment, day=today)
+        and moment.time() >= clock_time(9, 30)
+    ):
+        return today
+    return latest_closed_session(MarketKey.A_SHARE, now=moment) or today
+
+
 async def _index_quote(code: str) -> dict[str, Any]:
     """指数实时快照：复用全景页的指数行情接口，按代码精确匹配。"""
     frame = await _index_frame()
@@ -779,18 +803,42 @@ async def _index_bars(code: str, limit: int) -> tuple[list[dict[str, Any]], str]
     import akshare as ak  # noqa: PLC0415
 
     errors: list[str] = []
+    now = datetime.now(market_timezone(MarketKey.A_SHARE))
+    required_date = _required_index_bar_date(now).isoformat()
+    start_date = (now - timedelta(days=max(365, limit * 2 + 30))).strftime("%Y%m%d")
+    end_date = now.strftime("%Y%m%d")
+    best: tuple[list[dict[str, Any]], str] | None = None
     for label, call, source in (
         ("sina", lambda: run_blocking(ak.stock_zh_index_daily, symbol=code), "sina"),
-        ("tx", lambda: run_blocking(ak.stock_zh_index_daily_tx, symbol=code), "tx"),
+        (
+            "tx",
+            lambda: run_blocking(
+                ak.stock_zh_index_daily_tx,
+                symbol=code,
+                start_date=start_date,
+                end_date=end_date,
+            ),
+            "tx",
+        ),
     ):
         try:
             frame = await _with_retry(call)
             bars = _normalize_index_bars(frame, limit) if isinstance(frame, pd.DataFrame) else []
             if bars:
-                return bars, f"akshare:{source}:stock_zh_index_daily"
+                source_label = f"akshare:{source}:stock_zh_index_daily"
+                if best is None or bars[-1]["time"] > best[0][-1]["time"]:
+                    best = (bars, source_label)
+                if bars[-1]["time"][:10] >= required_date:
+                    return bars, source_label
+                errors.append(
+                    f"{label}: 最新 {bars[-1]['time'][:10]}，早于 {required_date}"
+                )
+                continue
             errors.append(f"{label}: 空数据")
         except Exception as exc:  # noqa: BLE001
             errors.append(f"{label}: {type(exc).__name__}: {exc}")
+    if best is not None:
+        return best
     raise RuntimeError("；".join(errors) or "指数历史行情不可用")
 
 
@@ -1129,6 +1177,7 @@ async def _em_clist(fs: str, fields: str) -> tuple[list[dict[str, Any]], str]:
     async with httpx.AsyncClient(
         timeout=httpx.Timeout(EM_PROBE_TIMEOUT, connect=3.0),
         headers={"User-Agent": EM_USER_AGENT},
+        trust_env=False,
     ) as client:
         for host in EM_CLIST_HOSTS:
             rows: list[dict[str, Any]] = []
@@ -1407,7 +1456,7 @@ async def _ths_board_members(
     path = THS_MEMBER_PATHS.get(indicator, "thshy")
     headers = {"User-Agent": WEB_USER_AGENT, "Cookie": f"v={await _ths_cookie()}"}
     async with httpx.AsyncClient(
-        timeout=httpx.Timeout(THS_MEMBER_TIMEOUT, connect=4.0), headers=headers
+        timeout=httpx.Timeout(THS_MEMBER_TIMEOUT, connect=4.0), headers=headers, trust_env=False
     ) as client:
         response = await client.get(f"{THS_MEMBER_ROOT}/{path}/detail/code/{code}/")
         response.raise_for_status()
@@ -1458,7 +1507,7 @@ async def _em_datacenter_rows(
     rows: list[dict[str, Any]] = []
     headers = {"User-Agent": WEB_USER_AGENT, "Referer": "https://data.eastmoney.com/"}
     async with httpx.AsyncClient(
-        timeout=httpx.Timeout(EM_DATACENTER_TIMEOUT, connect=4.0), headers=headers
+        timeout=httpx.Timeout(EM_DATACENTER_TIMEOUT, connect=4.0), headers=headers, trust_env=False
     ) as client:
         for page in range(1, EM_DATACENTER_MAX_PAGES + 1):
             response = await client.get(
@@ -1556,7 +1605,9 @@ async def _sina_quote_map(symbols: Sequence[str]) -> dict[str, dict[str, float |
     if not wanted:
         return quotes
     async with httpx.AsyncClient(
-        timeout=httpx.Timeout(SINA_QUOTE_TIMEOUT, connect=4.0), headers=SINA_QUOTE_HEADERS
+        timeout=httpx.Timeout(SINA_QUOTE_TIMEOUT, connect=4.0),
+        headers=SINA_QUOTE_HEADERS,
+        trust_env=False,
     ) as client:
         for start in range(0, len(wanted), SINA_QUOTE_BATCH):
             batch = wanted[start : start + SINA_QUOTE_BATCH]

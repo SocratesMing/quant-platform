@@ -27,6 +27,33 @@ export interface SymbolInfo {
   extra: Record<string, unknown>
 }
 
+export interface FuturesCatalogProduct {
+  product_code: string
+  product_name: string
+  category: string
+  contracts: SymbolInfo[]
+}
+
+export interface FuturesCatalogCategory {
+  category: string
+  products: FuturesCatalogProduct[]
+}
+
+export interface FuturesExchangeCatalog {
+  exchange: string
+  exchange_name: string
+  product_count: number
+  contract_count: number
+  categories: FuturesCatalogCategory[]
+}
+
+export interface FuturesCatalog {
+  generated_at: string
+  total_products: number
+  total_contracts: number
+  exchanges: FuturesExchangeCatalog[]
+}
+
 export interface KlineBar {
   time: string
   open: number
@@ -98,6 +125,45 @@ export interface OrderBookResponse {
   fetched_at?: string
   freshness?: string
   source: string
+}
+
+export interface BondYieldPoint {
+  tenor_years: number
+  label: string
+  yield_pct: number | null
+  previous_yield_pct: number | null
+  change_bps: number | null
+}
+
+export interface BondYieldCurve {
+  region: 'cn' | 'us'
+  name: string
+  currency: string
+  as_of: string
+  previous_as_of: string
+  source: string
+  status: 'ready' | 'unavailable'
+  points: BondYieldPoint[]
+  spread_2s10s_bps: number | null
+  error: string
+}
+
+export interface BondYieldOverview {
+  generated_at: string
+  tenors: number[]
+  curves: BondYieldCurve[]
+  warnings: string[]
+}
+
+export interface BondYieldHistory {
+  region: 'cn' | 'us'
+  region_name: string
+  name: string
+  tenor_years: number
+  period: '1d'
+  source: string
+  as_of: string
+  bars: KlineBar[]
 }
 
 export interface ParamSpec {
@@ -389,12 +455,25 @@ export interface SimulationExecutionConfig {
   symbols: string[]
   auction_source: 'fuyao'
   external_scheduler: boolean
+  /** 行情拉取与策略重跑间隔（秒），默认 1800 秒。 */
   poll_interval_seconds: number
   /** 自动损益刷新与权益快照间隔，默认 1800 秒。 */
   snapshot_interval_seconds: number
   history_bars: number
   position_pct: number
   allow_short: boolean
+  /** 是否生成早盘、日盘收盘及适用夜盘信号。 */
+  signal_push_enabled?: boolean
+  /** 账户级早盘信号时间（HH:MM）；留空使用全局配置。 */
+  signal_push_morning?: string
+  /** 账户级收盘信号时间（HH:MM）；留空使用全局配置。 */
+  signal_push_close?: string
+  /** 账户级夜盘信号时间（HH:MM）；留空按期货品种自动识别。 */
+  signal_push_night?: string
+  /** 收盘目标未变化时仍强制推送。 */
+  signal_push_close_always?: boolean
+  /** 夜盘目标未变化时仍强制推送。 */
+  signal_push_night_always?: boolean
   commission_rate: number | null
   min_commission: number | null
   slippage_bps: number
@@ -505,9 +584,38 @@ export interface SimulationSignal {
   source: string
   targets: Record<string, number>
   prices: Record<string, number>
+  slot?: 'bar' | 'morning' | 'close' | 'night'
+  action?: string
+  action_cn?: string
   changed: boolean
   order_count: number
   created_at: string
+}
+
+export interface SimulationSignalPushResult {
+  account_id: number
+  slot: string
+  action: string
+  action_cn: string
+  message: string
+  saved_path: string
+  dispatched: boolean
+  reason: string
+  channels: Array<{
+    channel: string
+    enabled: boolean
+    sent: boolean
+    error?: string
+  }>
+}
+
+export interface SimulationSignalPushUpdate {
+  enabled: boolean
+  close_always?: boolean
+  night_always?: boolean
+  morning_time?: string
+  close_time?: string
+  night_time?: string
 }
 
 export interface SimulationEquityPoint {
@@ -524,6 +632,7 @@ export interface SimulationEquityPoint {
 
 export interface SimulationPnlAnalysis {
   account_id: number
+  interval: 'daily' | 'hourly'
   start: string
   end: string
   points: SimulationEquityPoint[]
@@ -544,6 +653,46 @@ export interface SimulationLog {
   level: string
   message: string
   created_at: string
+}
+
+export interface SimulationChartSymbol {
+  symbol: string
+  name: string
+  position_quantity: number
+  avg_price: number
+  last_price: number
+  unrealized_pnl: number
+  order_count: number
+  target_weight: number
+}
+
+export interface SimulationTradeMarker {
+  order_id: number
+  order_ref: string
+  symbol: string
+  side: 'buy' | 'sell'
+  time: string
+  signal_time: string
+  price: number
+  quantity: number
+  unit: string
+  notional: number
+  fee: number
+  realized_pnl: number
+  reason: string
+}
+
+export interface SimulationKlineResponse {
+  account_id: number
+  market: MarketKey
+  symbol: string
+  name: string
+  period: Period
+  adjust: string
+  source: string
+  bars: KlineBar[]
+  markers: SimulationTradeMarker[]
+  symbols: SimulationChartSymbol[]
 }
 
 export interface SimulationSummary {
@@ -677,25 +826,57 @@ export interface FactorBacktestRequest {
   engine?: 'domestic' | 'fast' | 'nautilus'
 }
 
-/** K 线上的买卖点标注（回测报告用）。 */
+/** K 线上的买卖点标注（回测报告 / 仿真运行共用）。 */
 export interface KlineMarker {
   /** 与 K 线 `time` 同格式的时间串，例如 `2024-09-27T00:00` */
   time: string
   price: number
   side: 'buy' | 'sell'
+  /** 主文案（例如 `买 12.13`） */
   text: string
+  /** 副文案（例如成交量 `15,600股` / `1手`） */
+  subtext?: string
 }
 
 export interface SystemInfo {
   app: string
   version: string
   data_mode: string
+  primary_data_source?: string
+  primary_data_source_label?: string
+  data_source_fallback?: boolean
   adapters: Record<string, string>
   markets: string[]
   engines: Record<string, { available: boolean; description: string }>
   defaults: Record<string, number>
   cache: Record<string, number>
   active_engine: string
+}
+
+export interface ExecutorPoolMetrics {
+  max_workers: number
+  in_flight: number
+  completed: number
+  timeouts: number
+  errors: number
+}
+
+export interface SystemDiagnostics {
+  version: string
+  data_mode: string
+  embedded_background_workers: boolean
+  executors: Record<'interactive' | 'background', ExecutorPoolMetrics>
+  cache: Record<string, number>
+  quote_hub: {
+    clients: number
+    running: boolean
+    subscribed_markets: Record<string, number>
+    orderbooks: number
+    backoff_markets: Record<string, { fails: number }>
+  }
+  store: Record<string, unknown>
+  sync: Record<string, unknown>
+  sources: Record<string, Record<string, unknown>>
 }
 
 // ---------------------------------------------------------------- 数据管理
@@ -733,17 +914,41 @@ export interface StoreOverview {
 
 export interface ProviderInfo {
   key: string
+  label?: string
+  badge?: string
+  description?: string
+  requires_key?: boolean
+  docs_url?: string
   available: boolean
   reason: string
   markets: MarketKey[]
+  builtin?: boolean
+}
+
+export interface DataSourceMarketRoute {
+  market: MarketKey
+  name: string
+  adapter: string
+  selected_source: string
+  override_source: string
+  effective_source: string
+  fallback: boolean
+  chains: Record<string, string[]>
+  degraded: boolean
+  last_error: string
+  configured_providers: string[]
+  available_providers: string[]
 }
 
 export interface ProviderOverview {
   data_mode: string
+  primary?: string
+  primary_label?: string
+  fallback?: boolean
   store_enabled: boolean
   history_start_date?: string
   providers: ProviderInfo[]
-  markets: Array<Record<string, unknown>>
+  markets: DataSourceMarketRoute[]
 }
 
 export interface IngestResultRow {
@@ -839,6 +1044,7 @@ export interface SettingsView {
   security: SecurityInfo
   llm: LlmStatus
   llm_providers: LlmProviderPreset[]
+  datasource?: ProviderOverview
   stored_fields: string[]
 }
 
@@ -1058,6 +1264,10 @@ export interface MarketSentimentItem {
   symbol: string
   name: string
   price: number
+  prev_close?: number
+  open?: number
+  high?: number
+  low?: number
   change_pct: number
   amount: number
   volume: number

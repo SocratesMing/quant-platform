@@ -77,6 +77,7 @@ One API 或任意 OpenAI Chat Completions 兼容地址。
 | Agent 最大步数 | `agent.max_steps` | 25 | LangGraph 递归上限，限制工具调用轮次 |
 | 启用仿真运行中心 | `strategy.simulation_enabled` | 开 | 关闭后仿真账户保留但不会自动恢复或执行 |
 | 仿真调度轮询（秒） | `strategy.simulation_poll_seconds` | 15 | 后台检查到期账户的间隔 |
+| 仿真行情拉取间隔（秒） | `strategy.simulation_market_refresh_seconds` | 1800 | 新建仿真账户默认每 30 分钟强制拉取最新行情并重跑；发布时可单独覆盖 |
 | 仿真损益刷新（秒） | `strategy.simulation_pnl_refresh_seconds` | 1800 | 闲置账户盯市、损益与权益快照的默认间隔 |
 | 仿真默认历史窗口 | `strategy.simulation_default_bars` | 800 | 策略求值时默认加载的 K 线根数 |
 

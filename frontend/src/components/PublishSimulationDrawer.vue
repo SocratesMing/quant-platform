@@ -39,11 +39,17 @@ const execution = reactive<SimulationExecutionConfig>({
   symbols: [],
   auction_source: 'fuyao',
   external_scheduler: false,
-  poll_interval_seconds: 60,
+  poll_interval_seconds: 1800,
   snapshot_interval_seconds: 1800,
   history_bars: 800,
   position_pct: 0.95,
   allow_short: false,
+  signal_push_enabled: true,
+  signal_push_morning: '',
+  signal_push_close: '',
+  signal_push_night: '',
+  signal_push_close_always: false,
+  signal_push_night_always: false,
   commission_rate: 0.0003,
   min_commission: 5,
   slippage_bps: 1,
@@ -57,6 +63,14 @@ const execution = reactive<SimulationExecutionConfig>({
 })
 
 const symbolsText = ref('')
+
+/** 表单以分钟展示，提交时仍按后端契约写秒。 */
+const refreshMinutes = computed({
+  get: () => Math.max(1, Math.round(execution.poll_interval_seconds / 60)),
+  set: (value: number) => {
+    execution.poll_interval_seconds = Math.max(1, Math.round(Number(value) || 1)) * 60
+  },
+})
 
 function close() {
   emit('update:modelValue', false)
@@ -183,7 +197,7 @@ watch(
         <div class="section-head">
           <div>
             <strong>账户设置</strong>
-            <span>名义本金决定仿真下单规模；成交后账户权益随头寸损益变化。</span>
+            <span>名义本金决定仿真下单规模；每轮强制拉取最新行情并重跑策略，成交后权益随头寸损益变化。</span>
           </div>
           <el-tag size="small" type="success" effect="plain">SIMULATION</el-tag>
         </div>
@@ -195,8 +209,8 @@ watch(
             <el-form-item label="名义本金">
               <el-input-number v-model="form.notionalCapital" :min="1000" :step="100000" style="width: 100%" />
             </el-form-item>
-            <el-form-item label="轮询间隔（秒）">
-              <el-input-number v-model="execution.poll_interval_seconds" :min="10" :max="86400" :step="10" style="width: 100%" />
+            <el-form-item label="行情拉取间隔（分钟）">
+              <el-input-number v-model="refreshMinutes" :min="1" :max="1440" :step="5" style="width: 100%" />
             </el-form-item>
             <el-form-item label="历史窗口（K 线）">
               <el-input-number v-model="execution.history_bars" :min="50" :max="5000" :step="50" style="width: 100%" />
@@ -236,6 +250,21 @@ watch(
             </el-form-item>
             <el-form-item label="允许做空">
               <el-switch v-model="execution.allow_short" />
+            </el-form-item>
+            <el-form-item label="开启信号发送">
+              <el-switch v-model="execution.signal_push_enabled" />
+            </el-form-item>
+            <el-form-item label="收盘目标不变也推送">
+              <el-switch
+                v-model="execution.signal_push_close_always"
+                :disabled="!execution.signal_push_enabled"
+              />
+            </el-form-item>
+            <el-form-item label="夜盘目标不变也推送">
+              <el-switch
+                v-model="execution.signal_push_night_always"
+                :disabled="!execution.signal_push_enabled"
+              />
             </el-form-item>
             <el-form-item label="手续费率">
               <el-input-number v-model="execution.commission_rate" :min="0" :max="0.05" :step="0.0001" :precision="4" style="width: 100%" />

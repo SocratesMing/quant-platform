@@ -1,69 +1,73 @@
 /**
- * Dense research terminal.
+ * Financial Market Analysis Terminal.
  *
- * TradingView-inspired graphite surfaces and a single blue interaction accent.
- * Red/green are reserved for market direction. Dark is the default theme.
+ * Deep obsidian-slate surfaces with institutional contrast, tabular financial
+ * numerals (JetBrains Mono + Inter + Noto Sans SC), cobalt interactive accent,
+ * and domestic red-up / green-down market semantics.
  */
 :root,
 html.dark {
-  --qp-bg: #131722;
-  --qp-canvas: #131722;
-  --qp-panel: #1e222d;
-  --qp-panel-2: #252a37;
-  --qp-panel-3: #171b26;
-  --qp-elevated: #2a2e39;
-  --qp-aside: #171b26;
-  --qp-header: rgba(23, 27, 38, 0.96);
-  --qp-border: #2f3440;
-  --qp-border-2: #3b414e;
-  --qp-border-strong: #3b414e;
-  --qp-text: #d1d4dc;
-  --qp-text-2: #b2b5be;
-  --qp-muted: #9aa0ad;
-  --qp-muted-2: #8c8f9a;
-  --qp-accent: #2962ff;
-  --qp-accent-strong: #8fb1ff;
-  --qp-accent-text: #8fb1ff;
-  --qp-accent-bg: rgba(41, 98, 255, 0.14);
-  --qp-accent-border: rgba(83, 132, 255, 0.4);
-  --qp-focus: #8fb1ff;
-  --qp-selection: rgba(41, 98, 255, 0.18);
+  --qp-bg: #0b0e14;
+  --qp-canvas: #0b0e14;
+  --qp-panel: #141924;
+  --qp-panel-2: #1b2230;
+  --qp-panel-3: #0f131c;
+  --qp-elevated: #21293a;
+  --qp-aside: #0f131c;
+  --qp-header: rgba(15, 19, 28, 0.92);
+  --qp-border: #222b3c;
+  --qp-border-2: #2f3b52;
+  --qp-border-strong: #364561;
+  --qp-text: #e7ecf5;
+  --qp-text-2: #b7c2d6;
+  --qp-muted: #8290a8;
+  --qp-muted-2: #6a7892;
+  --qp-accent: #3b82f6;
+  --qp-accent-strong: #60a5fa;
+  --qp-accent-text: #7cb3ff;
+  --qp-accent-bg: rgba(59, 130, 246, 0.14);
+  --qp-accent-border: rgba(96, 165, 250, 0.36);
+  --qp-focus: #60a5fa;
+  --qp-selection: rgba(59, 130, 246, 0.22);
   --qp-up: #f23645;
-  --qp-down: #089981;
+  --qp-down: #08b38c;
   --qp-up-soft: rgba(242, 54, 69, 0.14);
-  --qp-down-soft: rgba(8, 153, 129, 0.14);
-  --qp-success: #089981;
-  --qp-warning: #f2a900;
+  --qp-up-border: rgba(242, 54, 69, 0.32);
+  --qp-down-soft: rgba(8, 179, 140, 0.14);
+  --qp-down-border: rgba(8, 179, 140, 0.32);
+  --qp-amber: #f59e0b;
+  --qp-success: #08b38c;
+  --qp-warning: #f59e0b;
   --qp-danger: #f23645;
-  --qp-info: #2962ff;
-  --qp-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
-  --qp-nav-text: #b2b5be;
-  --qp-nav-muted: #8c8f9a;
-  --qp-nav-active: #dbe5ff;
-  --qp-nav-active-bg: rgba(41, 98, 255, 0.16);
-  --qp-brand: #f2f4f8;
-  --qp-brand-muted: #9aa0ad;
-  --qp-logo-bg: #202a43;
-  --qp-logo-color: #8fb1ff;
-  --qp-logo-border: rgba(83, 132, 255, 0.45);
+  --qp-info: #3b82f6;
+  --qp-shadow: 0 14px 32px rgba(0, 0, 0, 0.42);
+  --qp-nav-text: #aebad0;
+  --qp-nav-muted: #72819b;
+  --qp-nav-active: #e8f1ff;
+  --qp-nav-active-bg: rgba(59, 130, 246, 0.16);
+  --qp-brand: #f1f5fc;
+  --qp-brand-muted: #7f8ea8;
+  --qp-logo-bg: linear-gradient(135deg, #1b2a4a 0%, #121c33 100%);
+  --qp-logo-color: #7cb3ff;
+  --qp-logo-border: rgba(96, 165, 250, 0.42);
   --qp-radius: 6px;
   --qp-radius-sm: 4px;
   --qp-radius-xs: 3px;
   --qp-radius-lg: 8px;
-  --qp-gap-section: 16px;
-  --qp-row-height: 38px;
+  --qp-gap-section: 14px;
+  --qp-row-height: 36px;
   --qp-font-caption: 12px;
   --qp-font-micro: 11px;
-  // 数字与中文共用同一 UI 字体，再用 tabular-nums 保持列对齐；
-  // 避免西文数字字体和系统中文字体在同一行内基线、字高不一致。
   --qp-font-ui:
-    system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Text', 'Segoe UI',
-    'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei UI', 'Noto Sans CJK SC', sans-serif;
+    'Inter', 'PingFang SC', 'HarmonyOS Sans SC', 'Noto Sans SC', 'Microsoft YaHei UI',
+    'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, sans-serif;
   --qp-font-heading: var(--qp-font-ui);
-  --qp-font-data: var(--qp-font-ui);
+  --qp-font-data:
+    'JetBrains Mono', 'DIN Alternate', 'Inter', 'SF Pro Display', 'PingFang SC',
+    'Microsoft YaHei UI', ui-monospace, monospace;
   --qp-font-mono:
-    ui-monospace, 'Cascadia Mono', 'Cascadia Code', 'JetBrains Mono', Consolas,
-    'SFMono-Regular', Menlo, monospace;
+    'JetBrains Mono', 'Cascadia Mono', 'Cascadia Code', Consolas, 'SFMono-Regular',
+    Menlo, ui-monospace, monospace;
   --qp-duration-fast: 120ms;
   --qp-duration-base: 200ms;
   --qp-duration-medium: 280ms;
@@ -72,46 +76,49 @@ html.dark {
 }
 
 html:not(.dark) {
-  --qp-bg: #f4f5f8;
-  --qp-canvas: #f4f5f8;
+  --qp-bg: #f1f4f9;
+  --qp-canvas: #f1f4f9;
   --qp-panel: #ffffff;
-  --qp-panel-2: #f0f2f6;
-  --qp-panel-3: #eef1f5;
+  --qp-panel-2: #f6f8fc;
+  --qp-panel-3: #eaf0f7;
   --qp-elevated: #ffffff;
-  --qp-aside: #eef1f5;
-  --qp-header: rgba(255, 255, 255, 0.97);
-  --qp-border: #dfe3eb;
-  --qp-border-2: #c8ceda;
-  --qp-border-strong: #c8ceda;
-  --qp-text: #131722;
-  --qp-text-2: #454955;
-  --qp-muted: #6a6d78;
-  --qp-muted-2: #6a6d78;
-  --qp-accent: #2962ff;
-  --qp-accent-strong: #2458d8;
-  --qp-accent-text: #2458d8;
-  --qp-accent-bg: rgba(41, 98, 255, 0.1);
-  --qp-accent-border: rgba(41, 98, 255, 0.28);
-  --qp-focus: #2962ff;
-  --qp-selection: rgba(41, 98, 255, 0.11);
-  --qp-up: #d32f2f;
-  --qp-down: #007a63;
-  --qp-up-soft: rgba(211, 47, 47, 0.08);
-  --qp-down-soft: rgba(0, 122, 99, 0.08);
-  --qp-success: #007a63;
-  --qp-warning: #b86e00;
-  --qp-danger: #d32f2f;
-  --qp-info: #2962ff;
-  --qp-shadow: 0 12px 28px rgba(19, 23, 34, 0.12);
-  --qp-nav-text: #454955;
-  --qp-nav-muted: #6a6d78;
-  --qp-nav-active: #1f4ecb;
-  --qp-nav-active-bg: rgba(41, 98, 255, 0.1);
-  --qp-brand: #131722;
-  --qp-brand-muted: #6a6d78;
-  --qp-logo-bg: #edf2ff;
-  --qp-logo-color: #2458d8;
-  --qp-logo-border: #c6d5ff;
+  --qp-aside: #eaeff7;
+  --qp-header: rgba(255, 255, 255, 0.94);
+  --qp-border: #dce3ef;
+  --qp-border-2: #c2cde0;
+  --qp-border-strong: #b4c2da;
+  --qp-text: #0f172a;
+  --qp-text-2: #334155;
+  --qp-muted: #64748b;
+  --qp-muted-2: #76869e;
+  --qp-accent: #1d4ed8;
+  --qp-accent-strong: #1e40af;
+  --qp-accent-text: #1d4ed8;
+  --qp-accent-bg: rgba(29, 78, 216, 0.09);
+  --qp-accent-border: rgba(29, 78, 216, 0.28);
+  --qp-focus: #2563eb;
+  --qp-selection: rgba(29, 78, 216, 0.12);
+  --qp-up: #d92d20;
+  --qp-down: #058060;
+  --qp-up-soft: rgba(217, 45, 32, 0.09);
+  --qp-up-border: rgba(217, 45, 32, 0.24);
+  --qp-down-soft: rgba(5, 128, 96, 0.09);
+  --qp-down-border: rgba(5, 128, 96, 0.24);
+  --qp-amber: #d97706;
+  --qp-success: #058060;
+  --qp-warning: #b45309;
+  --qp-danger: #d92d20;
+  --qp-info: #1d4ed8;
+  --qp-shadow: 0 12px 28px rgba(15, 23, 42, 0.1);
+  --qp-nav-text: #334155;
+  --qp-nav-muted: #64748b;
+  --qp-nav-active: #1d4ed8;
+  --qp-nav-active-bg: rgba(29, 78, 216, 0.1);
+  --qp-brand: #0f172a;
+  --qp-brand-muted: #64748b;
+  --qp-logo-bg: linear-gradient(135deg, #e7efff 0%, #dbeafe 100%);
+  --qp-logo-color: #1d4ed8;
+  --qp-logo-border: #bfdbfe;
   color-scheme: light;
 }
 
@@ -354,12 +361,15 @@ html:not(.dark) .el-tag.el-tag--error {
 }
 
 .el-table .cell {
+  padding: 0 10px;
   line-height: 1.4;
 }
 
 .el-table .is-right .cell {
   text-align: right;
-  font-variant-numeric: tabular-nums;
+  font-family: var(--qp-font-data);
+  font-variant-numeric: tabular-nums lining-nums slashed-zero;
+  font-feature-settings: 'tnum' 1, 'lnum' 1, 'zero' 1;
 }
 
 .el-table .is-center .cell {
@@ -743,8 +753,67 @@ button:active:not(:disabled) {
 
 .data-value {
   font-family: var(--qp-font-data);
+  font-variant-numeric: tabular-nums lining-nums slashed-zero;
+  font-feature-settings: 'tnum' 1, 'lnum' 1, 'zero' 1;
+  letter-spacing: -0.015em;
+}
+
+.pct-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 68px;
+  padding: 2px 7px;
+  border-radius: var(--qp-radius-xs);
+  border: 1px solid var(--qp-border);
+  background: var(--qp-panel-2);
+  color: var(--qp-text-2);
+  font-family: var(--qp-font-data);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.pct-badge.up {
+  border-color: var(--qp-up-border);
+  background: var(--qp-up-soft);
+  color: var(--qp-up);
+}
+
+.pct-badge.down {
+  border-color: var(--qp-down-border);
+  background: var(--qp-down-soft);
+  color: var(--qp-down);
+}
+
+.code-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border: 1px solid var(--qp-border);
+  border-radius: var(--qp-radius-xs);
+  background: var(--qp-panel-3);
+  color: var(--qp-accent-text);
+  font-family: var(--qp-font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.45;
   font-variant-numeric: tabular-nums slashed-zero;
-  font-feature-settings: 'tnum' 1;
+}
+
+.source-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border: 1px solid var(--qp-border);
+  border-radius: var(--qp-radius-xs);
+  background: var(--qp-panel-3);
+  color: var(--qp-muted);
+  font-family: var(--qp-font-mono);
+  font-size: 11px;
+  line-height: 1.4;
 }
 
 .muted {

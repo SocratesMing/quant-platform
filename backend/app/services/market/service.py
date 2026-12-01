@@ -19,8 +19,14 @@ from app.schemas.market import (
 )
 from app.services.market.catalog import MARKET_INFO, SYMBOL_CATALOG, search_catalog
 from app.services.market.market_time import normalize_market_time, utc_now_iso
-from app.services.market.registry import get_adapter, get_live_adapter
+from app.services.market.registry import (
+    datasource_overview,
+    get_adapter,
+    get_live_adapter,
+    get_remote_adapter,
+)
 from app.services.market.symbols import symbol_cache
+from app.services.market.synthetic import catalog_symbols
 from app.services.market.trading_calendar import daily_data_state, market_is_open
 
 
@@ -111,6 +117,7 @@ class MarketService:
         adjust: str = "none",
         *,
         allow_simulated: bool = True,
+        allow_local: bool = False,
     ) -> KlineResponse:
         key_market = MarketKey(market)
         key_period = Period(period)
@@ -125,10 +132,22 @@ class MarketService:
             end=end,
             adjust=adjust,
             allow_simulated=allow_simulated,
+            allow_local=allow_local,
         )
 
         async def factory() -> KlineResponse:
-            adapter = get_adapter(key_market) if allow_simulated else get_live_adapter(key_market)
+            if key_market is MarketKey.FUTURES:
+                adapter = (
+                    get_live_adapter(key_market)
+                    if allow_local
+                    else get_adapter(key_market)
+                )
+            else:
+                adapter = (
+                    get_adapter(key_market)
+                    if allow_simulated
+                    else get_live_adapter(key_market)
+                )
             response = await adapter.kline(symbol, key_period, limit, start, end, adjust)
             response.bars = response.bars[-limit:]
             if response.bars:
@@ -144,10 +163,64 @@ class MarketService:
                 )
             return response
 
-        # 分钟级数据缓存时间更短
-        ttl = settings.kline_cache_ttl if key_period in (Period.D1, Period.W1, Period.MON1) else 15.0
+        # 分钟级数据缓存时间更短；配合 stale-while-revalidate 避免重进详情页长时间转圈
+        is_daily = key_period in (Period.D1, Period.W1, Period.MON1)
+        ttl = settings.kline_cache_ttl if is_daily else 15.0
+        stale_ttl = 300.0 if is_daily else 60.0
         tags = {f"dataset:{key_market.value}:{symbol}:{key_period.value}:{adjust}"}
-        return await cache.get_or_set(cache_key, ttl, factory, tags=tags)
+        return await cache.get_or_set(cache_key, ttl, factory, stale_ttl=stale_ttl, tags=tags)
+
+    async def remote_kline(
+        self,
+        market: MarketKey | str,
+        symbol: str,
+        period: Period | str = Period.D1,
+        limit: int | None = None,
+        start: str | None = None,
+        end: str | None = None,
+        adjust: str = "none",
+    ) -> KlineResponse:
+        """统一远程 K 线拉取入口（跳过本地库，遵循全局/分市场数据源路由），供同步与入库调用。"""
+        key_market = MarketKey(market)
+        key_period = Period(period)
+        effective_limit = limit or settings.default_kline_limit
+        adapter = get_remote_adapter(key_market)
+        response = await adapter.kline(symbol, key_period, effective_limit, start, end, adjust)
+        response.bars = response.bars[-effective_limit:]
+        if response.bars:
+            response.data_as_of = normalize_market_time(
+                key_market,
+                response.data_as_of or response.bars[-1].time,
+            )
+        response.fetched_at = utc_now_iso()
+        if key_period is Period.D1:
+            response.freshness = daily_data_state(key_market, response.data_as_of)
+        return response
+
+    async def snapshot(self, market: MarketKey | str, limit: int = 5) -> dict[str, object]:
+        """统一市场默认品种快照入口，复用批量报价通道与缓存。"""
+        key_market = MarketKey(market)
+        symbols = catalog_symbols(key_market)[:limit]
+        codes = [item.symbol for item in symbols] or self.get_market(key_market).default_symbols[:limit]
+        quotes = await self.quotes(key_market, codes)
+        return {
+            "market": key_market.value,
+            "count": len(quotes),
+            "quotes": [item.model_dump() for item in quotes],
+        }
+
+    async def spot_frame(
+        self,
+        market: MarketKey | str,
+        symbols: list[str] | None = None,
+    ):
+        """统一市场级快照表入口（行情中心情绪与榜单复用）。"""
+        key_market = MarketKey(market)
+        return await get_adapter(key_market).spot_frame(symbols)
+
+    def routing_overview(self) -> dict[str, object]:
+        """统一数据源配置与六大市场实时路由状态。"""
+        return datasource_overview()
 
     async def quote(self, market: MarketKey | str, symbol: str) -> QuoteSnapshot:
         key_market = MarketKey(market)
@@ -173,10 +246,14 @@ class MarketService:
                 snapshot.status = "close"
             return snapshot
 
+        is_open = market_is_open(key_market)
+        ttl = settings.quote_cache_ttl if is_open else max(settings.quote_cache_ttl, 60.0)
+        stale_ttl = 30.0 if is_open else 600.0
         return await cache.get_or_set(
             cache_key,
-            settings.quote_cache_ttl,
+            ttl,
             factory,
+            stale_ttl=stale_ttl,
             tags={f"quote:{key_market.value}:{symbol}"},
         )
 
@@ -211,10 +288,14 @@ class MarketService:
             response.freshness = daily_data_state(key_market, response.data_as_of)
             return response
 
+        is_open = market_is_open(key_market)
+        ttl = settings.orderbook_cache_ttl if is_open else max(settings.orderbook_cache_ttl, 60.0)
+        stale_ttl = 15.0 if is_open else 600.0
         return await cache.get_or_set(
             cache_key,
-            settings.orderbook_cache_ttl,
+            ttl,
             factory,
+            stale_ttl=stale_ttl,
         )
 
     def overview(self) -> dict[str, object]:

@@ -22,6 +22,7 @@ from typing import Any
 from app.core.config import settings
 from app.core.logging import logger
 from app.schemas.market import MarketKey, Period
+from app.services.market.base import use_background_pool
 from app.services.market.catalog import MARKET_INFO
 from app.services.market.ingest import ingest_many, resolve_history_start
 from app.services.market.store import LEGACY_ADJUSTMENT, default_adjust, get_store
@@ -297,21 +298,22 @@ class SyncService:
                 if settings.data_mode == "sim":
                     summary["skipped"] = "data_mode=sim（离线演示模式不访问上游）"
                 else:
-                    if settings.sync_refresh_symbols and (force or symbol_cache.is_stale()):
-                        summary["symbols"] = await symbol_cache.refresh()
-                    else:
-                        summary["symbols"] = {"skipped": "still-fresh", **symbol_cache.stats()}
+                    with use_background_pool():
+                        if settings.sync_refresh_symbols and (force or symbol_cache.is_stale()):
+                            summary["symbols"] = await symbol_cache.refresh()
+                        else:
+                            summary["symbols"] = {"skipped": "still-fresh", **symbol_cache.stats()}
 
-                    if settings.sync_ingest_history:
-                        async def progress(completed: int, total: int, stage: str) -> None:
-                            await self._update_job(
-                                self._active_job_id,
-                                stage=stage,
-                                completed=completed,
-                                total=total,
-                            )
+                        if settings.sync_ingest_history:
+                            async def progress(completed: int, total: int, stage: str) -> None:
+                                await self._update_job(
+                                    self._active_job_id,
+                                    stage=stage,
+                                    completed=completed,
+                                    total=total,
+                                )
 
-                        summary["history"] = await self._sync_history(progress=progress)
+                            summary["history"] = await self._sync_history(progress=progress)
                     changed = publish_changed_datasets(
                         self._active_job_id,
                         list((summary.get("history") or {}).get("results") or []),
@@ -391,6 +393,10 @@ class SyncService:
                     if item.market != market.value or item.period != Period.D1.value:
                         continue
                     if item.adjust == LEGACY_ADJUSTMENT:
+                        continue
+                    # 研究项目自建的换月复权主连（source 以 research: 开头）由研究脚本维护；
+                    # 上游原始主连含换月跳空，不能用它覆盖，否则信号会与研究端偏离。
+                    if str(getattr(item, "source", "") or "").startswith("research:"):
                         continue
                     if get_store().is_fresh(item.market, item.symbol, item.period, item.adjust):
                         continue

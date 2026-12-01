@@ -7,7 +7,7 @@ import { runtimeApi } from '@/api'
 import MetricCard from '@/components/MetricCard.vue'
 import { SIMULATION_OPERATIONAL_REFRESH_MS } from '@/config/simulation'
 import { registerRefresh } from '@/utils/refreshScheduler'
-import { compact, dateTimeShort, fmt } from '@/utils/format'
+import { compact, dateTimeShort } from '@/utils/format'
 import type {
   LiveTradingStatus,
   SimulationAccount,
@@ -25,7 +25,32 @@ const loading = ref(false)
 const loadError = ref('')
 const keyword = ref('')
 const statusFilter = ref<'all' | SimulationStatus>('all')
+const togglingSignalIds = ref<Record<number, boolean>>({})
 let stopRefresh: (() => void) | null = null
+
+const signalEnabledCount = computed(
+  () => accounts.value.filter((account) => account.execution.signal_push_enabled !== false).length,
+)
+
+function isSignalPushEnabled(account: SimulationAccount): boolean {
+  return account.execution.signal_push_enabled !== false
+}
+
+async function toggleSignalPush(account: SimulationAccount, enabled: boolean): Promise<void> {
+  if (togglingSignalIds.value[account.id] || account.status === 'superseded') return
+  togglingSignalIds.value = { ...togglingSignalIds.value, [account.id]: true }
+  try {
+    const updated = await runtimeApi.updateSignalPush(account.id, { enabled })
+    accounts.value = accounts.value.map((item) => (item.id === updated.id ? updated : item))
+    ElMessage.success(`${updated.name}：信号发送已${enabled ? '开启' : '关闭'}`)
+  } catch (error) {
+    ElMessage.error((error as { message?: string }).message ?? '切换信号发送开关失败')
+  } finally {
+    const next = { ...togglingSignalIds.value }
+    delete next[account.id]
+    togglingSignalIds.value = next
+  }
+}
 
 const statusText: Record<string, string> = {
   running: '运行中',
@@ -93,6 +118,10 @@ function openSignals(account: SimulationAccount): void {
   void router.push(`/runtime/simulations/${account.id}/signals`)
 }
 
+function rowClassName({ row }: { row: SimulationAccount }): string {
+  return row.status === 'superseded' ? 'row-superseded' : ''
+}
+
 onMounted(async () => {
   const legacyId = Number(route.query.simulation)
   if (Number.isFinite(legacyId) && legacyId > 0) {
@@ -122,6 +151,9 @@ onUnmounted(() => stopRefresh?.())
       <div class="hero-actions">
         <el-tag :type="summary?.running ? 'success' : 'info'" effect="plain">
           {{ summary?.running ?? 0 }} 个仿真运行中
+        </el-tag>
+        <el-tag :type="signalEnabledCount ? 'primary' : 'info'" effect="plain">
+          信号发送 {{ signalEnabledCount }} / {{ accounts.length }}
         </el-tag>
         <el-button :loading="loading" @click="load()">
           <el-icon><Refresh /></el-icon>刷新
@@ -174,7 +206,7 @@ onUnmounted(() => stopRefresh?.())
             <el-input
               v-model="keyword"
               clearable
-              placeholder="策略名称 / 标的代码"
+              placeholder="策略名称 / 标的代码 / 账户 ID"
               style="width: 210px"
             >
               <template #prefix><el-icon><Search /></el-icon></template>
@@ -184,69 +216,92 @@ onUnmounted(() => stopRefresh?.())
               <el-option label="运行中" value="running" />
               <el-option label="已停止" value="stopped" />
               <el-option label="异常" value="error" />
+              <el-option label="历史版本" value="superseded" />
             </el-select>
           </div>
         </header>
 
-        <div v-if="filteredAccounts.length" class="strategy-grid">
-          <article
-            v-for="account in filteredAccounts"
-            :key="account.id"
-            class="strategy-card"
-            tabindex="0"
-            @click="openDetail(account)"
-            @keydown.enter.prevent="openDetail(account)"
-          >
-            <header>
-              <div class="strategy-title">
-                <strong>{{ account.name }}</strong>
-                <span>账户 #{{ account.id }} · 代码 v{{ account.strategy_version_no }}</span>
+        <el-table
+          v-if="filteredAccounts.length"
+          :data="filteredAccounts"
+          row-key="id"
+          size="small"
+          class="strategy-table"
+          :row-class-name="rowClassName"
+          @row-click="openDetail"
+        >
+          <el-table-column label="策略 / 账户" min-width="260" show-overflow-tooltip>
+            <template #default="{ row }">
+              <div class="cell-title">{{ row.name }}</div>
+              <div class="cell-meta">
+                账户 #{{ row.id }} · 代码 v{{ row.strategy_version_no }} · 回测 #{{ row.backtest_run_id ?? '--' }}
               </div>
-              <el-tag :type="statusTone[account.status]" effect="plain">
-                {{ statusText[account.status] ?? account.status }}
+              <div v-if="row.last_error" class="row-error" :title="row.last_error">
+                {{ row.last_error }}
+              </div>
+            </template>
+          </el-table-column>
+          <el-table-column label="状态" width="92" align="center">
+            <template #default="{ row }">
+              <el-tag size="small" :type="statusTone[row.status]" effect="plain">
+                {{ statusText[row.status] ?? row.status }}
               </el-tag>
-            </header>
-
-            <div class="strategy-meta">
-              <span>{{ account.market }} / {{ account.symbol }}</span>
-              <span>{{ account.period }}</span>
-              <span>回测 #{{ account.backtest_run_id ?? '--' }}</span>
-            </div>
-
-            <div class="strategy-stats">
-              <div>
-                <span>账户权益</span>
-                <strong>{{ compact(account.equity) }}</strong>
+            </template>
+          </el-table-column>
+          <el-table-column label="发送信号" width="96" align="center">
+            <template #default="{ row }">
+              <div @click.stop>
+                <el-switch
+                  :model-value="isSignalPushEnabled(row)"
+                  size="small"
+                  :loading="Boolean(togglingSignalIds[row.id])"
+                  :disabled="row.status === 'superseded'"
+                  :aria-label="`${row.name} 发送信号开关`"
+                  @change="(val: string | number | boolean) => toggleSignalPush(row, Boolean(val))"
+                />
               </div>
-              <div>
-                <span>累计收益</span>
-                <strong :class="account.total_return >= 0 ? 'up' : 'down'">{{ pct(account.total_return) }}</strong>
-              </div>
-              <div>
-                <span>头寸 / 订单 / 信号</span>
-                <strong>{{ account.position_count }} / {{ account.order_count }} / {{ account.signal_count }}</strong>
-              </div>
-              <div>
-                <span>最近运行</span>
-                <strong>{{ dateTimeShort(account.last_run_at) || '尚未运行' }}</strong>
-              </div>
-            </div>
-
-            <div v-if="account.last_error" class="strategy-error">{{ account.last_error }}</div>
-
-            <footer>
-              <span>最近信号 {{ dateTimeShort(account.last_signal_time) || '等待首次求值' }}</span>
-              <div class="card-actions">
-                <el-button size="small" @click.stop="openSignals(account)">
-                  <el-icon><Bell /></el-icon>信号
-                </el-button>
-                <el-button size="small" type="primary" plain @click.stop="openDetail(account)">
-                  查看运行状态<el-icon><ArrowRight /></el-icon>
-                </el-button>
-              </div>
-            </footer>
-          </article>
-        </div>
+            </template>
+          </el-table-column>
+          <el-table-column label="市场 / 标的" width="170" show-overflow-tooltip>
+            <template #default="{ row }">
+              {{ row.market }} / {{ row.symbol }}
+              <div class="cell-meta">{{ row.period }}</div>
+            </template>
+          </el-table-column>
+          <el-table-column prop="equity" label="账户权益" width="120" align="right" sortable>
+            <template #default="{ row }">{{ n(row.equity) }}</template>
+          </el-table-column>
+          <el-table-column prop="total_return" label="累计收益" width="110" align="right" sortable>
+            <template #default="{ row }">
+              <span :class="row.total_return >= 0 ? 'up' : 'down'">{{ pct(row.total_return) }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="头寸 / 订单 / 信号" width="160" align="center">
+            <template #default="{ row }">
+              {{ row.position_count }} / {{ row.order_count }} / {{ row.signal_count }}
+            </template>
+          </el-table-column>
+          <el-table-column label="最近运行" width="150">
+            <template #default="{ row }">
+              {{ dateTimeShort(row.last_run_at) || '尚未运行' }}
+            </template>
+          </el-table-column>
+          <el-table-column label="最近信号" width="150">
+            <template #default="{ row }">
+              {{ dateTimeShort(row.last_signal_time) || '等待首次求值' }}
+            </template>
+          </el-table-column>
+          <el-table-column label="操作" width="130" fixed="right" align="center">
+            <template #default="{ row }">
+              <el-button size="small" link type="primary" @click.stop="openSignals(row)">
+                信号
+              </el-button>
+              <el-button size="small" link @click.stop="openDetail(row)">
+                详情
+              </el-button>
+            </template>
+          </el-table-column>
+        </el-table>
 
         <el-empty v-else description="没有符合条件的仿真策略，请从回测报告发布" :image-size="76">
           <el-button type="primary" @click="router.push('/backtests')">前往回测中心</el-button>
@@ -310,8 +365,7 @@ h1 {
 }
 
 .hero-actions,
-.list-tools,
-.card-actions {
+.list-tools {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -382,121 +436,47 @@ h1 {
 }
 
 .strategy-index-panel {
-  padding-bottom: 12px;
+  padding-bottom: 0;
 }
 
-.strategy-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
-  gap: 10px;
-  padding: 12px;
+.strategy-table {
+  width: 100%;
 }
 
-.strategy-card {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 10px;
-  padding: 13px;
-  border: 1px solid var(--qp-border);
-  border-radius: var(--qp-radius);
-  background: var(--qp-panel);
+.strategy-table :deep(.el-table__body tr) {
   cursor: pointer;
-  transition:
-    border-color var(--qp-duration-fast) var(--qp-ease-out),
-    background-color var(--qp-duration-fast) var(--qp-ease-out);
 }
 
-.strategy-card:hover,
-.strategy-card:focus-visible {
-  border-color: var(--qp-accent-border);
-  background: var(--qp-panel-2);
-  outline: none;
+.strategy-table :deep(.el-table__row.row-superseded) {
+  opacity: 0.55;
 }
 
-.strategy-card header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.strategy-title {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.strategy-title strong {
+.cell-title {
   overflow: hidden;
   color: var(--qp-text);
-  font-size: 15px;
+  font-size: 13px;
+  font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.strategy-title span,
-.strategy-meta,
-.strategy-card footer {
+.cell-meta {
+  overflow: hidden;
+  margin-top: 2px;
   color: var(--qp-muted-2);
   font-size: var(--qp-font-caption);
-}
-
-.strategy-meta {
-  display: flex;
-  gap: 8px 14px;
-  flex-wrap: wrap;
-}
-
-.strategy-stats {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1px;
-  overflow: hidden;
-  border: 1px solid var(--qp-border);
-  border-radius: var(--qp-radius-sm);
-  background: var(--qp-border);
-}
-
-.strategy-stats > div {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  padding: 8px 10px;
-  background: var(--qp-panel-2);
-}
-
-.strategy-stats span {
-  color: var(--qp-muted-2);
-  font-size: var(--qp-font-caption);
-}
-
-.strategy-stats strong {
-  overflow: hidden;
-  color: var(--qp-text-2);
-  font-family: var(--qp-font-data);
-  font-size: 14px;
-  font-variant-numeric: tabular-nums;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.strategy-card footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding-top: 2px;
-}
-
-.strategy-error {
-  padding: 7px 9px;
-  border-radius: var(--qp-radius-sm);
+.row-error {
+  overflow: hidden;
+  max-width: 320px;
+  margin-top: 3px;
   color: var(--qp-danger);
-  background: color-mix(in srgb, var(--qp-danger) 9%, transparent);
   font-size: var(--qp-font-caption);
-  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .up {
@@ -571,13 +551,8 @@ h1 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .strategy-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .strategy-card footer {
-    align-items: flex-start;
-    flex-direction: column;
+  .row-error {
+    max-width: 220px;
   }
 }
 </style>

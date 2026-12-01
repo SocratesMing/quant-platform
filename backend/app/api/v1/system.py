@@ -10,7 +10,9 @@ from app.core.config import settings
 from app.schemas.market import MarketKey
 from app.services.backtest.engine import NautilusEngine, get_engine
 from app.services.market.akshare_source import health_report
-from app.services.market.providers import provider_status
+from app.services.market.base import pool_stats
+from app.services.market.providers import provider_label, provider_status
+from app.services.market.quote_hub import quote_hub
 from app.services.market.registry import adapter_detail, available_adapters
 from app.services.market.service import MarketService
 from app.services.market.store import get_store
@@ -32,10 +34,14 @@ async def health() -> dict[str, object]:
 @router.get("/info", summary="平台能力概览")
 async def info(service: MarketService = Depends(get_market_service)) -> dict[str, object]:
     engine, _ = get_engine(settings.backtest_engine)
+    primary_source = str(getattr(settings, "market_data_source", "auto") or "auto")
     return {
         "app": settings.app_name,
         "version": settings.app_version,
         "data_mode": settings.data_mode,
+        "primary_data_source": primary_source,
+        "primary_data_source_label": provider_label(primary_source),
+        "data_source_fallback": bool(getattr(settings, "market_data_fallback", True)),
         "adapters": available_adapters(),
         "markets": [info.key.value for info in service.list_markets()],
         "engines": {
@@ -70,6 +76,22 @@ async def info(service: MarketService = Depends(get_market_service)) -> dict[str
 async def clear_cache(prefix: str | None = None) -> dict[str, object]:
     removed = cache.invalidate(prefix)
     return {"removed": removed, "stats": cache.stats()}
+
+
+@router.get("/diagnostics", summary="运行期诊断与资源状态")
+async def diagnostics() -> dict[str, object]:
+    """实时返回线程池隔离状态、数据源熔断健康表、缓存、WS Hub 与存储统计。"""
+    return {
+        "version": settings.app_version,
+        "data_mode": settings.data_mode,
+        "embedded_background_workers": settings.embedded_background_workers,
+        "executors": pool_stats(),
+        "cache": cache.stats(),
+        "quote_hub": quote_hub.stats(),
+        "store": get_store().stats(),
+        "sync": sync_service.status(),
+        "sources": health_report(),
+    }
 
 
 @router.get("/markets/{market}/status", summary="单市场数据源状态")

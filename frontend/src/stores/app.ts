@@ -18,6 +18,9 @@ export const useAppStore = defineStore('app', {
   }),
   getters: {
     dataMode: (state) => (state.offline ? '离线演示' : state.systemInfo?.data_mode ?? '未知'),
+    primaryDataSource: (state) => state.systemInfo?.primary_data_source ?? 'auto',
+    primaryDataSourceLabel: (state) =>
+      state.offline ? '本地演示' : state.systemInfo?.primary_data_source_label ?? '智能自动路由',
     adapters: (state) => state.systemInfo?.adapters ?? {},
   },
   actions: {

@@ -96,8 +96,8 @@ onMounted(load)
           <span class="muted">共 {{ history.length }} 个交易日</span>
         </div>
       </template>
-      <el-table :data="history" size="small" max-height="560" style="width: 100%">
-        <el-table-column prop="date" label="日期" width="130" />
+      <el-table :data="history" size="small" style="width: 100%">
+        <el-table-column prop="date" label="日期" min-width="110" />
         <el-table-column label="上证收盘" align="right">
           <template #default="{ row }">{{ fmt(row.sh_close) }}</template>
         </el-table-column>

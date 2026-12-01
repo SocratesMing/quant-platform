@@ -54,10 +54,12 @@ def format_signal_text(
     target_position: int,
     price: float | None,
     signal_time: str,
+    instrument_name: str = "",
 ) -> str:
+    instrument = f"{instrument_name}（{symbol}）" if instrument_name else symbol
     lines = [
         f"【量化信号】{strategy_name}",
-        f"{market}/{symbol} · {period}",
+        f"{market}/{instrument} · {period}",
         f"目标仓位：{target_position_label(target_position)}",
         f"信号时间：{signal_time}",
     ]

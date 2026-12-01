@@ -113,6 +113,9 @@ def _product_code(symbol: str) -> str:
 
 def _a_share_spec(symbol: str, overrides: dict[str, float | int | bool | None]) -> InstrumentSpec:
     code = symbol.strip()
+    # 场内 ETF/LOF：最小变动价位 0.001 元、T+0、免印花税。
+    # 若按股票默认的 0.01 tick 处理，0.5 元附近的 ETF 会被四舍五入出 1% 以上的假滑点。
+    is_fund = code.startswith(("15", "16", "50", "51", "56", "58"))
     if code.startswith(("688", "689")):
         exchange = "SSE"
         lot_size = 200
@@ -148,12 +151,12 @@ def _a_share_spec(symbol: str, overrides: dict[str, float | int | bool | None]) 
         tick_size=(
             float(overrides["tick_size"])
             if overrides.get("tick_size") is not None
-            else 0.01
+            else (0.001 if is_fund else 0.01)
         ),
         t_plus_one=(
             bool(overrides["t_plus_one"])
             if overrides.get("t_plus_one") is not None
-            else True
+            else (not is_fund)
         ),
         price_limit_pct=(
             float(overrides["price_limit_pct"])
@@ -178,7 +181,7 @@ def _a_share_spec(symbol: str, overrides: dict[str, float | int | bool | None]) 
         stamp_duty=(
             float(overrides["stamp_duty"])
             if overrides.get("stamp_duty") is not None
-            else 0.0005
+            else (0.0 if is_fund else 0.0005)
         ),
     )
 

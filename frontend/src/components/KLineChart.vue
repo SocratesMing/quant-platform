@@ -10,7 +10,15 @@
  */
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { ElMessage } from 'element-plus'
-import { CandleType, dispose, init, registerOverlay, type Chart, type Overlay } from 'klinecharts'
+import {
+  CandleType,
+  dispose,
+  init,
+  registerOverlay,
+  type Chart,
+  type Overlay,
+  type OverlayFigure,
+} from 'klinecharts'
 import { useThemeStore } from '@/stores/theme'
 import { chartPalette } from '@/utils/chartTheme'
 import {
@@ -36,6 +44,8 @@ const props = withDefaults(
     showAdjustControl?: boolean
     /** 用于保存图表类型与用户画线的稳定上下文，例如 a_share.000001 */
     persistKey?: string
+    /** 国债收益率等没有成交量的数据源可关闭 VOL 附图。 */
+    volumeEnabled?: boolean
   }>(),
   {
     name: '',
@@ -47,6 +57,7 @@ const props = withDefaults(
     showPeriodControl: false,
     showAdjustControl: false,
     persistKey: '',
+    volumeEnabled: true,
   },
 )
 
@@ -89,7 +100,10 @@ const DRAW_TOOLS = [
 ] as const
 
 const mainIndicator = ref<(typeof MAIN_INDICATORS)[number]>('MA')
-const subIndicators = ref<string[]>(['VOL', 'MACD'])
+const subIndicators = ref<string[]>(props.volumeEnabled ? ['VOL', 'MACD'] : ['MACD'])
+const availableSubIndicators = computed(() =>
+  SUB_INDICATORS.filter((item) => props.volumeEnabled || item !== 'VOL'),
+)
 const activeTool = ref('')
 const showMarkers = ref(true)
 const drawingIds = new Set<string>()
@@ -115,23 +129,37 @@ function ensureMarkerTemplate() {
     createPointFigures: ({ coordinates, overlay }) => {
       const point = coordinates[0]
       if (!point) return []
-      const data = (overlay.extendData ?? {}) as { down?: boolean; color?: string; text?: string }
+      const data = (overlay.extendData ?? {}) as {
+        down?: boolean
+        color?: string
+        text?: string
+        subtext?: string
+        stack?: number
+      }
       const dir = data.down ? 1 : -1
       const color = data.color ?? chartPalette(theme.isDark).accent
+      const bg = theme.isDark ? 'rgba(23, 27, 38, 0.88)' : 'rgba(255, 255, 255, 0.92)'
+      const stem = 36 + (data.stack ?? 0) * 32
       const startY = point.y + dir * 7
-      const lineEndY = startY + dir * 38
+      const lineEndY = startY + dir * stem
       const arrowEndY = lineEndY + dir * 6
-      return [
+      const subtext = (data.subtext ?? '').trim()
+      const mainY = subtext
+        ? (dir > 0 ? arrowEndY + 4 : arrowEndY - 18)
+        : arrowEndY + dir * 4
+      const subY = dir > 0 ? arrowEndY + 18 : arrowEndY - 4
+
+      const figures: OverlayFigure[] = [
         {
           type: 'circle',
-          attrs: { x: point.x, y: point.y, r: 3 },
-          styles: { style: 'fill', color, borderColor: color, borderSize: 0 },
+          attrs: { x: point.x, y: point.y, r: 3.5 },
+          styles: { style: 'fill', color, borderColor: bg, borderSize: 1 },
           ignoreEvent: true,
         },
         {
           type: 'line',
           attrs: { coordinates: [{ x: point.x, y: startY }, { x: point.x, y: lineEndY }] },
-          styles: { color, size: 1, style: 'solid' },
+          styles: { color, size: 1.2, style: 'solid' },
           ignoreEvent: true,
         },
         {
@@ -150,27 +178,56 @@ function ensureMarkerTemplate() {
           type: 'text',
           attrs: {
             x: point.x,
-            y: arrowEndY + dir * 3,
+            y: mainY,
             text: data.text ?? '',
             align: 'center',
             baseline: dir > 0 ? 'top' : 'bottom',
           },
           styles: {
             color,
-            size: 10,
+            size: 10.5,
             weight: '600',
             family: 'Consolas, monospace',
-            backgroundColor: 'rgba(0,0,0,0)',
-            borderColor: 'rgba(0,0,0,0)',
-            borderSize: 0,
-            paddingLeft: 0,
-            paddingRight: 0,
-            paddingTop: 0,
-            paddingBottom: 0,
+            backgroundColor: bg,
+            borderColor: color,
+            borderSize: 0.6,
+            borderRadius: 3,
+            paddingLeft: 4,
+            paddingRight: 4,
+            paddingTop: 1,
+            paddingBottom: 1,
           },
           ignoreEvent: true,
         },
       ]
+      if (subtext) {
+        figures.push({
+          type: 'text',
+          attrs: {
+            x: point.x,
+            y: subY,
+            text: subtext,
+            align: 'center',
+            baseline: dir > 0 ? 'top' : 'bottom',
+          },
+          styles: {
+            color: chartPalette(theme.isDark).text,
+            size: 10,
+            weight: '500',
+            family: 'Consolas, monospace',
+            backgroundColor: bg,
+            borderColor: 'rgba(0,0,0,0)',
+            borderSize: 0,
+            borderRadius: 2,
+            paddingLeft: 3,
+            paddingRight: 3,
+            paddingTop: 1,
+            paddingBottom: 1,
+          },
+          ignoreEvent: true,
+        })
+      }
+      return figures
     },
   })
   markerTemplateReady = true
@@ -223,7 +280,7 @@ function buildStyles() {
         },
       },
       tooltip: {
-        text: { color: textStrong, size: 12 },
+        text: { color: textStrong, size: 12, family: "'JetBrains Mono', 'Inter', monospace" },
       },
     },
     indicator: {
@@ -235,17 +292,17 @@ function buildStyles() {
         { color: palette.up },
       ],
       bars: [{ upColor: palette.up, downColor: palette.down, noChangeColor: text }],
-      tooltip: { text: { color: textStrong, size: 12 } },
+      tooltip: { text: { color: textStrong, size: 12, family: "'JetBrains Mono', 'Inter', monospace" } },
     },
     xAxis: {
       axisLine: { color: axis },
       tickLine: { color: axis },
-      tickText: { color: text },
+      tickText: { color: text, family: "'JetBrains Mono', monospace", size: 11 },
     },
     yAxis: {
       axisLine: { color: axis },
       tickLine: { color: axis },
-      tickText: { color: text },
+      tickText: { color: text, family: "'JetBrains Mono', monospace", size: 11 },
     },
     separator: { color: axis },
     crosshair: {
@@ -433,12 +490,16 @@ function rebuildMarkers() {
   safely(() => instance.removeOverlay({ name: MARKER_OVERLAY }))
   if (!showMarkers.value || !props.markers.length) return
   const known = new Set(toKlineData(props.bars).map((item) => item.timestamp))
+  const stacked = new Map<string, number>()
   for (const marker of props.markers) {
     const timestamp = timeToTimestamp(marker.time)
     const price = Number(marker.price)
     // 时间对不上（区间外 / 周期不一致）就跳过，避免叠加层落不到 K 线上
     if (!known.has(timestamp) || !Number.isFinite(price)) continue
     const buy = marker.side === 'buy'
+    const stackKey = `${timestamp}:${marker.side}`
+    const stack = stacked.get(stackKey) ?? 0
+    stacked.set(stackKey, stack + 1)
     safely(() =>
       instance.createOverlay({
         name: MARKER_OVERLAY,
@@ -449,6 +510,8 @@ function rebuildMarkers() {
           down: buy,
           color: buy ? chartPalette(theme.isDark).up : chartPalette(theme.isDark).down,
           text: marker.text,
+          subtext: marker.subtext ?? '',
+          stack,
         },
       }),
     )
@@ -489,6 +552,15 @@ function resetView() {
   applyData()
   chart.value?.scrollToRealTime(180)
 }
+
+function focusTime(time: string) {
+  const instance = chart.value
+  const ts = timeToTimestamp(time)
+  if (!instance || !Number.isFinite(ts)) return
+  safely(() => instance.scrollToTimestamp(ts, 160))
+}
+
+defineExpose({ focusTime, resetView })
 
 async function toggleFullscreen(): Promise<void> {
   const element = root.value
@@ -540,6 +612,12 @@ watch(
 )
 
 watch([mainIndicator, subIndicators], () => rebuildIndicators(), { deep: true })
+watch(
+  () => props.volumeEnabled,
+  (enabled) => {
+    if (!enabled) subIndicators.value = subIndicators.value.filter((item) => item !== 'VOL')
+  },
+)
 
 watch(chartType, () => {
   applyStyles()
@@ -621,7 +699,7 @@ onBeforeUnmount(() => {
         style="width: 166px"
         aria-label="附图指标"
       >
-        <el-option v-for="item in SUB_INDICATORS" :key="item" :label="item" :value="item" />
+        <el-option v-for="item in availableSubIndicators" :key="item" :label="item" :value="item" />
       </el-select>
 
       <el-dropdown trigger="click" @command="(name: string) => startDraw(name)">

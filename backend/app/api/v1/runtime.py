@@ -2,23 +2,30 @@
 
 from __future__ import annotations
 
+from typing import Literal
+
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import db_session
+from app.schemas.market import Period
 from app.schemas.simulation import (
     LiveTradingStatus,
     SimulationAccountRead,
+    SimulationKlineResponse,
     SimulationLogRead,
     SimulationOrderRead,
     SimulationPnlAnalysis,
     SimulationPositionRead,
     SimulationPublishRequest,
     SimulationPublishResponse,
+    SimulationSignalPushResponse,
+    SimulationSignalPushUpdate,
     SimulationSignalRead,
     SimulationSummary,
 )
 from app.services.simulation import analytics, publisher, simulation_service
+from app.services.simulation.signal_push import signal_notifier
 
 router = APIRouter(prefix="/runtime", tags=["策略运行中心"])
 
@@ -125,6 +132,22 @@ async def reconfigure_simulation(
         raise _error(exc) from exc
 
 
+@router.patch(
+    "/simulations/{account_id}/signal-push",
+    response_model=SimulationAccountRead,
+    summary="开关仿真策略信号发送（原地生效，不重置账本）",
+)
+async def update_simulation_signal_push(
+    account_id: int,
+    payload: SimulationSignalPushUpdate,
+    session: AsyncSession = Depends(db_session),
+) -> SimulationAccountRead:
+    try:
+        return await publisher.update_signal_push(session, account_id, payload)
+    except publisher.SimulationError as exc:
+        raise _error(exc) from exc
+
+
 @router.get(
     "/simulations/{account_id}/positions",
     response_model=list[SimulationPositionRead],
@@ -188,6 +211,62 @@ async def simulation_signals(
         raise _error(exc) from exc
 
 
+@router.post(
+    "/simulations/{account_id}/push-signal",
+    response_model=SimulationSignalPushResponse,
+    summary="立即生成并推送一条早盘 / 日盘收盘 / 夜盘信号",
+)
+async def push_simulation_signal(
+    account_id: int,
+    slot: Literal["morning", "close", "night"] = Query("close"),
+    evaluate: bool = Query(True, description="收盘或夜盘信号是否先重跑一次策略"),
+) -> SimulationSignalPushResponse:
+    try:
+        result = await signal_notifier.push_account(
+            account_id,
+            slot,
+            force=True,
+            evaluate=evaluate,
+        )
+    except Exception as exc:  # noqa: BLE001 - 推送失败需要把原因返回给界面
+        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=str(exc)) from exc
+    return SimulationSignalPushResponse(
+        account_id=result.account_id,
+        slot=result.slot,
+        action=result.action,
+        action_cn=result.action_cn,
+        message=result.message,
+        saved_path=result.saved_path,
+        dispatched=result.dispatched,
+        reason=result.reason,
+        channels=result.channels,
+    )
+
+
+@router.get(
+    "/simulations/{account_id}/kline",
+    response_model=SimulationKlineResponse,
+    summary="仿真策略关联品种 K 线与买卖点",
+)
+async def simulation_kline(
+    account_id: int,
+    symbol: str | None = Query(None, description="指定品种代码；缺省自动选择主标的或首个持仓"),
+    period: Period | None = Query(None, description="K 线周期；缺省跟随仿真账户周期"),
+    limit: int = Query(500, ge=20, le=5000),
+    session: AsyncSession = Depends(db_session),
+) -> SimulationKlineResponse:
+    try:
+        return await analytics.kline(
+            session,
+            account_id,
+            symbol=symbol,
+            period=period,
+            limit=limit,
+        )
+    except publisher.SimulationError as exc:
+        raise _error(exc) from exc
+
+
 @router.get(
     "/simulations/{account_id}/pnl",
     response_model=SimulationPnlAnalysis,
@@ -195,10 +274,14 @@ async def simulation_signals(
 )
 async def simulation_pnl(
     account_id: int,
+    interval: Literal["daily", "hourly"] = Query(
+        "daily",
+        description="损益曲线粒度：daily=每个交易日最后一个快照；hourly=每个交易小时最后一个快照",
+    ),
     session: AsyncSession = Depends(db_session),
 ) -> SimulationPnlAnalysis:
     try:
-        return await analytics.pnl_analysis(session, account_id)
+        return await analytics.pnl_analysis(session, account_id, interval=interval)
     except publisher.SimulationError as exc:
         raise _error(exc) from exc
 

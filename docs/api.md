@@ -8,6 +8,9 @@
 | --- | --- | --- | --- |
 | GET | `/markets` | – | 六大市场元数据（币种、时区、周期、默认品种、数据源） |
 | GET | `/markets/search` | `keyword`、`market?`、`limit`（≤1000） | 跨市场品种搜索，前缀命中优先排序 |
+| GET | `/markets/futures/catalog` | — | 期货交易所、分类、品种和主连合约目录 |
+| GET | `/markets/bonds/yields` | — | 中国与美国 1Y–30Y 国债收益率曲线、日变动 BP 与 2s10s 利差 |
+| GET | `/markets/bonds/yields/{region}/{tenor}/history` | `limit`（30–1000） | 单期限中美国债收益率日 OHLC K 线 |
 | GET | `/markets/{market}/symbols` | `keyword?`、`limit`（≤1000） | 单市场品种列表 |
 | GET | `/markets/{market}/kline` | `symbol`、`period`、`limit`、`start?`、`end?`、`adjust` | K 线 |
 | GET | `/markets/{market}/quote` | `symbol` | 实时快照 |
@@ -62,6 +65,17 @@
 `avg_change_pct` 在 A 股全市场口径下为 `null`（交易所统计不提供个股平均涨跌幅），
 非 A 股市场则给出样本算术平均。`capital.net_inflow` 只有 A 股有公开的主力资金口径，
 其余市场为 `null` 并在 `net_inflow_note` 里说明。
+
+国债收益率接口返回 `1Y` `2Y` `3Y` `5Y` `7Y` `10Y` `20Y` `30Y`
+八个关键期限。每个期限包含当前收益率、上一交易日收益率和变动 `change_bps`；
+每条曲线还包含 `spread_2s10s_bps`。中国曲线来自中国货币网 / 中债收盘收益率曲线，
+美国曲线来自美国财政部官方日度收益率曲线。单个数据源不可用时，该曲线
+`status=unavailable`，另一条曲线仍正常返回，并在 `warnings` 中说明。
+
+点击债券期限行进入 `/detail/bond/{tenor}` 详情页。历史接口中的
+`open/high/low/close` 均为国债收益率百分比（不是债券价格），数据来自新浪财经
+中美国债收益率日 K；页面支持中国 / 美国切换、3 月 / 6 月 / 1 年 / 全部区间和
+最近交易日 OHLC 明细。
 
 `market` 取值：`a_share` `futures` `metals` `forex` `us_stock` `hk_stock`
 `period` 取值：`1m` `5m` `15m` `30m` `60m` `1d` `1w` `1M`
@@ -312,7 +326,7 @@ A 股/期货正式回测要求真实行情；`sim` 和模拟来源的本地缓�
   "execution": {
     "symbols": [],
     "auction_source": "fuyao",
-    "poll_interval_seconds": 60,
+    "poll_interval_seconds": 1800,
     "snapshot_interval_seconds": 1800,
     "history_bars": 800,
     "position_pct": 0.95,
@@ -346,7 +360,7 @@ A 股仿真统一使用 Fuyao 官方集合竞价端点
 | GET | `/runtime/simulations/{id}/positions` | 净头寸、可卖数量、浮动和已实现损益 |
 | GET | `/runtime/simulations/{id}/orders` | 仿真订单；支持 `status`、`symbol`、`limit` |
 | GET | `/runtime/simulations/{id}/signals` | 已落库策略信号；支持 `changed_only`、`symbol`、`limit` |
-| GET | `/runtime/simulations/{id}/pnl` | 权益快照、回撤、已实现 / 浮动损益、敞口 |
+| GET | `/runtime/simulations/{id}/pnl` | 权益快照、回撤、已实现 / 浮动损益、敞口；`interval=daily/hourly` |
 | GET | `/runtime/simulations/{id}/logs` | 仿真运行日志 |
 | GET | `/runtime/live/status` | 实盘接入状态；当前固定 `available=false` |
 
@@ -358,6 +372,8 @@ A 股仿真统一使用 Fuyao 官方集合竞价端点
 仿真订单为行情价即时成交模型；A 股竞价单使用 Fuyao 最终竞价价并执行 T+1 和整手约束，
 期货执行保证金与合约乘数，
 其它市场使用现金账户简化规则。
+`/runtime/simulations/{id}/pnl` 默认返回日线，可传 `interval=hourly`；两者都按对应
+市场交易日历过滤，日线取每日最后一个快照，小时线取每个交易小时最后一个快照。
 
 ## 系统 `/system`
 

@@ -44,6 +44,22 @@ def _weekday_session(market: MarketKey, local_now: datetime) -> date:
     return candidate
 
 
+def is_trading_day(
+    market: MarketKey,
+    now: datetime | None = None,
+    *,
+    day: date | None = None,
+) -> bool:
+    """指定日期是否为交易所交易日（用于每日信号推送的休市跳过）。"""
+    moment = (now or datetime.now(UTC)).astimezone(UTC)
+    target = day or moment.astimezone(market_timezone(market)).date()
+    try:
+        calendar = _calendar(CALENDAR_NAMES[market])
+        return bool(calendar.is_session(pd.Timestamp(target)))
+    except Exception:  # noqa: BLE001 - 日历范围或依赖异常时退回工作日
+        return target.weekday() < 5
+
+
 def latest_closed_session(
     market: MarketKey,
     now: datetime | None = None,

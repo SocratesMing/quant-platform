@@ -68,45 +68,45 @@ function yoyTone(value: number | null | undefined) {
         <MetricCard label="每股经营现金流" :value="fmt(latest.ocf_per_share, 4)" unit="元" />
       </div>
 
-      <el-table :data="periods" size="small" style="width: 100%" class="fin-table" max-height="360">
-        <el-table-column prop="period" label="报告期" width="106" fixed />
-        <el-table-column label="类型" width="72">
+      <el-table :data="periods" size="small" style="width: 100%" class="fin-table">
+        <el-table-column prop="period" label="报告期" min-width="100" fixed />
+        <el-table-column label="类型" min-width="68">
           <template #default="{ row }">
             <span class="muted">{{ row.report || '--' }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="营业总收入" align="right" min-width="104">
+        <el-table-column label="营业总收入" align="right" min-width="100">
           <template #default="{ row }">{{ money(row.revenue) }}</template>
         </el-table-column>
-        <el-table-column label="营收同比" align="right" width="94">
+        <el-table-column label="营收同比" align="right" min-width="88">
           <template #default="{ row }">
             <span :class="yoyTone(row.revenue_yoy)">{{ pct(row.revenue_yoy) }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="净利润" align="right" min-width="104">
+        <el-table-column label="净利润" align="right" min-width="100">
           <template #default="{ row }">{{ money(row.net_profit) }}</template>
         </el-table-column>
-        <el-table-column label="净利同比" align="right" width="94">
+        <el-table-column label="净利同比" align="right" min-width="88">
           <template #default="{ row }">
             <span :class="yoyTone(row.net_profit_yoy)">{{ pct(row.net_profit_yoy) }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="ROE" align="right" width="80">
+        <el-table-column label="ROE" align="right" min-width="76">
           <template #default="{ row }">{{ fmt(row.roe) }}</template>
         </el-table-column>
-        <el-table-column label="毛利率" align="right" width="84">
+        <el-table-column label="毛利率" align="right" min-width="78">
           <template #default="{ row }">{{ fmt(row.gross_margin) }}</template>
         </el-table-column>
-        <el-table-column label="负债率" align="right" width="84">
+        <el-table-column label="负债率" align="right" min-width="78">
           <template #default="{ row }">{{ fmt(row.debt_ratio) }}</template>
         </el-table-column>
-        <el-table-column label="每股收益" align="right" width="94">
+        <el-table-column label="每股收益" align="right" min-width="86">
           <template #default="{ row }">{{ fmt(row.eps, 4) }}</template>
         </el-table-column>
-        <el-table-column label="每股净资产" align="right" width="102">
+        <el-table-column label="每股净资产" align="right" min-width="94">
           <template #default="{ row }">{{ fmt(row.bvps, 4) }}</template>
         </el-table-column>
-        <el-table-column label="每股现金流" align="right" width="102">
+        <el-table-column label="每股现金流" align="right" min-width="94">
           <template #default="{ row }">{{ fmt(row.ocf_per_share, 4) }}</template>
         </el-table-column>
       </el-table>

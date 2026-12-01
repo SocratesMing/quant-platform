@@ -164,6 +164,8 @@ class AppConfigStore:
             }
             for group in GROUPS
         ]
+        from app.services.market.registry import datasource_overview  # noqa: PLC0415
+
         return {
             "groups": groups,
             "security": {
@@ -183,6 +185,7 @@ class AppConfigStore:
                 "model": str(getattr(settings, "llm_model", "") or ""),
             },
             "llm_providers": provider_list(),
+            "datasource": datasource_overview(),
             "stored_fields": [spec.key for spec in FIELDS if self.has_stored(spec.key)],
         }
 
@@ -314,6 +317,12 @@ class AppConfigStore:
             reset_adapters()
         except Exception as exc:  # noqa: BLE001
             logger.debug("重建行情适配器失败：{}", exc)
+        try:
+            from app.services.market import akshare_source  # noqa: PLC0415
+
+            akshare_source._AK_CACHE.clear()
+        except Exception as exc:  # noqa: BLE001
+            logger.debug("清空 akshare 快照缓存失败：{}", exc)
         try:
             from app.services.market.auction import auction_service  # noqa: PLC0415
 

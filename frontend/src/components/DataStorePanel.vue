@@ -130,6 +130,9 @@ onMounted(load)
         <span>
           数据源与本地行情库
           <el-tag v-if="providers" size="small" effect="plain">数据模式：{{ providers.data_mode }}</el-tag>
+          <el-tag v-if="providers?.primary_label" size="small" effect="plain" type="primary">
+            主源：{{ providers.primary_label }}
+          </el-tag>
         </span>
         <div class="head-actions">
           <el-button size="small" :loading="loading" @click="load">刷新</el-button>
@@ -152,20 +155,20 @@ onMounted(load)
     </div>
 
     <div v-if="store?.series?.length" class="series">
-      <el-table :data="store.series.slice(0, 12)" size="small" max-height="260">
-        <el-table-column prop="market" label="市场" width="96" align="center" />
-        <el-table-column prop="symbol" label="品种" width="110" />
-        <el-table-column prop="period" label="周期" width="70" align="center" />
-        <el-table-column prop="adjust" label="复权" width="76" align="center" />
-        <el-table-column prop="rows" label="根数" width="90" align="right" />
-        <el-table-column label="起始" width="150">
+      <el-table :data="store.series.slice(0, 12)" size="small" style="width: 100%">
+        <el-table-column prop="market" label="市场" min-width="82" align="center" />
+        <el-table-column prop="symbol" label="品种" min-width="92" />
+        <el-table-column prop="period" label="周期" width="60" align="center" />
+        <el-table-column prop="adjust" label="复权" width="64" align="center" />
+        <el-table-column prop="rows" label="根数" min-width="76" align="right" />
+        <el-table-column label="起始" min-width="126">
           <template #default="{ row }">{{ dateTime(row.start) || '--' }}</template>
         </el-table-column>
-        <el-table-column label="结束" width="150">
+        <el-table-column label="结束" min-width="126">
           <template #default="{ row }">{{ dateTime(row.end) || '--' }}</template>
         </el-table-column>
-        <el-table-column prop="source" label="来源" show-overflow-tooltip />
-        <el-table-column label="入库时间" width="160">
+        <el-table-column prop="source" label="来源" min-width="110" show-overflow-tooltip />
+        <el-table-column label="入库时间" min-width="132">
           <template #default="{ row }">{{ dateTime(row.updated_at) || '--' }}</template>
         </el-table-column>
       </el-table>

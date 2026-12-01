@@ -15,7 +15,7 @@ from __future__ import annotations
 import math
 import time
 import traceback
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 from typing import Any, Protocol
 
@@ -40,7 +40,7 @@ class BacktestConfig:
     commission_rate: float = 0.0003
     min_commission: float = 5.0
     slippage_bps: float = 1.0
-    stamp_duty: float = 0.0005
+    stamp_duty: float | None = None
     position_pct: float = 0.95
     allow_short: bool = False
     contract_multiplier: float | None = None
@@ -111,6 +111,9 @@ class FastVectorEngine:
     def run(self, frame: pd.DataFrame, signals: pd.Series, config: BacktestConfig) -> BacktestResult:
         started = time.perf_counter()
         logs: list[str] = []
+        # 向量引擎没有逐标的工具解析，缺省按股票印花税口径；ETF 请用 domestic 引擎。
+        if config.stamp_duty is None:
+            config = replace(config, stamp_duty=0.0005)
         if frame.empty:
             return BacktestResult(
                 name=config.name or f"{config.market.value}/{config.symbol}",
@@ -315,14 +318,22 @@ class DomesticEventEngine:
         total_fees = 0.0
         prev_close = 0.0
         slip = config.slippage_bps / 10_000.0
+        stop_loss = max(0.0, float(config.params.get("stop_loss_pct", config.params.get("stop_loss", 0.0)) or 0.0))
+        take_profit = max(
+            0.0, float(config.params.get("take_profit_pct", config.params.get("take_profit", 0.0)) or 0.0)
+        )
+        stopped_day: str | None = None
 
         for index in range(len(frame)):
             row = frame.iloc[index]
             trade_date = str(row["time"])[:10]
             open_price = float(row.get("open", 0.0) or 0.0)
+            high_price = float(row.get("high", 0.0) or 0.0)
+            low_price = float(row.get("low", 0.0) or 0.0)
             close_price = float(row["close"])
             volume = float(row.get("volume", 0.0) or 0.0)
             can_trade = open_price > 0 and close_price > 0 and volume > 0
+            stopped = False
 
             target = self._target_position(positions.iloc[index - 1] if index > 0 else 0.0, config)
             if target == blocked_direction:
@@ -352,7 +363,56 @@ class DomesticEventEngine:
                     trades.append(trade)
                     position = None
 
-            if position is None and target != 0 and can_trade and target != blocked_direction:
+            # A 股 ETF/股票盘中止损止盈：同一根 K 线同时触发时按先止损处理。
+            if (
+                position is not None
+                and can_trade
+                and spec.market is MarketKey.A_SHARE
+                and not spec.is_futures
+                and (stop_loss > 0 or take_profit > 0)
+            ):
+                stop_price = position.entry_price * (1 - stop_loss) if stop_loss > 0 else None
+                target_price = position.entry_price * (1 + take_profit) if take_profit > 0 else None
+                fill_price = None
+                reason = ""
+                if stop_price is not None and low_price <= stop_price:
+                    fill_price = min(open_price, stop_price)
+                    reason = "stop_loss"
+                elif target_price is not None and high_price >= target_price:
+                    fill_price = max(open_price, target_price)
+                    reason = "take_profit"
+                if fill_price is not None:
+                    closed = self._close_position(
+                        frame,
+                        index,
+                        fill_price,
+                        trade_date,
+                        position,
+                        spec,
+                        config,
+                        slip,
+                        prev_close,
+                        True,
+                        reason,
+                    )
+                    if closed is not None:
+                        trade, cash_delta, fee, notional = closed
+                        cash += cash_delta
+                        total_fees += fee
+                        turnover += notional / config.initial_capital
+                        trades.append(trade)
+                        position = None
+                        stopped = True
+                        stopped_day = trade_date
+
+            if (
+                position is None
+                and target != 0
+                and can_trade
+                and target != blocked_direction
+                and not stopped
+                and trade_date != stopped_day
+            ):
                 opened = self._open_position(
                     frame,
                     index,

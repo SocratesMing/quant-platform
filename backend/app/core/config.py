@@ -27,6 +27,7 @@ _PATH_FIELDS = (
     "settings_file",
     "secret_key_file",
     "symbols_cache_file",
+    "simulation_signal_outbox",
 )
 
 
@@ -67,6 +68,14 @@ class Settings(BaseSettings):
 
     # --- 行情 ---
     data_mode: Literal["auto", "live", "sim"] = "live"
+    market_data_source: Literal["auto", "akshare", "fuyao", "oanda", "polygon", "ib"] = "auto"
+    market_data_fallback: bool = True
+    market_source_a_share: Literal["inherit", "auto", "akshare", "fuyao"] = "inherit"
+    market_source_futures: Literal["inherit", "auto", "akshare"] = "inherit"
+    market_source_metals: Literal["inherit", "auto", "akshare", "oanda", "ib"] = "inherit"
+    market_source_forex: Literal["inherit", "auto", "akshare", "oanda", "ib"] = "inherit"
+    market_source_us_stock: Literal["inherit", "auto", "akshare", "polygon", "ib"] = "inherit"
+    market_source_hk_stock: Literal["inherit", "auto", "akshare"] = "inherit"
     quote_cache_ttl: float = 3.0
     kline_cache_ttl: float = 60.0
     symbol_cache_ttl: float = 600.0
@@ -137,6 +146,8 @@ class Settings(BaseSettings):
     backtest_worker_lease_seconds: float = 60.0
     #: true 适合本地单进程；生产可关闭并由 `python -m app.worker` 单独消费队列。
     backtest_embedded_worker: bool = True
+    #: true 时定时同步与仿真调度嵌入 Web 进程；设为 false 可交由 `python -m app.worker` 独立承载。
+    embedded_background_workers: bool = True
     default_initial_capital: float = 1_000_000.0
     default_commission_rate: float = 0.0003
     default_slippage_bps: float = 1.0
@@ -147,8 +158,22 @@ class Settings(BaseSettings):
     # --- 策略仿真运行中心 ---
     simulation_enabled: bool = True
     simulation_poll_seconds: float = 15.0
+    #: 新建仿真账户默认每 30 分钟强制拉取最新行情并重跑策略。
+    simulation_market_refresh_seconds: int = 1800
     simulation_pnl_refresh_seconds: int = 1800
     simulation_default_history_bars: int = 800
+
+    # --- 仿真策略早盘 / 日盘收盘 / 夜盘信号推送 ---
+    #: 是否生成仿真信号；期货日盘与夜盘时间按品种自动识别。
+    simulation_signal_push_enabled: bool = True
+    #: 早盘信号时间（交易所本地时间，HH:MM），默认开盘前 5 分钟。
+    simulation_signal_morning_time: str = "08:55"
+    #: A 股 / 非期货账户的收盘信号时间；期货默认在对应时段收盘前 10 分钟。
+    simulation_signal_close_time: str = "15:05"
+    #: 周末与交易所休市日不发送信号。
+    simulation_signal_weekdays_only: bool = True
+    #: 信号全文落盘目录（即使未配置推送渠道也会写入，便于审计与排查）。
+    simulation_signal_outbox: Path = DATA_DIR / "signal_outbox"
 
     # --- 本地行情库 ---
     store_enabled: bool = True

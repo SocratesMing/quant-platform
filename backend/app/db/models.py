@@ -289,6 +289,10 @@ class SimulationSignal(Base):
     source: Mapped[str] = mapped_column(String(255), default="", nullable=False)
     targets: Mapped[dict[str, float]] = mapped_column(JSON, default=dict, nullable=False)
     prices: Mapped[dict[str, float]] = mapped_column(JSON, default=dict, nullable=False)
+    #: bar=策略日线求值；morning=早盘；close=日盘收盘；night=期货夜盘。
+    slot: Mapped[str] = mapped_column(String(16), default="bar", nullable=False)
+    #: open_long / open_short / close / hold / flat；多标的混合时为 mixed。
+    action: Mapped[str] = mapped_column(String(32), default="", nullable=False)
     changed: Mapped[bool] = mapped_column(default=False, nullable=False)
     order_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     created_at: Mapped[datetime] = mapped_column(

@@ -21,7 +21,7 @@ param(
     [ValidateSet("start", "stop", "restart", "status")]
     [string]$Action = "start",
 
-    [ValidateSet("both", "backend", "frontend")]
+    [ValidateSet("both", "backend", "frontend", "worker", "all")]
     [string]$Target = "both",
 
     # 后端加 --reload：开发时改 Python 代码自动重生效；常驻运行不建议开
@@ -234,16 +234,53 @@ function Show-One {
         $Name, $state, $savedText, $ownerText, $codeText)
 }
 
+function Start-Worker {
+    Write-Step2 "启动独立后台 Worker（python -m app.worker）"
+    if (-not (Test-Path $Python)) {
+        throw "找不到后端解释器：$Python`n请先执行：cd backend; uv sync"
+    }
+
+    $out = Join-Path $LogDir "worker.out.log"
+    $err = Join-Path $LogDir "worker.err.log"
+    Reset-Log $out
+    Reset-Log $err
+
+    $proc = Start-Process -FilePath $Python -ArgumentList @("-m", "app.worker") `
+        -WorkingDirectory $BackendDir -WindowStyle Hidden -PassThru `
+        -RedirectStandardOutput $out -RedirectStandardError $err
+
+    Set-Content -Path (Join-Path $LogDir "worker.pid") -Value $proc.Id -Encoding ascii
+    Write-Ok "pid=$($proc.Id)  日志 logs\worker.out.log / worker.err.log"
+}
+
+function Stop-Worker {
+    $saved = Get-SavedPid -Name "worker"
+    if ($saved -gt 0 -and (Test-PidAlive -ProcessId $saved)) {
+        Write-Ok "停止 worker pid=$saved"
+        Stop-ProcessTree -ProcessId $saved
+        Start-Sleep -Milliseconds 500
+        Write-Ok "worker 已停止"
+    } else {
+        Write-Ok "worker 未在运行"
+    }
+    Remove-Item (Join-Path $LogDir "worker.pid") -Force -ErrorAction SilentlyContinue
+}
+
 # ------------------------------------------------------------------ 入口
 
-$doBackend  = $Target -eq "both" -or $Target -eq "backend"
-$doFrontend = $Target -eq "both" -or $Target -eq "frontend"
+$doBackend  = $Target -in @("both", "backend", "all")
+$doFrontend = $Target -in @("both", "frontend", "all")
+$doWorker   = $Target -in @("worker", "all")
 
 switch ($Action) {
     "start" {
         if ($doBackend) {
             $owner = Get-PortOwner -Port $BackendPort
             if ($owner -gt 0) { Write-Ok "后端已在运行（pid=$owner），跳过启动" } else { Start-Backend }
+        }
+        if ($doWorker) {
+            $wpid = Get-SavedPid -Name "worker"
+            if ($wpid -gt 0 -and (Test-PidAlive -ProcessId $wpid)) { Write-Ok "Worker 已在运行（pid=$wpid），跳过启动" } else { Start-Worker }
         }
         if ($doFrontend) {
             $owner = Get-PortOwner -Port $FrontendPort
@@ -254,14 +291,17 @@ switch ($Action) {
     "stop" {
         Write-Step2 "停止服务"
         if ($doFrontend) { Stop-One -Name "frontend" -Port $FrontendPort }
+        if ($doWorker)   { Stop-Worker }
         if ($doBackend)  { Stop-One -Name "backend"  -Port $BackendPort }
     }
 
     "restart" {
         Write-Step2 "重启服务"
         if ($doFrontend) { Stop-One -Name "frontend" -Port $FrontendPort }
+        if ($doWorker)   { Stop-Worker }
         if ($doBackend)  { Stop-One -Name "backend"  -Port $BackendPort }
         if ($doBackend)  { Start-Backend }
+        if ($doWorker)   { Start-Worker }
         if ($doFrontend) { Start-Frontend }
     }
 
@@ -270,11 +310,16 @@ switch ($Action) {
         if ($doBackend) {
             Show-One -Name "backend" -Port $BackendPort -Url "http://127.0.0.1:$BackendPort/api/v1/system/info"
         }
+        if ($doWorker) {
+            $wpid = Get-SavedPid -Name "worker"
+            $alive = $wpid -gt 0 -and (Test-PidAlive -ProcessId $wpid)
+            Write-Host ("  {0,-8} {1,-20} pid(记录)={2,-7}" -f "worker", $(if ($alive) { "运行中" } else { "未运行" }), $(if ($wpid -gt 0) { "$wpid" } else { "-" }))
+        }
         if ($doFrontend) {
             Show-One -Name "frontend" -Port $FrontendPort -Url "http://127.0.0.1:$FrontendPort/"
         }
         Write-Host ""
-        Write-Host "  日志：logs\ 下 backend.out/err.log、frontend.out/err.log" -ForegroundColor DarkGray
+        Write-Host "  日志：logs\ 下 backend.out/err.log、frontend.out/err.log、worker.out/err.log" -ForegroundColor DarkGray
         Write-Host "        （后端运行日志走 stderr，在 backend.err.log；out.log 只有启动横幅）" -ForegroundColor DarkGray
     }
 }

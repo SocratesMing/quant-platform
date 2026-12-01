@@ -1,162 +1,206 @@
-# 本地行情分析系统 · 统一配置（uv run main.py）
-# 键名与 app/core/config.py::Settings 字段一一对应。
-# 环境变量 QUANT_<NAME> 优先级高于本文件，便于容器 / CI 覆盖。
-# 敏感项（llm_api_key / oanda_token / oanda_account_id / polygon_api_key /
-# secret_key）通常由「设置」页面写入 data/settings.json（Fernet 加密）后
-# 在运行时覆盖本文件；这里留空表示未在界面上配置。
+# =============================================================================
+#  本地行情分析系统 · 统一配置
+# -----------------------------------------------------------------------------
+#  · 键名与 app/core/config.py::Settings 字段一一对应，写错键名会在启动日志中告警
+#  · 优先级：显式入参 > 环境变量 QUANT_<NAME> > 本文件 > .env > 代码默认值
+#  · 敏感项（*_api_key / *_token / secret_key）建议在「设置」页填写：会加密写入
+#    data/settings.json 并在运行时覆盖本文件；此处留空 = 界面未配置
+#  · 标注 ⚠ 的项改动风险较高，改完请重启服务后再验证
+# =============================================================================
 
-# ---------------- 服务 ----------------
-app_name: Quant Research Platform
-app_version: "0.2.0"
-debug: false
-host: 127.0.0.1
-port: 8081
-api_prefix: /api/v1
-cors_origins:
-  - http://localhost:5175
-  - http://127.0.0.1:5175
-  - http://localhost:4175
-  - http://127.0.0.1:4175
+# ============================== 基础信息 ==============================
+app_name: Quant Research Platform  # 应用名：OpenAPI 文档标题 / 界面标题 / 健康检查返回
+app_version: "0.2.0"               # 版本号（务必带引号）：前端展示与 /health 返回，随发布更新
+debug: false                       # 调试模式：true 时日志更详细、异常返回堆栈；生产环境保持 false
+api_prefix: /api/v1                # 所有 HTTP 接口的公共前缀；改动需同步前端 api 客户端
+
+# ============================== 服务监听 ==============================
+host: 127.0.0.1                    # 监听地址：127.0.0.1 仅本机；0.0.0.0 允许局域网访问 ⚠
+port: 8081                         # 监听端口；前端 Vite 开发代理默认转发到 8081
+cors_origins:                      # 允许跨域的前端地址白名单（协议 + 主机 + 端口，需完全一致）
+  - http://localhost:5175          # Vite 开发服务器（本地回环写法）
+  - http://127.0.0.1:5175          # Vite 开发服务器（IP 写法）
+  - http://localhost:4175          # vite preview 预览服务器
+  - http://127.0.0.1:4175          # vite preview 预览服务器（IP 写法）
   # 兼容旧端口
-  - http://localhost:5173
-  - http://127.0.0.1:5173
+  - http://localhost:5173          # 老版本开发端口，保留以兼容既有书签
+  - http://127.0.0.1:5173          # 老版本开发端口（IP 写法）
 
-# ---------------- 数据库 ----------------
-database_url: sqlite+aiosqlite:///./data/quant.db
-db_echo: false
+# ============================== 数据库 ==============================
+database_url: sqlite+aiosqlite:///./data/quant.db  # 异步连接串；相对路径按 backend/ 解析，换库改协议头即可
+db_echo: false                                     # 是否打印每条 SQL：排查问题临时开，平时关掉避免刷日志
 
-# ---------------- 行情通道（akshare） ----------------
-data_mode: live
-akshare_enabled: true
-akshare_prefer: auto
-akshare_timeout: 20
-akshare_spot_ttl: 60
-quote_cache_ttl: 3
-kline_cache_ttl: 60
-symbol_cache_ttl: 600
-orderbook_cache_ttl: 2
-quote_push_interval: 2
-default_kline_limit: 500
+# ========================= 行情通道（统一路由 + akshare） =========================
+data_mode: live                    # 行情模式：live=真实数据 / sim=模拟撮合 / auto=有实盘源用实盘否则模拟
+market_data_source: auto           # 全局主数据源：auto=自动择优 / akshare / fuyao / oanda / polygon / ib
+market_data_fallback: true         # 主数据源失败或不支持当前周期时，是否自动降级到备用通道
+market_source_a_share: inherit     # A 股数据源覆盖：inherit=跟随全局 / auto / akshare / fuyao
+market_source_futures: inherit     # 国内期货数据源覆盖：inherit=跟随全局 / auto / akshare
+market_source_metals: inherit      # 贵金属数据源覆盖：inherit=跟随全局 / auto / akshare / oanda / ib
+market_source_forex: inherit       # 外汇数据源覆盖：inherit=跟随全局 / auto / akshare / oanda / ib
+market_source_us_stock: inherit    # 美股数据源覆盖：inherit=跟随全局 / auto / akshare / polygon / ib
+market_source_hk_stock: inherit    # 港股数据源覆盖：inherit=跟随全局 / auto / akshare
+akshare_enabled: true              # 是否启用内置 akshare 通道（免费、免 key，A 股/期货的主数据源）
+akshare_prefer: auto               # 通道偏好：auto=自动择优 / em=东方财富 / sina=新浪；em 不稳定时改 sina
+akshare_timeout: 20                # 单次 akshare 请求超时（秒），超时后自动回退其它通道
+akshare_spot_ttl: 60               # 全市场快照缓存时长（秒），越长越省流量、越不实时
+quote_cache_ttl: 3                 # 单标的实时报价缓存（秒），越小越及时、上游压力越大
+kline_cache_ttl: 60                # K 线数据缓存（秒），日内高频换来换去时可调小到 10~15
+symbol_cache_ttl: 600              # 标的列表缓存（秒），10 分钟内不重复拉取全市场代码表
+orderbook_cache_ttl: 2             # 盘口（五档）缓存（秒），盯盘页刷新频率受此约束
+quote_push_interval: 2             # WebSocket 行情推送间隔（秒），越小越实时、占用带宽越高
+default_kline_limit: 500           # 默认返回 K 线根数（请求未显式指定 limit 时使用）
 
-# ---------------- 标的缓存 ----------------
-symbols_cache_file: ./data/cache/symbols.parquet
-symbols_refresh_hours: 24
-symbols_max: 30000
+# ============================== 标的缓存 ==============================
+symbols_cache_file: ./data/cache/symbols.parquet  # 标的列表落盘文件；删掉即强制下次全量重建
+symbols_refresh_hours: 24                         # 标的列表刷新周期（小时），新股/退市据此更新
+symbols_max: 30000                                # 单市场标的数量上限，超出截断以防内存膨胀
 
-# ---------------- 定时同步 ----------------
-sync_on_startup: true
-# 启动同步是阻塞流程：A 股/期货必须至少有一个真实数据序列成功，否则服务拒绝就绪。
-sync_block_startup: true
-startup_sync_required: true
-startup_required_markets:
-  - a_share
-  - futures
-startup_sync_timeout_seconds: 300
-sync_interval_minutes: 60
-sync_ingest_history: true
-sync_refresh_symbols: true
+# ============================== 定时同步 ==============================
+sync_on_startup: true              # 启动时是否自动同步行情数据（关闭则页面首次打开才取数）
+sync_block_startup: true           # 启动同步是否阻塞服务就绪；true 更严谨，但启动更慢 ⚠
+startup_sync_required: true        # 启动同步失败是否视为致命错误；true 时数据源不可用则服务不就绪 ⚠
+startup_required_markets:          # 上述「必须同步成功」的市场清单（按需删减）
+  - a_share                       # A 股：日线 / 实时快照
+  - futures                       # 期货：主力合约日线
+startup_sync_timeout_seconds: 300  # 启动同步总超时（秒），超时按失败处理
+sync_interval_minutes: 60          # 定时增量同步间隔（分钟）；设很大等于关闭定时任务
+sync_ingest_history: true          # 是否同时回补历史 K 线；false 只更新最新一根，历史留空
+sync_refresh_symbols: true         # 每轮同步是否顺带刷新标的列表（新股上市后自动可见）
 # 留空表示从上市日 / 数据源最早可得日期开始；跨市场默认从 1990-01-01 请求，
 # 数据源会自动返回该品种实际上市后的第一根 K 线。
-history_start_date: ""
-sync_bars: 2000
-sync_concurrency: 4
-sync_full_refresh_days: 7
-sync_markets:
-  - a_share
-  - futures
-  - metals
-  - forex
-  - us_stock
-  - hk_stock
+history_start_date: ""             # 历史回补起始日期（YYYY-MM-DD，带引号）；空 = 从最早可得日期开始
+sync_bars: 2000                    # 每个标的一次最多同步的 K 线根数，决定回测可用历史长度
+sync_concurrency: 4                # 同步并发数；调大更快但更易被上游限流
+sync_full_refresh_days: 7          # 复权序列全量校准周期（天）：除权除息会让历史价格整体重算；0=关闭
+sync_markets:                      # 参与定时同步的市场清单；删掉某市场即不再自动同步
+  - a_share                        # A 股
+  - futures                        # 国内期货
+  - metals                         # 贵金属（伦敦金 / 白银）
+  - forex                          # 外汇
+  - us_stock                       # 美股
+  - hk_stock                       # 港股
 
-# ---------------- A 股市场全景 ----------------
+# ========================== A 股市场全景 ==========================
 # ashare_cache_ttl：数据在多久内算「新鲜」；ashare_stale_ttl：过期后多久内仍可先
 # 返回旧值并在后台刷新（stale-while-revalidate）。两者搭配让首屏不再等取数。
-ashare_cache_ttl: 120
-ashare_stale_ttl: 1800
+ashare_cache_ttl: 120              # 全市场全景（涨跌分布 / 板块热度）缓存（秒）
+ashare_stale_ttl: 1800             # 过期后仍可先用旧值、后台刷新的时长（秒），保证首屏秒开
 
-# ---------------- 取数并发与预热 ----------------
+# ======================= 取数并发与预热 =======================
 # akshare 每个接口都是同步阻塞调用，线程数太少会让并行拉取退化成串行排队。
-akshare_workers: 6
-prewarm_on_startup: true
-prewarm_delay_seconds: 1
+akshare_workers: 6                 # 取数线程数；调大能让各区块真正并行，但上游可能限流
+prewarm_on_startup: true           # 启动后在后台预热行情缓存（全景 + 各市场情绪），首个请求不冷启动
+prewarm_delay_seconds: 1           # 预热延迟（秒）：先把端口让出来，再开始拉数据
 # 把最慢的快照落盘（data/cache/*.json）：重启后首个请求先返回上一份数据、
 # 同时后台刷新，避免「刚启动时打开页面要等十几秒」。
-snapshot_persist_enabled: true
-snapshot_persist_max_age_hours: 72
+snapshot_persist_enabled: true     # 是否把慢接口快照落盘，重启后先返回上一份数据
+snapshot_persist_max_age_hours: 72 # 落盘快照最长可用时长（小时）；超过即丢弃，避免展示过期数据
 
-# ---------------- 本地 parquet 行情库 ----------------
-store_enabled: true
-store_dir: ./data/store
-store_write_through: true
-store_daily_staleness_days: 5
-store_intraday_staleness_hours: 48
+# ===================== 本地 parquet 行情库 =====================
+store_enabled: true                # 是否启用本地 parquet 行情库（回测优先读本地，速度快且可离线）
+store_dir: ./data/store            # 行情库目录（相对路径按 backend/ 解析）；可指到大容量磁盘
+store_write_through: true          # 取到新数据是否顺手落库（写穿），关闭则只读不写
+store_daily_staleness_days: 5      # 日线数据超过多少天视为过期、需重新拉取（容忍长假）
+store_intraday_staleness_hours: 48 # 分钟级数据超过多少小时视为过期（小时级为 48h）
 
-# ---------------- 回测 ----------------
-backtest_engine: domestic
-backtest_require_real_data: true
-backtest_max_concurrency: 2
-backtest_worker_lease_seconds: 60
-backtest_embedded_worker: true
-default_initial_capital: 1000000
-default_commission_rate: 0.0003
-default_slippage_bps: 1.0
-default_min_commission: 5.0
-risk_free_rate: 0.02
-trading_days_per_year: 252
+# ============================== 回测 ==============================
+backtest_engine: domestic          # 回测引擎：domestic=内置向量化 / fast=精简快速 / nautilus=事件驱动适配器
+backtest_require_real_data: true   # 是否强制真实行情：true 时缺数据直接报错，不伪造数据 ⚠
+backtest_max_concurrency: 2        # 同时执行的回测任务数；调大更吃 CPU 与内存
+backtest_worker_lease_seconds: 60  # 任务租约（秒）：worker 异常退出后，超时自动回收重排
+backtest_embedded_worker: true     # 是否在 API 进程内消费回测队列；生产可关闭，另起 `python -m app.worker`
+default_initial_capital: 1000000   # 默认初始资金（元）；策略/表单未指定时使用
+default_commission_rate: 0.0003    # 默认佣金费率（单边，0.0003 = 万三）
+default_slippage_bps: 1.0          # 默认滑点（基点，1.0 = 0.01%），按成交价百分比扣减
+default_min_commission: 5.0        # 默认最低佣金（元/笔），A 股通常 5 元
+risk_free_rate: 0.02               # 无风险利率（年化，2%），用于夏普 / 索提诺计算
+trading_days_per_year: 252         # 年化换算用的交易日数（A 股 252）
 
-# ---------------- 策略仿真运行中心 ----------------
-simulation_enabled: true
-simulation_poll_seconds: 15
-simulation_default_history_bars: 800
+# ======================= 策略仿真运行中心 =======================
+simulation_enabled: true           # 是否启用仿真运行中心（模拟盘账户、定时重跑策略）
+simulation_poll_seconds: 15        # 仿真调度轮询间隔（秒），越小响应越快、CPU 占用越高
+# 新建仿真账户的默认行情拉取 / 策略重跑间隔：1800 秒 = 30 分钟。
+# 每轮会先清掉该账户相关行情缓存再求值；发布仿真时可对单个账户覆盖。
+simulation_market_refresh_seconds: 1800  # 默认行情强制刷新 + 策略重跑间隔（秒）
+simulation_pnl_refresh_seconds: 1800     # 默认盈亏重算间隔（秒），与上一个解耦便于错峰
+simulation_default_history_bars: 800     # 仿真账户默认回看的 K 线根数，决定指标预热长度
 
-# ---------------- 策略沙箱 ----------------
-strategy_max_code_bytes: 200000
-strategy_exec_timeout: 30
+# 早盘 / 日盘收盘 / 夜盘信号：每个适用时段都会记录，但目标未变化时不重复推送。
+# 期货日盘默认 14:50；夜盘按品种在 22:50 / 00:50 / 02:20 自动触发，无夜盘品种跳过。
+# 信号全文始终写入 simulation_signal_outbox；配置中心开启邮件 / 飞书 / 企业微信
+# 任一渠道后会自动推送到对应渠道。
+simulation_signal_push_enabled: true      # 是否启用仿真早盘 / 收盘信号
+simulation_signal_morning_time: "08:55"   # 早盘信号时间（交易所本地时间）
+simulation_signal_close_time: "15:05"     # 收盘信号时间（日盘收盘后）
+simulation_signal_weekdays_only: true     # 周末与交易所休市日不发送
+simulation_signal_outbox: ./data/signal_outbox  # 信号全文落盘目录（未配置渠道时也可审计）
 
-# ---------------- 策略工作目录 ----------------
+# ============================ 策略沙箱 ============================
+strategy_max_code_bytes: 200000    # 单个策略代码体积上限（字节），超出拒绝保存（约 200KB）
+strategy_exec_timeout: 30          # 策略执行超时（秒），超时强制中断，防止死循环卡住服务
+
+# ========================== 策略工作目录 ==========================
 # 每个策略一个独立目录（默认 backend/data/strategies/<id>-<名称>/），
 # 里面放 strategy.py（当前代码）、versions/、backtests/、logs/、meta.json。
-# strategy_editor：策略面板左侧「打开目录」默认用哪个程序，
+strategy_dir: ./data/strategies    # 策略工作目录根路径（相对路径按 backend/ 解析），可在设置页修改
+# 策略面板左侧「打开目录」默认用哪个程序：
 #   auto=自动探测（VS Code → Cursor → PyCharm → 资源管理器），
 #   也可显式写 explorer / vscode / cursor / pycharm / none（none=只返回路径不启动）。
-# strategy_editor_command：自定义命令模板，例如 'code-insiders {path}' 或 'subl {path}'。
-strategy_dir: ./data/strategies
-strategy_editor: auto
-strategy_editor_command: ""
+strategy_editor: auto              # 「打开目录」默认程序；auto=按可用性自动选择
+strategy_editor_command: ""        # 自定义命令模板（如 'code-insiders {path}'），填了则优先于上一项
 
-# ---------------- 第三方行情源（可选） ----------------
-oanda_token: ""
-oanda_account_id: ""
-oanda_env: practice
-polygon_api_key: ""
-fuyao_api_key: ""
-fuyao_timeout: 30
-ib_enabled: false
-ib_host: 127.0.0.1
-ib_port: 7497
-ib_client_id: 11
-ib_timeout: 15
+# ==================== 第三方行情源（可选） ====================
+# 留空表示未配置，对应数据源自动跳过，不影响其它源。
+oanda_token: ""                    # OANDA API Token（外汇 / 贵金属实时报价），留空则不用 OANDA
+oanda_account_id: ""               # OANDA 账户 ID，与 Token 配套；只取行情时也需填写
+oanda_env: practice                # OANDA 环境：practice=模拟账户 / live=真实账户 ⚠
+polygon_api_key: ""                # Polygon.io API Key（美股行情），留空则回退其它美股源
+fuyao_api_key: ""                  # 复耀数据 API Key（国内期货 / 期权补充源），留空则不用
+fuyao_timeout: 30                  # 复耀接口超时（秒）
+ib_enabled: false                  # 是否启用 Interactive Brokers（TWS / IB Gateway）
+ib_host: 127.0.0.1                 # IB Gateway 地址
+ib_port: 7497                      # IB 端口：7497=TWS 模拟 / 7496=TWS 实盘 / 4002=Gateway 模拟
+ib_client_id: 11                   # IB 客户端 ID，同一 Gateway 多进程需互不相同
+ib_timeout: 15                     # IB 连接 / 请求超时（秒）
 
-# ---------------- 大模型 ----------------
+# ============================== 大模型 ==============================
 # provider 可用：openai / deepseek / opencode_go / openrouter / dashscope /
 # moonshot / zhipu / siliconflow / volcengine / groq / together / ollama / custom
-llm_provider: custom
-llm_base_url: ""
-llm_api_key: ""
-llm_model: gpt-4o-mini
-llm_temperature: 0.2
-llm_max_tokens: 4000
-llm_timeout: 180
+llm_provider: custom               # 服务商标识：决定默认 base_url 与请求格式；自建/中转用 custom
+llm_base_url: ""                   # OpenAI 兼容接口地址（如 https://api.deepseek.com/v1）；custom 时必填
+llm_api_key: ""                    # API Key；建议在「设置」页填写（加密存储），此处留空
+llm_model: gpt-4o-mini             # 默认模型名，需与所选服务商支持的模型一致
+llm_temperature: 0.2               # 采样温度（0~2）：越低越稳定，策略生成建议 0.1~0.3
+llm_max_tokens: 4000               # 单次回复最大 token 数，代码生成场景别设太小
+llm_timeout: 180                   # 单次请求超时（秒），长代码生成需要更久
 
-# ---------------- 问答 Agent ----------------
-agent_enabled: true
-agent_max_steps: 25
-agent_auto_backtest: true
-agent_auto_save_strategy: true
-agent_default_bars: 500
+# ============================ 问答 Agent ============================
+agent_enabled: true                # 是否启用内置问答 Agent（自然语言驱动查数据 / 写策略）
+agent_max_steps: 25                # 单轮对话最多工具调用步数，防止无限循环
+agent_auto_backtest: true          # Agent 生成的策略是否自动跑一次回测验证
+agent_auto_save_strategy: true     # Agent 生成的策略是否自动落库保存（false 时仅预览）
+agent_default_bars: 500            # Agent 取数 / 回测默认 K 线根数
 
-# ---------------- 安全存储 ----------------
-secret_key: ""
-settings_file: ./data/settings.json
-secret_key_file: ./data/.settings.key
+# ============================ 信号推送 ============================
+notify_enabled: false              # 信号推送总开关；关闭时以下渠道全部不生效
+notify_api_token: ""               # 推送接口鉴权 Token（外部调用 /api/v1/notifications 时校验）
+notify_email_enabled: false        # 是否启用邮件渠道
+notify_email_smtp_host: ""         # SMTP 服务器地址（如 smtp.qq.com）
+notify_email_smtp_port: 587        # SMTP 端口：587=STARTTLS / 465=SSL / 25=明文
+notify_email_security: starttls    # 加密方式：starttls / ssl / none
+notify_email_username: ""          # SMTP 登录账号（通常是邮箱地址）
+notify_email_password: ""          # SMTP 密码或授权码；建议在「设置」页填写
+notify_email_from: ""              # 发件人地址，留空则用用户名
+notify_email_recipients: ""        # 收件人列表，多个用逗号分隔
+notify_email_subject_prefix: "[量化信号]"  # 邮件标题前缀，便于邮件客户端过滤
+notify_feishu_enabled: false       # 是否启用飞书机器人渠道
+notify_feishu_webhook_url: ""      # 飞书自定义机器人 Webhook 地址
+notify_feishu_secret: ""           # 飞书机器人签名密钥（开启「签名校验」时必填）
+notify_wecom_enabled: false        # 是否启用企业微信机器人渠道
+notify_wecom_webhook_url: ""       # 企业微信机器人 Webhook 地址，多个用逗号分隔
+
+# ============================ 安全存储 ============================
+secret_key: ""                     # Fernet 主密钥（加密 settings.json）；留空则自动生成到下面的文件
+settings_file: ./data/settings.json  # 设置页保存的敏感配置（加密）；删掉等于清空界面配置
+secret_key_file: ./data/.settings.key  # 自动生成的主密钥文件，务必备份，丢失后旧密文无法解密 ⚠

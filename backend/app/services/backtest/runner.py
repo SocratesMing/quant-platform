@@ -46,7 +46,7 @@ class BacktestSpec:
     commission_rate: float | None = None
     min_commission: float | None = None
     slippage_bps: float = settings.default_slippage_bps
-    stamp_duty: float = 0.0005
+    stamp_duty: float | None = None
     position_pct: float = 0.95
     allow_short: bool = False
     contract_multiplier: float | None = None

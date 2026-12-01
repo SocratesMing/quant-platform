@@ -16,6 +16,7 @@ from app.db.session import init_db
 from app.services.appconfig import app_config
 from app.services.backtest.engine import NautilusEngine
 from app.services.backtest.jobs import backtest_jobs
+from app.services.market.base import bypass_proxy_for_market_sources
 from app.services.market.prewarm import prewarm_service
 from app.services.market.quote_hub import quote_hub
 from app.services.market.registry import available_adapters
@@ -27,6 +28,8 @@ from app.services.sync import sync_service
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     setup_logging()
+    # 必须早于任何取数：本机代理会让东财 502、新浪 / 同花顺超时
+    bypass_proxy_for_market_sources()
     logger.info("启动 {} v{}（数据模式：{}）", settings.app_name, settings.app_version, settings.data_mode)
     await init_db()
     try:
@@ -51,18 +54,25 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         )
     logger.info("默认回测引擎：{}（正式回测禁用模拟行情={}）", settings.backtest_engine, settings.backtest_require_real_data)
     # 先拉取最新真实行情，完成后再开放就绪状态并启动预热 / 定时同步。
-    await sync_service.startup_sync()
+    if settings.embedded_background_workers:
+        await sync_service.startup_sync()
     await prewarm_service.start()
-    await sync_service.start()
+    if settings.embedded_background_workers:
+        await sync_service.start()
+    else:
+        logger.info("后台调度模式：external（定时同步与仿真调度交由 python -m app.worker 承载）")
     await sync_strategy_workspaces()
-    if settings.backtest_embedded_worker:
+    if settings.backtest_embedded_worker and settings.embedded_background_workers:
         await backtest_jobs.start()
-    await simulation_service.start()
+    if settings.embedded_background_workers:
+        await simulation_service.start()
     yield
-    await simulation_service.stop()
-    if settings.backtest_embedded_worker:
+    if settings.embedded_background_workers:
+        await simulation_service.stop()
+    if settings.backtest_embedded_worker and settings.embedded_background_workers:
         await backtest_jobs.stop()
-    await sync_service.stop()
+    if settings.embedded_background_workers:
+        await sync_service.stop()
     await prewarm_service.stop()
     await quote_hub.stop()
     logger.info("服务已停止")

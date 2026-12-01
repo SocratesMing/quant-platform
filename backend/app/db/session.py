@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 
 from app.core.config import settings
 from app.db.base import Base
+from app.db.migrations import run_sqlite_migrations
 
 engine = create_async_engine(
     settings.database_url,
@@ -45,53 +46,7 @@ async def init_db() -> None:
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
         if settings.database_url.startswith("sqlite"):
-            backtest_columns = await conn.exec_driver_sql(
-                "PRAGMA table_info(backtest_runs)"
-            )
-            existing_backtest_columns = {
-                str(row[1]) for row in backtest_columns.fetchall()
-            }
-            if "factor_id" not in existing_backtest_columns:
-                await conn.exec_driver_sql(
-                    "ALTER TABLE backtest_runs ADD COLUMN factor_id INTEGER"
-                )
-            if "strategy_version_no" not in existing_backtest_columns:
-                await conn.exec_driver_sql(
-                    "ALTER TABLE backtest_runs ADD COLUMN strategy_version_no INTEGER"
-                )
-            if "code_snapshot" not in existing_backtest_columns:
-                await conn.exec_driver_sql(
-                    "ALTER TABLE backtest_runs ADD COLUMN code_snapshot TEXT NOT NULL DEFAULT ''"
-                )
-            if "symbols" not in existing_backtest_columns:
-                await conn.exec_driver_sql(
-                    "ALTER TABLE backtest_runs ADD COLUMN symbols JSON NOT NULL DEFAULT '[]'"
-                )
-            await conn.exec_driver_sql(
-                "CREATE INDEX IF NOT EXISTS ix_backtest_runs_factor_id "
-                "ON backtest_runs (factor_id)"
-            )
-            table_info = await conn.exec_driver_sql("PRAGMA table_info(backtest_jobs)")
-            columns = {str(row[1]) for row in table_info.fetchall()}
-            missing_columns = {
-                "worker_id": "VARCHAR(128)",
-                "heartbeat_at": "DATETIME",
-                "lease_expires_at": "DATETIME",
-                "attempts": "INTEGER NOT NULL DEFAULT 0",
-            }
-            for name, ddl in missing_columns.items():
-                if name not in columns:
-                    await conn.exec_driver_sql(
-                        f"ALTER TABLE backtest_jobs ADD COLUMN {name} {ddl}"
-                    )
-            await conn.exec_driver_sql(
-                "CREATE INDEX IF NOT EXISTS ix_backtest_jobs_worker_id "
-                "ON backtest_jobs (worker_id)"
-            )
-            await conn.exec_driver_sql(
-                "CREATE INDEX IF NOT EXISTS ix_backtest_jobs_lease_expires_at "
-                "ON backtest_jobs (lease_expires_at)"
-            )
+            await run_sqlite_migrations(conn)
         # 早期版本没有开启 SQLite 外键校验，可能残留孤儿问答轮次（会占用 id/seq）。
         await conn.execute(
             delete(QaTurnRecord).where(QaTurnRecord.session_id.not_in(select(QaSession.id)))

@@ -145,14 +145,14 @@ const mainShare = computed(() => {
       </el-table>
 
       <div class="sub-title">逐日资金净额</div>
-      <el-table :data="history" size="small" style="width: 100%" max-height="320" class="flow-table">
-        <el-table-column prop="date" label="日期" width="106" fixed />
-        <el-table-column label="收盘" align="right" width="94">
+      <el-table :data="history" size="small" style="width: 100%" class="flow-table">
+        <el-table-column prop="date" label="日期" min-width="104" fixed />
+        <el-table-column label="收盘" align="right" min-width="88">
           <template #default="{ row }">{{ fmt(row.close) }}</template>
         </el-table-column>
-        <el-table-column label="涨跌幅" align="right" width="94">
+        <el-table-column label="涨跌幅" align="right" min-width="92">
           <template #default="{ row }">
-            <span :class="tone(row.change_pct)">{{ pct(row.change_pct) }}</span>
+            <span class="pct-badge" :class="tone(row.change_pct)">{{ pct(row.change_pct) }}</span>
           </template>
         </el-table-column>
         <el-table-column label="净流入" align="right" min-width="108">
@@ -160,7 +160,7 @@ const mainShare = computed(() => {
             <span :class="tone(row.net_amount)">{{ money(row.net_amount) }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="净占比" align="right" width="94">
+        <el-table-column label="净占比" align="right" min-width="88">
           <template #default="{ row }">
             <span :class="tone(row.net_ratio)">{{ pct(row.net_ratio) }}</span>
           </template>

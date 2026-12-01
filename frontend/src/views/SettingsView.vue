@@ -1,32 +1,159 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { dataApi } from '@/api'
+import SystemDiagnosticsCard from '@/components/SystemDiagnosticsCard.vue'
+import { useAppStore } from '@/stores/app'
 import { useSettingsStore } from '@/stores/settings'
 import type {
+  DataSourceMarketRoute,
   LlmProviderPreset,
+  ProviderInfo,
+  ProviderOverview,
   SettingsField,
   SettingsGroup,
   SettingsTestResult,
   SettingsTestTarget,
 } from '@/types'
 
+const app = useAppStore()
 const store = useSettingsStore()
 
 const drafts = reactive<Record<string, any>>({})
 const original = reactive<Record<string, any>>({})
 const testResults = reactive<Record<string, SettingsTestResult>>({})
+const fallbackDatasource = ref<ProviderOverview | null>(null)
 const saving = ref(false)
 const activeSection = ref('datasource')
 
+const appVersion = computed(() => app.systemInfo?.version ?? '0.2.0')
 const groups = computed(() => store.view?.groups ?? [])
 const activeGroup = computed(() => groups.value.find((group) => group.key === activeSection.value))
 const security = computed(() => store.view?.security)
 const llm = computed(() => store.view?.llm)
 const llmProviders = computed<LlmProviderPreset[]>(() => store.view?.llm_providers ?? [])
+const datasourceOverview = computed(() => store.view?.datasource ?? fallbackDatasource.value)
+const datasourceProviders = computed<ProviderInfo[]>(() => datasourceOverview.value?.providers ?? [])
+const marketRoutes = computed<DataSourceMarketRoute[]>(() => datasourceOverview.value?.markets ?? [])
 const activeProvider = computed<LlmProviderPreset | null>(
   () => llmProviders.value.find((item) => item.id === drafts['llm.provider']) ?? null,
 )
 const modelSuggestions = computed(() => activeProvider.value?.models ?? [])
+
+const MARKET_SHORT_LABELS: Record<string, string> = {
+  a_share: 'A股',
+  futures: '期货',
+  metals: '贵金属',
+  forex: '外汇',
+  us_stock: '美股',
+  hk_stock: '港股',
+}
+
+const SOURCE_LABELS: Record<string, string> = {
+  inherit: '跟随全局',
+  auto: '智能自动',
+  akshare: 'AkShare',
+  fuyao: 'Fuyao · 同花顺',
+  oanda: 'OANDA',
+  polygon: 'Polygon.io',
+  ib: 'IB',
+  local: '本地库',
+  sim: '模拟',
+}
+
+const ENUM_CHOICE_LABELS: Record<string, Record<string, string>> = {
+  'data.mode': {
+    live: '真实行情 (live)',
+    auto: '真实优先 · 失败降级模拟 (auto)',
+    sim: '仅离线模拟 (sim)',
+  },
+  'akshare.prefer': {
+    auto: '自动择优 (auto)',
+    em: '东方财富优先 (em)',
+    sina: '新浪优先 (sina)',
+  },
+  'oanda.env': {
+    practice: '模拟环境 (practice)',
+    live: '实盘环境 (live)',
+  },
+}
+
+const datasourceCards = computed(() => {
+  const autoCard = {
+    key: 'auto',
+    label: '智能自动路由',
+    badge: '推荐',
+    description: '按市场自动择优（已配置第三方增强源优先，内置 AkShare 免费通道兜底）。',
+    available: true,
+    reason: '默认统一调度策略',
+    markets: ['a_share', 'futures', 'metals', 'forex', 'us_stock', 'hk_stock'],
+    testable: false,
+  }
+  const providerCards = datasourceProviders.value.map((item) => ({
+    key: item.key,
+    label: item.label || SOURCE_LABELS[item.key] || item.key,
+    badge: item.badge || (item.builtin ? '内置免费' : '增强源'),
+    description: item.description || item.reason,
+    available: item.available,
+    reason: item.reason,
+    markets: item.markets,
+    testable: true,
+  }))
+  return [autoCard, ...providerCards]
+})
+
+function choiceLabel(field: SettingsField, choice: unknown): string {
+  const key = String(choice)
+  if (field.key.startsWith('datasource.market.') || field.key === 'datasource.primary') {
+    return SOURCE_LABELS[key] ?? key
+  }
+  return ENUM_CHOICE_LABELS[field.key]?.[key] ?? key
+}
+
+function marketSourceChoices(market: string): string[] {
+  const field = store.fields.find((item) => item.key === `datasource.market.${market}`)
+  if (field?.choices?.length) return field.choices.map((item) => String(item))
+  return ['inherit', 'auto', 'akshare']
+}
+
+const knownFieldKeys = computed(() => new Set(store.fields.map((field) => field.key)))
+const supportsDatasourceRouting = computed(() => knownFieldKeys.value.has('datasource.primary'))
+
+function selectPrimarySource(key: string) {
+  if (!supportsDatasourceRouting.value) {
+    ElMessage.warning('请先重启后端服务，再切换统一行情数据源路由')
+    return
+  }
+  drafts['datasource.primary'] = key
+}
+
+function setMarketSource(market: string, value: string) {
+  const fieldKey = `datasource.market.${market}`
+  if (!knownFieldKeys.value.has(fieldKey)) {
+    ElMessage.warning('请先重启后端服务，再保存分市场数据源覆盖')
+    return
+  }
+  drafts[fieldKey] = value
+}
+
+function setDatasourceFallback(value: boolean) {
+  if (!knownFieldKeys.value.has('datasource.fallback')) {
+    ElMessage.warning('请先重启后端服务，再修改异常降级开关')
+    return
+  }
+  drafts['datasource.fallback'] = value
+}
+
+function visibleSectionsFor(group: SettingsGroup): SettingsSection[] {
+  const list = sectionsFor(group)
+  if (group.key === 'datasource') {
+    return list.filter(
+      (section) =>
+        section.key !== '统一行情数据源路由' && section.key !== '分市场数据源覆盖',
+    )
+  }
+  return list
+}
 
 const testLabels: Record<SettingsTestTarget, string> = {
   akshare: 'akshare',
@@ -51,6 +178,8 @@ function normalize(field: SettingsField): string | number | boolean {
 }
 
 function syncDrafts() {
+  for (const key of Object.keys(drafts)) delete drafts[key]
+  for (const key of Object.keys(original)) delete original[key]
   for (const group of groups.value) {
     for (const field of group.fields) {
       drafts[field.key] = normalize(field)
@@ -60,7 +189,9 @@ function syncDrafts() {
 }
 
 const dirtyKeys = computed(() =>
-  Object.keys(drafts).filter((key) => drafts[key] !== original[key]),
+  Object.keys(drafts).filter(
+    (key) => knownFieldKeys.value.has(key) && drafts[key] !== original[key],
+  ),
 )
 
 function dirtyCount(group: SettingsGroup): number {
@@ -132,6 +263,7 @@ async function save() {
   try {
     await store.save(values, [])
     syncDrafts()
+    void app.refresh()
     ElMessage.success('配置已加密保存并立即生效')
   } catch (error) {
     ElMessage.error((error as { message?: string }).message ?? '保存失败')
@@ -151,6 +283,7 @@ async function reload() {
     }
   }
   await store.load()
+  await loadFallbackDatasource()
   if (!groups.value.some((group) => group.key === activeSection.value)) {
     activeSection.value = groups.value[0]?.key ?? 'security'
   }
@@ -172,54 +305,67 @@ async function runTest(target: SettingsTestTarget) {
   }
 }
 
+async function loadFallbackDatasource() {
+  if (store.view?.datasource?.providers?.length) return
+  try {
+    fallbackDatasource.value = await dataApi.providers()
+  } catch {
+    fallbackDatasource.value = null
+  }
+}
+
 onMounted(async () => {
   await store.load()
+  await loadFallbackDatasource()
   activeSection.value = groups.value[0]?.key ?? 'security'
   syncDrafts()
 })
 </script>
 
 <template>
-  <div class="settings-page page-stack" v-loading="store.loading">
+  <div class="settings-page" v-loading="store.loading">
     <el-alert
       v-if="store.error"
       type="error"
       :closable="false"
       show-icon
       :title="store.error"
+      class="settings-error"
     >
       <el-button size="small" @click="reload">重试</el-button>
     </el-alert>
 
-    <section class="settings-toolbar">
-      <div class="toolbar-copy">
-        <div class="toolbar-sub">
-          数据源、模型、策略与信号推送统一配置；敏感字段加密保存，保存后立即生效。
+    <header class="settings-header">
+      <section class="settings-toolbar">
+        <div class="toolbar-copy">
+          <div class="toolbar-sub">
+            数据源、模型、策略与信号推送统一配置；敏感字段加密保存，保存后立即生效。
+          </div>
         </div>
-      </div>
-      <div class="hero-actions">
-        <el-tag v-if="llm" :type="llm.configured ? 'success' : 'warning'" effect="plain" size="small">
-          大模型{{ llm.configured ? '已配置' : '未配置' }}
-        </el-tag>
-        <el-button :loading="store.loading" @click="reload">重新加载</el-button>
-        <el-button
-          type="primary"
-          :loading="saving || store.saving"
-          :disabled="!dirtyKeys.length"
-          @click="save"
-        >
-          保存并生效{{ dirtyKeys.length ? `（${dirtyKeys.length}）` : '' }}
-        </el-button>
-      </div>
-    </section>
+        <div class="hero-actions">
+          <span class="source-chip">v{{ appVersion }}</span>
+          <el-tag v-if="llm" :type="llm.configured ? 'success' : 'warning'" effect="plain" size="small">
+            大模型{{ llm.configured ? '已配置' : '未配置' }}
+          </el-tag>
+          <el-button size="small" :loading="store.loading" @click="reload">重新加载</el-button>
+          <el-button
+            size="small"
+            type="primary"
+            :loading="saving || store.saving"
+            :disabled="!dirtyKeys.length"
+            @click="save"
+          >
+            保存并生效{{ dirtyKeys.length ? `（${dirtyKeys.length}）` : '' }}
+          </el-button>
+        </div>
+      </section>
 
-    <div class="settings-shell">
-      <nav class="settings-nav" aria-label="配置分区">
+      <nav class="settings-tabs" aria-label="配置分区">
         <button
           v-for="group in groups"
           :key="group.key"
           type="button"
-          class="settings-nav-item"
+          class="settings-tab-item"
           :class="{ active: activeSection === group.key }"
           @click="selectSection(group.key)"
         >
@@ -231,16 +377,17 @@ onMounted(async () => {
         </button>
         <button
           type="button"
-          class="settings-nav-item"
+          class="settings-tab-item"
           :class="{ active: activeSection === 'security' }"
           @click="selectSection('security')"
         >
-          <span class="nav-label">安全存储</span>
-          <span class="nav-meta">凭据</span>
+          <span class="nav-label">安全存储与关于</span>
+          <span class="nav-meta mono">v{{ appVersion }}</span>
         </button>
       </nav>
+    </header>
 
-      <main class="settings-content">
+    <main class="settings-content">
         <el-card v-if="activeGroup" shadow="never" class="settings-card">
           <template #header>
             <div class="group-head">
@@ -253,6 +400,186 @@ onMounted(async () => {
               </el-tag>
             </div>
           </template>
+
+          <section v-if="activeGroup.key === 'datasource'" class="datasource-hub">
+            <el-alert
+              v-if="!supportsDatasourceRouting"
+              type="warning"
+              :closable="false"
+              show-icon
+              class="routing-restart-alert"
+              title="当前运行的后端进程尚未加载新版数据源路由配置，请重启后端服务后即可切换并保存主数据源与分市场覆盖（其它已有配置项仍可正常保存）。"
+            />
+            <div class="provider-head">
+              <div>
+                <div class="section-title">
+                  统一行情数据源选择
+                  <span class="section-note">实时报价、K 线、盘口、自选、同步与回测共用同一路由</span>
+                </div>
+                <div class="group-desc">
+                  选择全局主数据源，或在下方的分市场矩阵中按市场精细覆盖；保存后立即清空旧缓存并热切换。
+                </div>
+              </div>
+              <div class="datasource-meta-controls">
+                <el-tag v-if="datasourceOverview" size="small" effect="plain" type="info">
+                  模式 {{ datasourceOverview.data_mode.toUpperCase() }}
+                </el-tag>
+                <label class="fallback-toggle">
+                  <span>异常自动降级</span>
+                  <el-switch
+                    :model-value="Boolean(drafts['datasource.fallback'] ?? true)"
+                    size="small"
+                    :disabled="!supportsDatasourceRouting"
+                    @change="(val: string | number | boolean) => setDatasourceFallback(Boolean(val))"
+                  />
+                </label>
+              </div>
+            </div>
+
+            <div class="datasource-grid">
+              <div
+                v-for="card in datasourceCards"
+                :key="card.key"
+                class="provider-card datasource-card"
+                :class="{
+                  active: (drafts['datasource.primary'] || 'auto') === card.key,
+                  unavailable: !card.available,
+                }"
+                role="button"
+                tabindex="0"
+                @click="selectPrimarySource(card.key)"
+                @keydown.enter.prevent="selectPrimarySource(card.key)"
+                @keydown.space.prevent="selectPrimarySource(card.key)"
+              >
+                <div class="provider-card-head">
+                  <span class="ds-title">
+                    <span class="status-dot" :class="card.available ? 'success' : 'warning'" />
+                    <strong>{{ card.label }}</strong>
+                  </span>
+                  <el-tag size="small" effect="plain" :type="card.available ? 'primary' : 'info'">
+                    {{ card.badge }}
+                  </el-tag>
+                </div>
+                <span class="provider-desc">{{ card.description }}</span>
+                <div class="ds-markets">
+                  <span v-for="mkt in card.markets" :key="mkt" class="ds-market-chip">
+                    {{ MARKET_SHORT_LABELS[mkt] ?? mkt }}
+                  </span>
+                </div>
+                <div class="ds-footer">
+                  <span class="ds-reason" :class="{ ok: card.available }">
+                    {{ card.available ? '通道就绪' : card.reason }}
+                  </span>
+                  <div v-if="card.testable" class="ds-test-wrap" @click.stop>
+                    <span
+                      v-if="testResults[card.key]"
+                      class="ds-latency mono"
+                      :class="testResults[card.key].ok ? 'ok' : 'fail'"
+                    >
+                      {{ testResults[card.key].ok ? `${Math.round(testResults[card.key].elapsed_ms)}ms` : '失败' }}
+                    </span>
+                    <el-button
+                      size="small"
+                      link
+                      type="primary"
+                      :loading="store.testing === card.key"
+                      @click="runTest(card.key as SettingsTestTarget)"
+                    >
+                      测速
+                    </el-button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div v-if="marketRoutes.length" class="routing-matrix">
+              <div class="routing-head">
+                <div>
+                  <div class="section-title">分市场统一拉取路由矩阵</div>
+                  <div class="group-desc">
+                    可单独覆盖某一市场的主数据源；右侧实时展示当前生效的远程行情链与历史 K 线链。
+                  </div>
+                </div>
+                <el-tag size="small" effect="plain" type="success">
+                  当前全局：{{ SOURCE_LABELS[drafts['datasource.primary'] || 'auto'] ?? drafts['datasource.primary'] }}
+                </el-tag>
+              </div>
+              <div class="table-scroll">
+                <table class="route-table">
+                  <thead>
+                    <tr>
+                      <th>市场</th>
+                      <th>数据源选择</th>
+                      <th>当前生效主源</th>
+                      <th>行情 / 快照链路</th>
+                      <th>历史 K 线链路</th>
+                      <th>状态</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="route in marketRoutes" :key="route.market">
+                      <td class="route-market">
+                        <strong>{{ route.name }}</strong>
+                        <span class="mono muted">{{ route.market }}</span>
+                      </td>
+                      <td class="route-select">
+                        <el-select
+                          :model-value="String(drafts[`datasource.market.${route.market}`] || route.override_source || 'inherit')"
+                          size="small"
+                          :disabled="!knownFieldKeys.has(`datasource.market.${route.market}`)"
+                          style="width: 156px"
+                          @update:model-value="(val: string) => setMarketSource(route.market, val)"
+                        >
+                          <el-option
+                            v-for="choice in marketSourceChoices(route.market)"
+                            :key="choice"
+                            :label="SOURCE_LABELS[choice] ?? choice"
+                            :value="choice"
+                          />
+                        </el-select>
+                      </td>
+                      <td>
+                        <span class="code-badge">{{ SOURCE_LABELS[route.effective_source] ?? route.effective_source ?? route.adapter }}</span>
+                      </td>
+                      <td class="route-chain">
+                        <span
+                          v-for="(node, idx) in route.chains.quote || []"
+                          :key="`q-${route.market}-${node}-${idx}`"
+                          class="chain-node"
+                        >
+                          <span class="source-chip">{{ SOURCE_LABELS[node] ?? node }}</span>
+                          <span v-if="idx < (route.chains.quote?.length ?? 0) - 1" class="chain-arrow">→</span>
+                        </span>
+                        <span v-if="!(route.chains.quote?.length)" class="muted">--</span>
+                      </td>
+                      <td class="route-chain">
+                        <span
+                          v-for="(node, idx) in route.chains.kline || []"
+                          :key="`k-${route.market}-${node}-${idx}`"
+                          class="chain-node"
+                        >
+                          <span class="source-chip">{{ SOURCE_LABELS[node] ?? node }}</span>
+                          <span v-if="idx < (route.chains.kline?.length ?? 0) - 1" class="chain-arrow">→</span>
+                        </span>
+                        <span v-if="!(route.chains.kline?.length)" class="muted">--</span>
+                      </td>
+                      <td>
+                        <el-tag
+                          size="small"
+                          effect="plain"
+                          :type="route.degraded ? 'warning' : 'success'"
+                        >
+                          {{ route.degraded ? '已降级' : '正常' }}
+                        </el-tag>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <SystemDiagnosticsCard />
+          </section>
 
           <section v-if="activeGroup.key === 'llm'" class="provider-section">
             <div class="provider-head">
@@ -306,7 +633,7 @@ onMounted(async () => {
           </section>
 
           <section
-            v-for="section in sectionsFor(activeGroup)"
+            v-for="section in visibleSectionsFor(activeGroup)"
             :key="section.key"
             class="settings-section"
           >
@@ -373,7 +700,7 @@ onMounted(async () => {
                     <el-option
                       v-for="choice in field.choices"
                       :key="String(choice)"
-                      :label="String(choice)"
+                      :label="choiceLabel(field, choice)"
                       :value="choice"
                     />
                   </el-select>
@@ -441,19 +768,27 @@ onMounted(async () => {
           <template #header>
             <div class="group-head">
               <div>
-                <div class="group-title">安全存储与生效机制</div>
-                <div class="group-desc">凭据只在进程内存和加密配置文件中出现。</div>
+                <div class="group-title">安全存储与系统版本</div>
+                <div class="group-desc">平台版本信息与敏感凭据加密机制说明。</div>
               </div>
-              <el-tag type="success" effect="plain" size="small">Fernet</el-tag>
+              <div class="hero-actions">
+                <span class="code-badge">v{{ appVersion }}</span>
+                <el-tag type="success" effect="plain" size="small">Fernet</el-tag>
+              </div>
             </div>
           </template>
-          <div v-if="security" class="security-meta">
-            <div><span>加密方式</span><strong>{{ security.encryption }}</strong></div>
-            <div>
-              <span>主密钥来源</span>
-              <strong>{{ security.key_source === 'env' ? '环境变量 QUANT_SECRET_KEY' : '本地密钥文件' }}</strong>
-            </div>
-            <div><span>配置文件</span><strong class="mono">{{ security.settings_file }}</strong></div>
+          <div class="security-meta">
+            <div><span>系统版本</span><strong class="mono">v{{ appVersion }}</strong></div>
+            <div><span>数据模式</span><strong class="mono">{{ app.dataMode }}</strong></div>
+            <div><span>主行情源</span><strong>{{ app.primaryDataSourceLabel }}</strong></div>
+            <template v-if="security">
+              <div><span>加密方式</span><strong>{{ security.encryption }}</strong></div>
+              <div>
+                <span>主密钥来源</span>
+                <strong>{{ security.key_source === 'env' ? '环境变量 QUANT_SECRET_KEY' : '本地密钥文件' }}</strong>
+              </div>
+              <div><span>配置文件</span><strong class="mono">{{ security.settings_file }}</strong></div>
+            </template>
           </div>
           <ul class="notes">
             <li>API Key、SMTP 密码、群机器人 Key / Webhook、签名 Secret 和发布 API Token 均加密落盘。</li>
@@ -464,7 +799,6 @@ onMounted(async () => {
           </ul>
         </el-card>
       </main>
-    </div>
   </div>
 </template>
 
@@ -473,22 +807,38 @@ onMounted(async () => {
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-width: none;
+  height: calc(100dvh - 52px - 40px);
+  min-height: 480px;
   margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--qp-border);
+  border-radius: var(--qp-radius);
+  background: var(--qp-panel);
+}
+
+.settings-error {
+  flex: 0 0 auto;
+  border-radius: 0;
+  border-inline: 0;
+  border-top: 0;
+}
+
+.settings-header {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  border-bottom: 1px solid var(--qp-border);
+  background: var(--qp-panel);
 }
 
 .settings-toolbar {
-  position: sticky;
-  top: 0;
-  z-index: 9;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 8px 10px;
-  border: 1px solid var(--qp-border);
-  border-radius: var(--qp-radius-sm);
-  background: var(--qp-panel);
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--qp-border);
+  background: var(--qp-panel-2);
 }
 
 .toolbar-copy {
@@ -508,63 +858,51 @@ onMounted(async () => {
   flex-wrap: wrap;
 }
 
-.settings-shell {
-  display: grid;
-  grid-template-columns: 176px minmax(0, 1fr);
-  align-items: start;
-  gap: 1px;
-  overflow: hidden;
-  border: 1px solid var(--qp-border);
-  border-radius: var(--qp-radius);
-  background: var(--qp-border);
-}
-
-.settings-nav {
-  position: sticky;
-  top: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 8px;
-  border: 0;
-  border-radius: 0;
-  background: var(--qp-panel);
-}
-
-.settings-nav-item {
+.settings-tabs {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  width: 100%;
-  min-height: 36px;
-  padding: 0 10px;
-  border: 0;
+  gap: 4px;
+  padding: 6px 10px;
+  overflow-x: auto;
+  background: var(--qp-panel);
+  scrollbar-width: thin;
+}
+
+.settings-tab-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: 0 0 auto;
+  height: 32px;
+  padding: 0 11px;
+  border: 1px solid transparent;
   border-radius: var(--qp-radius-sm);
   background: transparent;
   color: var(--qp-text-2);
   font: inherit;
-  font-size: 13px;
-  text-align: left;
+  font-size: 12.5px;
+  white-space: nowrap;
   cursor: pointer;
+  transition:
+    background-color var(--qp-duration-fast) var(--qp-ease-out),
+    border-color var(--qp-duration-fast) var(--qp-ease-out),
+    color var(--qp-duration-fast) var(--qp-ease-out);
 }
 
-.settings-nav-item:hover {
-  background: var(--qp-accent-bg);
-  color: var(--qp-accent-text);
+.settings-tab-item:hover {
+  background: var(--qp-panel-2);
+  color: var(--qp-text);
 }
 
-.settings-nav-item.active {
+.settings-tab-item.active {
+  border-color: var(--qp-accent-border);
   background: var(--qp-accent-bg);
   color: var(--qp-accent-text);
   font-weight: 600;
-  box-shadow: inset 2px 0 0 var(--qp-accent);
 }
 
 .nav-label {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
@@ -587,8 +925,12 @@ onMounted(async () => {
 }
 
 .settings-content {
+  flex: 1;
+  min-height: 0;
   width: 100%;
   min-width: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .settings-card {
@@ -631,10 +973,185 @@ onMounted(async () => {
   padding-bottom: 2px;
 }
 
-.provider-section {
+.provider-section,
+.datasource-hub {
   padding: 2px 0 20px;
   margin-bottom: 18px;
   border-bottom: 1px solid var(--qp-border);
+}
+
+.routing-restart-alert {
+  margin-bottom: 12px;
+}
+
+.datasource-meta-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.fallback-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 9px;
+  border: 1px solid var(--qp-border);
+  border-radius: var(--qp-radius-sm);
+  background: var(--qp-panel-2);
+  color: var(--qp-text-2);
+  font-size: 12px;
+}
+
+.datasource-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.datasource-card {
+  min-height: 124px;
+}
+
+.datasource-card.unavailable:not(.active) {
+  opacity: 0.78;
+}
+
+.ds-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.ds-markets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.ds-market-chip {
+  padding: 1px 6px;
+  border: 1px solid var(--qp-border);
+  border-radius: var(--qp-radius-xs);
+  background: var(--qp-panel-3);
+  color: var(--qp-muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.ds-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 6px;
+  border-top: 1px dashed var(--qp-border);
+}
+
+.ds-reason {
+  overflow: hidden;
+  color: var(--qp-muted);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ds-reason.ok {
+  color: var(--qp-success);
+}
+
+.ds-test-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.ds-latency {
+  font-size: 11px;
+}
+
+.ds-latency.ok {
+  color: var(--qp-success);
+}
+
+.ds-latency.fail {
+  color: var(--qp-danger);
+}
+
+.routing-matrix {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--qp-border);
+}
+
+.routing-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.route-table {
+  width: 100%;
+  min-width: 680px;
+  border-collapse: collapse;
+  border: 1px solid var(--qp-border);
+  border-radius: var(--qp-radius-sm);
+  overflow: hidden;
+  font-size: 12px;
+}
+
+.route-table th {
+  height: 34px;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--qp-border);
+  background: var(--qp-panel-2);
+  color: var(--qp-muted);
+  font-weight: 600;
+  text-align: left;
+}
+
+.route-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--qp-border);
+  background: var(--qp-panel);
+  vertical-align: middle;
+}
+
+.route-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.route-market {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.route-market strong {
+  color: var(--qp-text);
+  font-size: 12.5px;
+}
+
+.route-chain {
+  white-space: nowrap;
+}
+
+.chain-node {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.chain-arrow {
+  margin: 0 4px 0 1px;
+  color: var(--qp-muted-2);
+  font-size: 11px;
 }
 
 .provider-head {
@@ -866,19 +1383,14 @@ onMounted(async () => {
 }
 
 @media (max-width: 880px) {
-  .settings-shell {
-    grid-template-columns: 1fr;
+  .settings-page {
+    height: auto;
+    min-height: 0;
+    overflow: visible;
   }
 
-  .settings-nav {
-    position: static;
-    flex-direction: row;
-    overflow-x: auto;
-  }
-
-  .settings-nav-item {
-    width: auto;
-    flex: 0 0 auto;
+  .settings-content {
+    overflow: visible;
   }
 }
 

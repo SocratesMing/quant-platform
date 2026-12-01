@@ -31,10 +31,12 @@ export default defineConfig({
     chunkSizeWarningLimit: 1500,
     rollupOptions: {
       output: {
-        manualChunks: {
-          echarts: ['echarts'],
-          klinecharts: ['klinecharts'],
-          element: ['element-plus'],
+        manualChunks(id) {
+          if (id.includes('node_modules/monaco-editor')) return 'monaco'
+          if (id.includes('node_modules/echarts') || id.includes('node_modules/zrender')) return 'echarts'
+          if (id.includes('node_modules/klinecharts')) return 'klinecharts'
+          if (id.includes('node_modules/element-plus') || id.includes('node_modules/@element-plus')) return 'element'
+          return undefined
         },
       },
     },

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Quant Research Platform">
+  <rect width="64" height="64" rx="14" fill="#1b2436" />
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="13.25" fill="none" stroke="#5384ff" stroke-opacity="0.45" stroke-width="1.5" />
+  <g stroke-linecap="round">
+    <path d="M19 32v18" stroke="#4f7bd0" stroke-width="2.5" />
+    <rect x="15" y="36" width="8" height="10" rx="1.6" fill="#4f7bd0" />
+    <path d="M32 22v22" stroke="#8fb1ff" stroke-width="2.5" />
+    <rect x="28" y="27" width="8" height="12" rx="1.6" fill="#8fb1ff" />
+    <path d="M45 14v20" stroke="#c7d8ff" stroke-width="2.5" />
+    <rect x="41" y="18" width="8" height="11" rx="1.6" fill="#c7d8ff" />
+  </g>
+</svg>

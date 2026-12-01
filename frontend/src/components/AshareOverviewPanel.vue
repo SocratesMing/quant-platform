@@ -1,28 +1,30 @@
 <script setup lang="ts">
 /**
- * A 股市场结构（指数 / 板块 / 涨停股池）。
+ * A 股市场结构（板块 / 涨停股池）。
  *
- * 作为「行情中心」A 股页签下的一个区块渲染，不再单独占用一个导航入口。
+ * 核心指数已拆到首屏的 `CoreIndexPanel`；两者通过 `useAshareOverview`
+ * 共享同一份 `/ashare/overview` 数据与 60 秒刷新任务。
  */
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
-import { ashareApi } from '@/api'
 import { blockIssues, clockText, dateTime } from '@/utils/format'
-import { markRefreshed, registerRefresh } from '@/utils/refreshScheduler'
-import type { AshareOverview } from '@/types'
+import { useAshareOverview } from '@/utils/useAshareOverview'
+
+/** `refreshSignal` 由行情中心工具栏的「刷新」按钮递增，避免整块重建。 */
+const props = withDefaults(defineProps<{ refreshSignal?: number }>(), { refreshSignal: 0 })
 
 const router = useRouter()
-const data = ref<AshareOverview | null>(null)
-const loading = ref(false)
-const loadError = ref('')
+const {
+  data,
+  loading,
+  error: loadError,
+  firstLoading,
+  ensure,
+  manualRefresh,
+  acquire,
+  release,
+} = useAshareOverview()
 const sectorTab = ref<'flow' | 'industry' | 'concept'>('flow')
-const REFRESH_KEY = 'ashare:overview'
-let stopRefresh: (() => void) | null = null
-let lastIssueSignature = ''
-
-/** 只有首屏还没数据时才盖遮罩，后续刷新不遮住已经看到的内容。 */
-const firstLoading = computed(() => loading.value && !data.value)
 
 /** 区块 key -> 中文名，用于失败提示，避免直接暴露内部字段名。 */
 const BLOCK_LABELS: Record<string, string> = {
@@ -72,19 +74,7 @@ function money(value: number | undefined | null): string {
   return value.toFixed(0)
 }
 
-function tone(value: number | undefined | null): 'up' | 'down' | 'default' {
-  const num = value ?? 0
-  if (num > 0) return 'up'
-  if (num < 0) return 'down'
-  return 'default'
-}
-
 /** ---------------- 卡片下钻：每个卡片都可以点进对应的详情页 ---------------- */
-
-function openIndex(code: string) {
-  if (!code) return
-  void router.push({ path: `/detail/index/${code}` })
-}
 
 function openBreadth(tab?: 'limit_up' | 'limit_down') {
   void router.push({ path: '/detail/breadth', query: tab ? { tab } : {} })
@@ -101,39 +91,18 @@ function openStock(symbol: string, name = '') {
   void router.push({ path: `/detail/stock/${symbol}`, query: { market: 'a_share', name } })
 }
 
-async function load(manual = false) {
-  if (loading.value) return
-  loading.value = true
-  try {
-    data.value = await ashareApi.overview({ limit_up_limit: 80, sector_limit: 40 })
-    loadError.value = ''
-    const list = issues.value
-    const signature = list.map((item) => item.key).sort().join(',')
-    if (list.length && (manual || signature !== lastIssueSignature)) {
-      ElMessage.warning(`部分区块本次未取到数据：${list.map((item) => item.label).join('、')}`)
-    }
-    lastIssueSignature = signature
-  } catch (err) {
-    loadError.value = (err as { message?: string }).message ?? 'A 股市场全景加载失败'
-    ElMessage.error(loadError.value)
-  } finally {
-    loading.value = false
-  }
-}
-
-async function manualRefresh() {
-  await load(true)
-  markRefreshed(REFRESH_KEY)
-}
-
 onMounted(async () => {
-  await load()
-  stopRefresh = registerRefresh(REFRESH_KEY, () => load(), { intervalMs: 60_000 })
+  acquire()
+  // 与核心指数共享同一份缓存：命中就先用旧数据渲染，过期才在后台刷新。
+  await ensure()
 })
 
-onUnmounted(() => {
-  stopRefresh?.()
-})
+watch(
+  () => props.refreshSignal,
+  () => void manualRefresh(),
+)
+
+onUnmounted(release)
 </script>
 
 <template>
@@ -142,55 +111,32 @@ onUnmounted(() => {
     v-loading="firstLoading"
     element-loading-text="正在获取 A 股全景（首次取数较慢）…"
   >
-    <el-card shadow="never">
-      <div class="head">
-        <div class="title">
-          <el-tag size="small" effect="plain" type="info">数据时间 {{ dateTime(data?.as_of) || '--' }}</el-tag>
-          <el-tag v-if="fallbackSources.length" size="small" effect="plain" type="warning">
-            已自动降级：{{ fallbackSources.join('、') }}
-          </el-tag>
-          <el-tag v-if="loading && data" size="small" effect="plain" type="info">
-            <el-icon class="spin"><Loading /></el-icon>后台刷新中
-          </el-tag>
-        </div>
-        <el-button :loading="loading" @click="manualRefresh">
-          <el-icon><Refresh /></el-icon>刷新
-        </el-button>
+    <div class="panel-toolbar">
+      <div class="title">
+        <el-tag size="small" effect="plain" type="info">数据时间 {{ dateTime(data?.as_of) || '--' }}</el-tag>
+        <el-tag v-if="fallbackSources.length" size="small" effect="plain" type="warning">
+          已自动降级：{{ fallbackSources.join('、') }}
+        </el-tag>
+        <el-tag v-if="loading && data" size="small" effect="plain" type="info">
+          <el-icon class="spin"><Loading /></el-icon>后台刷新中
+        </el-tag>
       </div>
-      <el-skeleton v-if="firstLoading" :rows="4" animated />
-      <el-alert
-        v-else-if="loadError && !data"
-        type="error"
-        :closable="false"
-        show-icon
-        :title="loadError"
-      >
-        <el-button size="small" @click="manualRefresh">重试</el-button>
-      </el-alert>
-      <div v-if="data" class="section-kicker">
-        <span class="section-title">核心指数</span>
-        <span class="muted">点击指数进入独立行情页</span>
-      </div>
-      <div v-if="data" class="indices">
-        <div
-          v-for="item in data?.indices ?? []"
-          :key="item.code"
-          class="index-card clickable"
-          @click="openIndex(item.code)"
-        >
-          <div class="index-name">
-            {{ item.name }}
-            <el-icon class="arrow"><ArrowRight /></el-icon>
-          </div>
-          <div class="index-price" :class="tone(item.change_pct)">{{ fmt(item.price) }}</div>
-          <div class="index-change" :class="tone(item.change_pct)">
-            {{ item.change >= 0 ? '+' : '' }}{{ fmt(item.change) }}（{{ pct(item.change_pct) }}）
-          </div>
-          <div class="index-meta">成交额 {{ money(item.amount) }}</div>
-        </div>
-        <el-empty v-if="!data?.indices?.length" description="指数数据暂不可用" :image-size="60" />
-      </div>
-    </el-card>
+      <el-button :loading="loading" @click="manualRefresh">
+        <el-icon><Refresh /></el-icon>刷新
+      </el-button>
+    </div>
+
+    <el-skeleton v-if="firstLoading" :rows="4" animated />
+    <el-alert
+      v-else-if="loadError && !data"
+      type="error"
+      :closable="false"
+      show-icon
+      :title="loadError"
+    >
+      <el-button size="small" @click="manualRefresh">重试</el-button>
+    </el-alert>
+    <el-empty v-else-if="!data" description="A 股结构暂无数据" :image-size="60" />
 
     <el-card v-if="data" shadow="never">
       <template #header>
@@ -211,26 +157,25 @@ onUnmounted(() => {
         v-if="sectorTab === 'flow'"
         :data="data?.sectors.flow ?? []"
         size="small"
-        max-height="420"
         @row-click="(row: any) => openSector(row)"
       >
-        <el-table-column type="index" label="#" width="60" align="center" />
-        <el-table-column prop="name" label="行业" min-width="140" />
-        <el-table-column label="涨跌幅" width="110" align="right">
+        <el-table-column type="index" label="#" width="52" align="center" />
+        <el-table-column prop="name" label="行业" min-width="130" />
+        <el-table-column label="涨跌幅" min-width="104" align="right">
           <template #default="{ row }">
-            <span :class="row.change_pct >= 0 ? 'up' : 'down'">{{ pct(row.change_pct) }}</span>
+            <span class="pct-badge" :class="row.change_pct >= 0 ? 'up' : 'down'">{{ pct(row.change_pct) }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="主力净流入" width="140" align="right">
+        <el-table-column label="主力净流入" min-width="120" align="right">
           <template #default="{ row }">
-            <span :class="row.main_net >= 0 ? 'up' : 'down'">{{ money(row.main_net) }}</span>
+            <span class="data-value" :class="row.main_net >= 0 ? 'up' : 'down'">{{ money(row.main_net) }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="主力净占比" width="120" align="right">
+        <el-table-column label="主力净占比" min-width="104" align="right">
           <template #default="{ row }">{{ pct(row.main_pct) }}</template>
         </el-table-column>
-        <el-table-column prop="leader" label="净流入最大股" min-width="130" show-overflow-tooltip />
-        <el-table-column label="数据源" width="160" show-overflow-tooltip>
+        <el-table-column prop="leader" label="净流入最大股" min-width="120" show-overflow-tooltip />
+        <el-table-column label="数据源" min-width="130" show-overflow-tooltip>
           <template #default="{ row }">{{ row.source ?? '--' }}</template>
         </el-table-column>
       </el-table>
@@ -239,17 +184,16 @@ onUnmounted(() => {
         v-else
         :data="(sectorTab === 'industry' ? data?.sectors.industry : data?.sectors.concept) ?? []"
         size="small"
-        max-height="420"
         @row-click="(row: any) => openSector(row)"
       >
-        <el-table-column type="index" label="#" width="60" align="center" />
-        <el-table-column prop="name" label="板块" min-width="140" />
-        <el-table-column label="涨跌幅" width="110" align="right">
+        <el-table-column type="index" label="#" width="52" align="center" />
+        <el-table-column prop="name" label="板块" min-width="130" />
+        <el-table-column label="涨跌幅" min-width="104" align="right">
           <template #default="{ row }">
-            <span :class="row.change_pct >= 0 ? 'up' : 'down'">{{ pct(row.change_pct) }}</span>
+            <span class="pct-badge" :class="row.change_pct >= 0 ? 'up' : 'down'">{{ pct(row.change_pct) }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="总市值/成交额" width="160" align="right">
+        <el-table-column label="总市值/成交额" min-width="130" align="right">
           <template #default="{ row }">{{ money(row.amount) }}</template>
         </el-table-column>
         <el-table-column label="换手率" width="110" align="right">
@@ -283,26 +227,25 @@ onUnmounted(() => {
       <el-table
         :data="data?.limit_up.items ?? []"
         size="small"
-        max-height="460"
         @row-click="(row: any) => openStock(row.symbol, row.name)"
       >
-        <el-table-column prop="symbol" label="代码" width="100" />
-        <el-table-column prop="name" label="名称" min-width="110" show-overflow-tooltip />
-        <el-table-column label="最新价" width="100" align="right">
+        <el-table-column prop="symbol" label="代码" min-width="88" />
+        <el-table-column prop="name" label="名称" min-width="108" show-overflow-tooltip />
+        <el-table-column label="最新价" min-width="88" align="right">
           <template #default="{ row }">{{ fmt(row.price) }}</template>
         </el-table-column>
-        <el-table-column label="涨跌幅" width="100" align="right">
-          <template #default="{ row }"><span class="up">{{ pct(row.change_pct) }}</span></template>
+        <el-table-column label="涨跌幅" min-width="96" align="right">
+          <template #default="{ row }"><span class="pct-badge up">{{ pct(row.change_pct) }}</span></template>
         </el-table-column>
-        <el-table-column label="封板资金" width="130" align="right">
+        <el-table-column label="封板资金" min-width="108" align="right">
           <template #default="{ row }">{{ money(row.seal_amount) }}</template>
         </el-table-column>
-        <el-table-column prop="limit_up_days" label="连板" width="90" align="right" />
-        <el-table-column prop="break_count" label="炸板次数" width="100" align="right" />
-        <el-table-column label="首次封板" width="110" align="right">
+        <el-table-column prop="limit_up_days" label="连板" min-width="76" align="right" />
+        <el-table-column prop="break_count" label="炸板次数" min-width="84" align="right" />
+        <el-table-column label="首次封板" min-width="92" align="right">
           <template #default="{ row }">{{ clockText(row.first_seal_time) || '--' }}</template>
         </el-table-column>
-        <el-table-column prop="industry" label="所属行业" min-width="120" show-overflow-tooltip />
+        <el-table-column prop="industry" label="所属行业" min-width="112" show-overflow-tooltip />
       </el-table>
     </el-card>
 
@@ -337,7 +280,6 @@ onUnmounted(() => {
   box-shadow: none;
 }
 
-.head,
 .card-head {
   display: flex;
   justify-content: space-between;
@@ -367,47 +309,14 @@ onUnmounted(() => {
   color: var(--qp-muted-2);
 }
 
-.indices {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 1px;
-  overflow: hidden;
-  border: 1px solid var(--qp-border);
-  border-radius: var(--qp-radius-sm);
-  background: var(--qp-border);
-  margin-top: 12px;
-}
-
-.section-kicker {
+.panel-toolbar {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-top: 14px;
-}
-
-.section-kicker .section-title {
-  margin-bottom: 0;
-}
-
-.index-card {
-  padding: 12px 14px;
-  border: 0;
-  border-radius: 0;
-  background: var(--qp-panel-2);
-}
-
-/* 每个卡片都可以点进详情页，统一给出可点击反馈 */
-.clickable {
-  cursor: pointer;
-  transition:
-    border-color var(--qp-duration-fast) var(--qp-ease-out),
-    box-shadow var(--qp-duration-fast) var(--qp-ease-out),
-    transform var(--qp-duration-fast) var(--qp-ease-out);
-}
-
-.clickable:hover {
-  background: var(--qp-accent-bg);
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  background: var(--qp-panel);
 }
 
 .head-right {
@@ -434,42 +343,6 @@ onUnmounted(() => {
 
 :deep(.el-table__row) {
   cursor: pointer;
-}
-
-.index-name {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  font-size: 12px;
-  color: var(--qp-muted);
-}
-
-.index-price {
-  font-size: 22px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  margin: 4px 0 2px;
-}
-
-.index-change {
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-}
-
-.index-meta {
-  margin-top: 6px;
-  font-size: var(--qp-font-caption);
-  color: var(--qp-muted-2);
-}
-
-.metric-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-}
-
-.flow-hint {
-  margin-top: 12px;
 }
 
 .up {

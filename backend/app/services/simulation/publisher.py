@@ -25,6 +25,7 @@ from app.schemas.simulation import (
     SimulationAccountRead,
     SimulationPublishRequest,
     SimulationPublishResponse,
+    SimulationSignalPushUpdate,
     SimulationSummary,
 )
 from app.services.strategy.runtime import StrategyError, strategy_runtime
@@ -109,6 +110,7 @@ async def _create_account(
 
     execution = payload.execution.model_dump()
     execution["pnl_interval_version"] = 2
+    execution["market_refresh_interval_version"] = 2
     if not execution["symbols"]:
         execution["symbols"] = list(params.get("universe") or [])
     superseded_id = await _supersede_previous(session, strategy.id)
@@ -348,6 +350,45 @@ async def stop_account(session: AsyncSession, account_id: int) -> SimulationAcco
     account.next_run_at = None
     session.add(
         SimulationLog(simulation_id=account.id, level="info", message="用户停止仿真账户")
+    )
+    await session.commit()
+    await session.refresh(account)
+    return await account_view(session, account)
+
+
+async def update_signal_push(
+    session: AsyncSession,
+    account_id: int,
+    payload: SimulationSignalPushUpdate,
+) -> SimulationAccountRead:
+    """原地切换仿真策略的信号发送开关（保留持仓、订单与权益账本）。"""
+    account = await session.get(SimulationAccount, account_id)
+    if account is None:
+        raise SimulationError("仿真账户不存在")
+    if account.status == "superseded":
+        raise SimulationError("历史仿真版本不支持修改信号发送开关")
+
+    execution = dict(account.execution or {})
+    execution["signal_push_enabled"] = bool(payload.enabled)
+    if payload.close_always is not None:
+        execution["signal_push_close_always"] = bool(payload.close_always)
+    if payload.night_always is not None:
+        execution["signal_push_night_always"] = bool(payload.night_always)
+    if payload.morning_time is not None:
+        execution["signal_push_morning"] = payload.morning_time
+    if payload.close_time is not None:
+        execution["signal_push_close"] = payload.close_time
+    if payload.night_time is not None:
+        execution["signal_push_night"] = payload.night_time
+    account.execution = execution
+
+    action_label = "开启" if payload.enabled else "关闭"
+    session.add(
+        SimulationLog(
+            simulation_id=account.id,
+            level="info",
+            message=f"用户{action_label}仿真策略信号发送",
+        )
     )
     await session.commit()
     await session.refresh(account)

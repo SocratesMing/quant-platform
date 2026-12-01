@@ -59,44 +59,59 @@ async def watch_quotes(
     if not rows:
         return []
 
-    async def one(row: WatchItem) -> WatchQuote | None:
+    by_market: dict[MarketKey, list[str]] = {}
+    valid_rows: list[tuple[MarketKey, WatchItem]] = []
+    for row in rows:
         try:
             market = MarketKey(row.market)
         except ValueError:
-            return None
-        snapshot = await service.quote(market, row.symbol)
-        return WatchQuote(
-            market=market,
-            symbol=row.symbol,
-            name=snapshot.name or row.name,
-            price=snapshot.price,
-            prev_close=snapshot.prev_close,
-            change=snapshot.change,
-            change_pct=snapshot.change_pct,
-            volume=snapshot.volume,
-            amount=snapshot.amount,
-            currency=snapshot.currency,
-            timestamp=snapshot.timestamp,
-            source=snapshot.source,
-            status=snapshot.status or "ok",
-        )
+            continue
+        valid_rows.append((market, row))
+        by_market.setdefault(market, []).append(row.symbol)
 
-    results = await asyncio.gather(*(one(row) for row in rows), return_exceptions=True)
-    quotes: list[WatchQuote] = []
-    for row, outcome in zip(rows, results, strict=True):
+    market_keys = list(by_market.keys())
+    batches = await asyncio.gather(
+        *(service.quotes(market, by_market[market]) for market in market_keys),
+        return_exceptions=True,
+    )
+    snapshot_map: dict[tuple[MarketKey, str], object] = {}
+    for market, outcome in zip(market_keys, batches, strict=True):
         if isinstance(outcome, BaseException):
-            logger.warning("自选行情失败 {} {}：{}", row.market, row.symbol, outcome)
+            logger.warning("自选市场批量行情失败 {}：{}", market.value, outcome)
+            continue
+        for snapshot in outcome:
+            snapshot_map[(market, snapshot.symbol.upper())] = snapshot
+
+    quotes: list[WatchQuote] = []
+    for market, row in valid_rows:
+        snapshot = snapshot_map.get((market, row.symbol.upper()))
+        if snapshot is None or getattr(snapshot, "status", "") == "error":
             quotes.append(
                 WatchQuote(
-                    market=MarketKey(row.market),
+                    market=market,
                     symbol=row.symbol,
                     name=row.name,
                     status="error",
                 )
             )
             continue
-        if outcome is not None:
-            quotes.append(outcome)
+        quotes.append(
+            WatchQuote(
+                market=market,
+                symbol=row.symbol,
+                name=snapshot.name or row.name,
+                price=snapshot.price,
+                prev_close=snapshot.prev_close,
+                change=snapshot.change,
+                change_pct=snapshot.change_pct,
+                volume=snapshot.volume,
+                amount=snapshot.amount,
+                currency=snapshot.currency,
+                timestamp=snapshot.timestamp,
+                source=snapshot.source,
+                status=snapshot.status or "ok",
+            )
+        )
     return quotes
 
 

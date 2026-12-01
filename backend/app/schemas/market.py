@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime
 from enum import StrEnum
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -54,6 +54,33 @@ class SymbolInfo(BaseModel):
     currency: str = ""
     industry: str = ""
     extra: dict[str, Any] = Field(default_factory=dict)
+
+
+class FuturesCatalogProduct(BaseModel):
+    product_code: str
+    product_name: str
+    category: str
+    contracts: list[SymbolInfo] = Field(default_factory=list)
+
+
+class FuturesCatalogCategory(BaseModel):
+    category: str
+    products: list[FuturesCatalogProduct] = Field(default_factory=list)
+
+
+class FuturesExchangeCatalog(BaseModel):
+    exchange: str
+    exchange_name: str
+    product_count: int = 0
+    contract_count: int = 0
+    categories: list[FuturesCatalogCategory] = Field(default_factory=list)
+
+
+class FuturesCatalog(BaseModel):
+    generated_at: str
+    total_products: int = 0
+    total_contracts: int = 0
+    exchanges: list[FuturesExchangeCatalog] = Field(default_factory=list)
 
 
 class KlineBar(BaseModel):
@@ -137,3 +164,51 @@ class QuoteSnapshot(BaseModel):
     @classmethod
     def empty(cls, market: MarketKey, symbol: str) -> QuoteSnapshot:
         return cls(market=market, symbol=symbol, timestamp=datetime.now().isoformat(timespec="seconds"))
+
+
+class BondYieldPoint(BaseModel):
+    tenor_years: float
+    label: str
+    yield_pct: float | None = None
+    previous_yield_pct: float | None = None
+    change_bps: float | None = None
+
+
+class BondYieldCurve(BaseModel):
+    region: Literal["cn", "us"]
+    name: str
+    currency: str
+    as_of: str
+    previous_as_of: str = ""
+    source: str
+    status: Literal["ready", "unavailable"] = "ready"
+    points: list[BondYieldPoint] = Field(default_factory=list)
+    spread_2s10s_bps: float | None = None
+    error: str = ""
+
+
+class BondYieldOverview(BaseModel):
+    generated_at: str
+    tenors: list[float] = Field(default_factory=list)
+    curves: list[BondYieldCurve] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)
+
+
+class BondYieldBar(BaseModel):
+    time: str
+    open: float
+    high: float
+    low: float
+    close: float
+    volume: float = 0.0
+
+
+class BondYieldHistory(BaseModel):
+    region: Literal["cn", "us"]
+    region_name: str
+    name: str
+    tenor_years: int
+    period: Literal["1d"] = "1d"
+    source: str
+    as_of: str = ""
+    bars: list[BondYieldBar] = Field(default_factory=list)

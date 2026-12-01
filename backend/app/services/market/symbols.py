@@ -31,6 +31,10 @@ from app.core.logging import logger
 from app.schemas.market import MarketKey, SymbolInfo
 from app.services.market.base import pick_column, run_blocking
 from app.services.market.catalog import MARKET_INFO, SYMBOL_CATALOG
+from app.services.market.futures_catalog import (
+    enrich_futures_frame,
+    enrich_futures_symbol,
+)
 
 COLUMNS = ["market", "symbol", "name", "exchange", "industry", "currency", "source", "updated_at"]
 CATALOG_ONLY = (MarketKey.METALS, MarketKey.FOREX)
@@ -46,13 +50,6 @@ NASDAQ_LISTED_URL = "https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqlisted.tx
 NASDAQ_OTHER_LISTED_URL = "https://www.nasdaqtrader.com/dynamic/SymDir/otherlisted.txt"
 HKEX_SECURITIES_URL = (
     "https://www.hkex.com.hk/eng/services/trading/securities/securitieslists/ListOfSecurities.xlsx"
-)
-SINA_FUTURES_SCRIPT_URL = (
-    "https://vip.stock.finance.sina.com.cn/quotes_service/view/js/qihuohangqing.js"
-)
-SINA_FUTURES_DATA_URL = (
-    "https://vip.stock.finance.sina.com.cn/quotes_service/"
-    "api/json_v2.php/Market_Center.getHQFuturesData"
 )
 
 
@@ -516,70 +513,6 @@ class SymbolCache:
             min_rows=500,
         )
 
-    async def _fetch_futures_sina(self) -> pd.DataFrame:
-        """并发拉取新浪品种目录与主力连续合约，规避 akshare 的 20 秒总超时。"""
-        async with _http_client() as client:
-            script_response = await _http_get(client, SINA_FUTURES_SCRIPT_URL)
-            script = script_response.content.decode("gb18030", errors="ignore")
-            active_script = "\n".join(line.split("//", 1)[0] for line in script.splitlines())
-            nodes = list(
-                dict.fromkeys(
-                    re.findall(r"['\"]([a-z][a-z0-9_]*_qh)['\"]", active_script, flags=re.IGNORECASE)
-                )
-            )
-            if not nodes:
-                raise RuntimeError("新浪期货品种目录为空")
-
-            semaphore = asyncio.Semaphore(10)
-
-            async def fetch_node(node: str) -> list[dict[str, Any]]:
-                async with semaphore:
-                    response = await _http_get(
-                        client,
-                        SINA_FUTURES_DATA_URL,
-                        params={
-                            "page": "1",
-                            "num": "20",
-                            "sort": "position",
-                            "asc": "0",
-                            "node": node,
-                            "base": "futures",
-                        },
-                        attempts=2,
-                    )
-                    payload = response.json()
-                return payload if isinstance(payload, list) else []
-
-            outcomes = await asyncio.gather(
-                *(fetch_node(node) for node in nodes),
-                return_exceptions=True,
-            )
-
-        rows: list[dict[str, Any]] = []
-        failures: list[str] = []
-        for node, outcome in zip(nodes, outcomes, strict=True):
-            if isinstance(outcome, Exception):
-                failures.append(f"{node}: {type(outcome).__name__}: {outcome}")
-                continue
-            for row in outcome:
-                symbol = str(row.get("symbol") or "").strip().upper()
-                name = str(row.get("name") or "").strip()
-                if symbol.endswith("0") and "连续" in name:
-                    rows.append(
-                        {
-                            "symbol": symbol,
-                            "name": name or symbol,
-                            "exchange": str(row.get("exchange") or ""),
-                        }
-                    )
-                    break
-        if len(rows) < 20:
-            detail = failures[0] if failures else "未发现连续合约"
-            raise RuntimeError(f"新浪期货主力列表仅 {len(rows)} 条：{detail}")
-
-        frame = pd.DataFrame(rows).drop_duplicates(subset=["symbol"])
-        return frame[["symbol", "name"]]
-
     async def _fetch_futures_akshare(self) -> pd.DataFrame:
         import akshare as ak  # noqa: PLC0415
 
@@ -596,13 +529,10 @@ class SymbolCache:
         )
 
     async def _fetch_futures(self) -> tuple[pd.DataFrame, str]:
-        return await _first_source(
-            [
-                ("sina:futures-main-direct", self._fetch_futures_sina),
-                ("akshare:futures_display_main_sina", self._fetch_futures_akshare),
-            ],
-            min_rows=20,
-        )
+        frame = await self._fetch_futures_akshare()
+        if len(frame.index) < 20:
+            raise RuntimeError(f"akshare 期货品种目录仅 {len(frame.index)} 条")
+        return frame, "akshare:futures_display_main_sina"
 
     async def refresh(
         self, markets: list[MarketKey] | None = None, *, max_symbols: int | None = None
@@ -673,8 +603,14 @@ class SymbolCache:
                         axis=1,
                         known_names=name_map,
                     )
-                    merged = pd.concat([previous_block, base, block], ignore_index=True)
-                    merged = merged.drop_duplicates(subset=["symbol"], keep="last")
+                    if market is MarketKey.FUTURES:
+                        merged = block.drop_duplicates(subset=["symbol"], keep="last")
+                    else:
+                        merged = pd.concat(
+                            [previous_block, base, block],
+                            ignore_index=True,
+                        )
+                        merged = merged.drop_duplicates(subset=["symbol"], keep="last")
                     frames.append(merged)
                     detail[market.value] = len(merged)
                     run_status[market.value] = {
@@ -717,10 +653,27 @@ class SymbolCache:
             }
 
     # ------------------------------------------------------------------ 查询
+    def name_map(self, market: MarketKey, symbols: list[str]) -> dict[str, str]:
+        """批量返回「代码 → 中文名称」，用于信号推送/日志展示。"""
+        frame = self.load()
+        if frame.empty or not symbols:
+            return {}
+        subset = frame[
+            (frame["market"] == market.value)
+            & (frame["symbol"].astype(str).isin({str(item) for item in symbols}))
+        ]
+        return {
+            str(row.symbol): str(row.name).strip()
+            for row in subset.itertuples()
+            if str(row.name).strip()
+        }
+
     def search(
         self, keyword: str, market: MarketKey | None = None, limit: int = 30
     ) -> list[SymbolInfo]:
         frame = self.load()
+        if market in (None, MarketKey.FUTURES):
+            frame = enrich_futures_frame(frame)
         if market is not None:
             frame = frame[frame["market"] == market.value]
         if frame.empty:
@@ -753,8 +706,9 @@ class SymbolCache:
             head = subset.sort_values(["__score", "market", "symbol"]).head(limit)
 
         order = {key.value: index for index, key in enumerate(MARKET_INFO)}
-        items = [
-            SymbolInfo(
+        items: list[SymbolInfo] = []
+        for _, row in head.iterrows():
+            item = SymbolInfo(
                 symbol=str(row["symbol"]),
                 name=str(row["name"]),
                 market=MarketKey(row["market"]),
@@ -763,8 +717,11 @@ class SymbolCache:
                 industry=str(row["industry"] or ""),
                 extra={"source": str(row["source"] or "")},
             )
-            for _, row in head.iterrows()
-        ]
+            items.append(
+                enrich_futures_symbol(item)
+                if item.market is MarketKey.FUTURES
+                else item
+            )
         items.sort(key=lambda item: order.get(item.market.value, 99))
         return items
 

@@ -59,11 +59,51 @@ class LlmProviderView(BaseModel):
     requires_api_key: bool = True
 
 
+class DataSourceProviderView(BaseModel):
+    key: str
+    label: str = ""
+    badge: str = ""
+    description: str = ""
+    requires_key: bool = False
+    docs_url: str = ""
+    available: bool = False
+    reason: str = ""
+    markets: list[str] = Field(default_factory=list)
+    builtin: bool = False
+
+
+class DataSourceMarketRouteView(BaseModel):
+    market: str
+    name: str
+    adapter: str
+    selected_source: str = "auto"
+    override_source: str = "inherit"
+    effective_source: str = ""
+    fallback: bool = True
+    chains: dict[str, list[str]] = Field(default_factory=dict)
+    degraded: bool = False
+    last_error: str = ""
+    configured_providers: list[str] = Field(default_factory=list)
+    available_providers: list[str] = Field(default_factory=list)
+
+
+class DataSourceOverview(BaseModel):
+    data_mode: str = "live"
+    primary: str = "auto"
+    primary_label: str = "智能自动路由"
+    fallback: bool = True
+    store_enabled: bool = True
+    history_start_date: str = ""
+    providers: list[DataSourceProviderView] = Field(default_factory=list)
+    markets: list[DataSourceMarketRouteView] = Field(default_factory=list)
+
+
 class SettingsView(BaseModel):
     groups: list[SettingsGroupView] = Field(default_factory=list)
     security: SecurityInfo
     llm: LlmStatus
     llm_providers: list[LlmProviderView] = Field(default_factory=list)
+    datasource: DataSourceOverview = Field(default_factory=DataSourceOverview)
     stored_fields: list[str] = Field(default_factory=list)
 
 

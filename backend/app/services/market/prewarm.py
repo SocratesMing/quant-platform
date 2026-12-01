@@ -17,7 +17,7 @@ from app.core.config import settings
 from app.core.logging import logger
 from app.schemas.market import MarketKey
 from app.services.market.ashare import snapshot
-from app.services.market.base import prime_market_pool
+from app.services.market.base import prime_market_pool, use_background_pool
 from app.services.market.index_cons import index_constituents
 from app.services.market.persist import seed_cache
 from app.services.market.sentiment import market_sentiment
@@ -39,7 +39,8 @@ async def prewarm_once() -> dict[str, Any]:
     async def warm(name: str, factory: Callable[[], Awaitable[Any]]) -> None:
         begin = time.perf_counter()
         try:
-            await factory()
+            with use_background_pool():
+                await factory()
         except Exception as exc:  # noqa: BLE001 - 预热失败不影响服务可用
             logger.warning("预热 {} 失败：{}", name, exc)
         marks[name] = round(time.perf_counter() - begin, 2)

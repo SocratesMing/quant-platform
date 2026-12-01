@@ -1,8 +1,12 @@
 <script setup lang="ts">
-import type { MarketInfo, MarketKey } from '@/types'
+interface MarketTabItem {
+  key: string
+  name: string
+  currency: string
+}
 
-defineProps<{ markets: MarketInfo[]; modelValue: MarketKey }>()
-const emit = defineEmits<{ 'update:modelValue': [MarketKey] }>()
+defineProps<{ markets: MarketTabItem[]; modelValue: string }>()
+const emit = defineEmits<{ 'update:modelValue': [string] }>()
 </script>
 
 <template>

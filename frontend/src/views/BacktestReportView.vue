@@ -112,6 +112,9 @@ const allMarkers = computed<KlineMarker[]>(() => {
 const barTimes = computed(() => new Set(bars.value.map((bar) => String(bar.time))))
 const markers = computed(() => allMarkers.value.filter((marker) => barTimes.value.has(marker.time)))
 const hiddenMarkers = computed(() => allMarkers.value.length - markers.value.length)
+const hasTradeSector = computed(() =>
+  (result.value?.trades ?? []).some((trade) => Boolean(trade.sector && trade.sector.trim())),
+)
 
 const tradeStats = computed(() => {
   const trades = result.value?.trades ?? []
@@ -388,67 +391,67 @@ onUnmounted(() => {
                 {{ amount(tradeStats.grossProfit) }} · 毛亏损 {{ amount(tradeStats.grossLoss) }}
               </span>
             </div>
-            <div class="table-scroll">
-              <el-table :data="result.trades" size="small" max-height="480" style="width: 100%">
-                <el-table-column label="#" type="index" width="55" align="center" />
-                <el-table-column label="开仓时间" width="150">
-                  <template #default="{ row }">{{ barTime(row.open_time) || '--' }}</template>
-                </el-table-column>
-                <el-table-column label="平仓时间" width="150">
-                  <template #default="{ row }">{{ barTime(row.close_time) || '--' }}</template>
-                </el-table-column>
-                <el-table-column label="方向" width="70" align="center">
-                  <template #default="{ row }">
-                    <span :class="row.direction === 'short' ? 'down' : 'up'">
-                      {{ directionText(row.direction) }}
-                    </span>
-                  </template>
-                </el-table-column>
-                <el-table-column label="标的" width="130">
-                  <template #default="{ row }">
-                    <div class="trade-symbol">{{ row.symbol || result.symbol }}</div>
-                    <div class="muted">{{ row.name || '--' }}</div>
-                  </template>
-                </el-table-column>
-                <el-table-column label="所属板块" min-width="150">
-                  <template #default="{ row }">{{ row.sector || '--' }}</template>
-                </el-table-column>
-                <el-table-column label="开仓价" width="100" align="right">
-                  <template #default="{ row }">{{ fmt(row.open_price) }}</template>
-                </el-table-column>
-                <el-table-column label="平仓价" width="100" align="right">
-                  <template #default="{ row }">{{ fmt(row.close_price) }}</template>
-                </el-table-column>
-                <el-table-column label="数量" width="110" align="right">
-                  <template #default="{ row }">{{ fmt(row.size, 0) }}</template>
-                </el-table-column>
-                <el-table-column label="盈亏" width="120" align="right">
-                  <template #default="{ row }">
-                    <span :class="row.pnl >= 0 ? 'up' : 'down'">{{ amount(row.pnl) }}</span>
-                  </template>
-                </el-table-column>
-                <el-table-column label="收益率" width="100" align="right">
-                  <template #default="{ row }">
-                    <span :class="row.return_pct >= 0 ? 'up' : 'down'">{{ percent(row.return_pct) }}</span>
-                  </template>
-                </el-table-column>
-                <el-table-column label="手续费" width="100" align="right">
-                  <template #default="{ row }">{{ amount(row.commission) }}</template>
-                </el-table-column>
-                <el-table-column label="持仓" width="90" align="right">
-                  <template #default="{ row }">{{ row.holding_bars }} 根</template>
-                </el-table-column>
-                <el-table-column label="平仓原因" width="110">
-                  <template #default="{ row }">{{ exitReasonText[row.exit_reason] ?? row.exit_reason ?? '--' }}</template>
-                </el-table-column>
-                <el-table-column label="成交额" min-width="110" align="right">
-                  <template #default="{ row }">{{ compact(row.open_price * row.size) }}</template>
-                </el-table-column>
-                <template #empty>
-                  <el-empty description="本次回测没有产生成交" :image-size="60" />
+            <el-table :data="result.trades" size="small" style="width: 100%">
+              <el-table-column label="#" type="index" width="48" align="center" />
+              <el-table-column label="开仓时间" min-width="106">
+                <template #default="{ row }">{{ barTime(row.open_time) || '--' }}</template>
+              </el-table-column>
+              <el-table-column label="平仓时间" min-width="106">
+                <template #default="{ row }">{{ barTime(row.close_time) || '--' }}</template>
+              </el-table-column>
+              <el-table-column label="方向" width="58" align="center">
+                <template #default="{ row }">
+                  <span :class="row.direction === 'short' ? 'down' : 'up'">
+                    {{ directionText(row.direction) }}
+                  </span>
                 </template>
-              </el-table>
-            </div>
+              </el-table-column>
+              <el-table-column label="标的" min-width="96">
+                <template #default="{ row }">
+                  <div class="trade-symbol">
+                    <span class="code-badge">{{ row.symbol || result.symbol }}</span>
+                  </div>
+                  <div v-if="row.name" class="muted">{{ row.name }}</div>
+                </template>
+              </el-table-column>
+              <el-table-column v-if="hasTradeSector" label="所属板块" min-width="110" show-overflow-tooltip>
+                <template #default="{ row }">{{ row.sector || '--' }}</template>
+              </el-table-column>
+              <el-table-column label="开仓价" min-width="92" align="right">
+                <template #default="{ row }">{{ fmt(row.open_price) }}</template>
+              </el-table-column>
+              <el-table-column label="平仓价" min-width="92" align="right">
+                <template #default="{ row }">{{ fmt(row.close_price) }}</template>
+              </el-table-column>
+              <el-table-column label="数量" min-width="64" align="right">
+                <template #default="{ row }">{{ fmt(row.size, 0) }}</template>
+              </el-table-column>
+              <el-table-column label="盈亏" min-width="96" align="right">
+                <template #default="{ row }">
+                  <span :class="row.pnl >= 0 ? 'up' : 'down'">{{ amount(row.pnl) }}</span>
+                </template>
+              </el-table-column>
+              <el-table-column label="收益率" min-width="96" align="right">
+                <template #default="{ row }">
+                  <span class="pct-badge" :class="row.return_pct >= 0 ? 'up' : 'down'">{{ percent(row.return_pct) }}</span>
+                </template>
+              </el-table-column>
+              <el-table-column label="手续费" min-width="72" align="right">
+                <template #default="{ row }">{{ amount(row.commission) }}</template>
+              </el-table-column>
+              <el-table-column label="持仓" min-width="68" align="right">
+                <template #default="{ row }">{{ row.holding_bars }} 根</template>
+              </el-table-column>
+              <el-table-column label="平仓原因" min-width="86" show-overflow-tooltip>
+                <template #default="{ row }">{{ exitReasonText[row.exit_reason] ?? row.exit_reason ?? '--' }}</template>
+              </el-table-column>
+              <el-table-column label="成交额" min-width="88" align="right">
+                <template #default="{ row }">{{ compact(row.open_price * row.size) }}</template>
+              </el-table-column>
+              <template #empty>
+                <el-empty description="本次回测没有产生成交" :image-size="60" />
+              </template>
+            </el-table>
           </el-tab-pane>
 
           <el-tab-pane :label="`日志 ${result.logs.length}`" name="logs" lazy>

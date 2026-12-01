@@ -13,8 +13,10 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
 import math
+import sqlite3
 import threading
 from dataclasses import asdict, dataclass
 from datetime import datetime, timedelta
@@ -80,7 +82,7 @@ class SeriesInfo:
 
 
 class LocalDataStore:
-    """线程安全的本地行情库（进程内锁 + 原子写）。"""
+    """线程安全的本地行情库（Parquet 数据文件 + SQLite 元数据索引，单行 O(1) 更新）。"""
 
     def __init__(
         self,
@@ -92,10 +94,49 @@ class LocalDataStore:
         self.root = Path(root)
         self.root.mkdir(parents=True, exist_ok=True)
         self.manifest_path = self.root / "manifest.json"
+        self.manifest_db_path = self.root / "manifest.db"
         self.daily_staleness_days = daily_staleness_days
         self.intraday_staleness_hours = intraday_staleness_hours
         self._lock = threading.RLock()
+        self._conn = self._open_manifest_db()
         self._manifest: dict[str, dict[str, object]] = self._load_manifest()
+
+    def _open_manifest_db(self) -> sqlite3.Connection:
+        conn = sqlite3.connect(str(self.manifest_db_path), check_same_thread=False)
+        conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA journal_mode=WAL")
+        conn.execute("PRAGMA synchronous=NORMAL")
+        conn.execute("PRAGMA busy_timeout=5000")
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS store_series (
+                series_key TEXT PRIMARY KEY,
+                market TEXT NOT NULL,
+                symbol TEXT NOT NULL,
+                period TEXT NOT NULL,
+                adjust TEXT NOT NULL,
+                rows INTEGER NOT NULL,
+                start TEXT NOT NULL,
+                end TEXT NOT NULL,
+                source TEXT NOT NULL,
+                updated_at TEXT NOT NULL,
+                size_bytes INTEGER NOT NULL DEFAULT 0,
+                full_refreshed_at TEXT NOT NULL DEFAULT '',
+                revision INTEGER NOT NULL DEFAULT 0,
+                validated_at TEXT NOT NULL DEFAULT ''
+            )
+            """
+        )
+        conn.execute(
+            "CREATE INDEX IF NOT EXISTS ix_store_series_lookup "
+            "ON store_series (market, period, symbol, adjust)"
+        )
+        conn.commit()
+        return conn
+
+    def close(self) -> None:
+        with self._lock, contextlib.suppress(Exception):
+            self._conn.close()
 
     # ------------------------------------------------------------------ 路径
     @staticmethod
@@ -139,22 +180,82 @@ class LocalDataStore:
         return f"{market_key}/{symbol}/{period_key}/{stored_adjust(adjust)}"
 
     # ------------------------------------------------------------------ 清单
+    def _upsert_row(self, key: str, item: dict[str, object]) -> None:
+        self._conn.execute(
+            """
+            INSERT INTO store_series (
+                series_key, market, symbol, period, adjust, rows, start, end,
+                source, updated_at, size_bytes, full_refreshed_at, revision, validated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(series_key) DO UPDATE SET
+                market=excluded.market,
+                symbol=excluded.symbol,
+                period=excluded.period,
+                adjust=excluded.adjust,
+                rows=excluded.rows,
+                start=excluded.start,
+                end=excluded.end,
+                source=excluded.source,
+                updated_at=excluded.updated_at,
+                size_bytes=excluded.size_bytes,
+                full_refreshed_at=excluded.full_refreshed_at,
+                revision=excluded.revision,
+                validated_at=excluded.validated_at
+            """,
+            (
+                key,
+                str(item.get("market") or ""),
+                str(item.get("symbol") or ""),
+                str(item.get("period") or ""),
+                str(item.get("adjust") or LEGACY_ADJUSTMENT),
+                int(item.get("rows") or 0),
+                str(item.get("start") or ""),
+                str(item.get("end") or ""),
+                str(item.get("source") or ""),
+                str(item.get("updated_at") or ""),
+                int(item.get("size_bytes") or 0),
+                str(item.get("full_refreshed_at") or ""),
+                int(item.get("revision") or 0),
+                str(item.get("validated_at") or ""),
+            ),
+        )
+
+    def _load_manifest_from_db(self) -> dict[str, dict[str, object]]:
+        rows = self._conn.execute("SELECT * FROM store_series").fetchall()
+        data: dict[str, dict[str, object]] = {}
+        for row in rows:
+            item = {
+                "market": row["market"],
+                "symbol": row["symbol"],
+                "period": row["period"],
+                "adjust": row["adjust"],
+                "rows": int(row["rows"]),
+                "start": row["start"],
+                "end": row["end"],
+                "source": row["source"],
+                "updated_at": row["updated_at"],
+                "size_bytes": int(row["size_bytes"]),
+                "full_refreshed_at": row["full_refreshed_at"],
+                "revision": int(row["revision"]),
+                "validated_at": row["validated_at"],
+            }
+            data[str(row["series_key"])] = item
+        return data
+
     def _load_manifest(self) -> dict[str, dict[str, object]]:
         if not self.manifest_path.exists():
-            return {}
+            return self._load_manifest_from_db()
         try:
             raw = json.loads(self.manifest_path.read_text(encoding="utf-8"))
         except Exception as exc:  # noqa: BLE001 - 清单损坏不应阻塞服务启动
-            logger.warning("本地行情清单损坏，已重建：{}", exc)
-            return {}
+            logger.warning("本地行情清单损坏，已跳过 JSON 迁移：{}", exc)
+            return self._load_manifest_from_db()
         if not isinstance(raw, dict):
-            return {}
+            return self._load_manifest_from_db()
 
         migrated: dict[str, dict[str, object]] = {}
-        changed = False
-        for old_key, value in raw.items():
+        for _old_key, value in raw.items():
             if not isinstance(value, dict):
-                changed = True
                 continue
             item = dict(value)
             try:
@@ -162,7 +263,6 @@ class LocalDataStore:
                 symbol = str(item["symbol"])
                 period = str(item["period"])
             except KeyError:
-                changed = True
                 continue
 
             adjust = str(item.get("adjust") or LEGACY_ADJUSTMENT).strip().lower()
@@ -177,30 +277,30 @@ class LocalDataStore:
             if legacy_path.exists() and not target_path.exists():
                 target_path.parent.mkdir(parents=True, exist_ok=True)
                 legacy_path.replace(target_path)
-                changed = True
             if target_path.exists():
-                size_bytes = target_path.stat().st_size
-                if item.get("size_bytes") != size_bytes:
-                    item["size_bytes"] = size_bytes
-                    changed = True
+                item["size_bytes"] = target_path.stat().st_size
 
             new_key = self._key(market, symbol, period, adjust)
-            if str(old_key) != new_key:
-                changed = True
             migrated[new_key] = item
 
-        self._manifest = migrated
-        if changed:
-            self._save_manifest()
-        return migrated
+        with self._conn:
+            self._conn.execute("DELETE FROM store_series")
+            for key, item in migrated.items():
+                self._upsert_row(key, item)
+        try:
+            backup = self.manifest_path.with_suffix(".json.migrated")
+            self.manifest_path.replace(backup)
+        except OSError as exc:
+            logger.debug("归档旧 manifest.json 失败（可忽略）：{}", exc)
+        logger.info("本地行情清单已迁移至 SQLite（{} 条序列）：{}", len(migrated), self.manifest_db_path)
+        return self._load_manifest_from_db()
 
     def _save_manifest(self) -> None:
-        tmp = self.manifest_path.with_suffix(".json.tmp")
-        tmp.write_text(
-            json.dumps(self._manifest, ensure_ascii=False, indent=2, sort_keys=True),
-            encoding="utf-8",
-        )
-        tmp.replace(self.manifest_path)
+        """兼容方法：将当前内存清单同步写入 SQLite。"""
+        with self._conn:
+            self._conn.execute("DELETE FROM store_series")
+            for key, item in self._manifest.items():
+                self._upsert_row(key, item)
 
     def info(self) -> list[SeriesInfo]:
         with self._lock:
@@ -234,7 +334,7 @@ class LocalDataStore:
     ) -> int:
         """删除本地数据；给 market/symbol/adjust 时只删对应范围。"""
         with self._lock:
-            removed = 0
+            removed_keys: list[str] = []
             for key in list(self._manifest):
                 item = SeriesInfo(**self._manifest[key])  # type: ignore[arg-type]
                 if market and item.market != (MarketKey(market).value if not isinstance(market, str) else market):
@@ -246,16 +346,21 @@ class LocalDataStore:
                 path = self.path_for(item.market, item.symbol, item.period, item.adjust)
                 path.unlink(missing_ok=True)
                 self._manifest.pop(key, None)
-                removed += 1
-            if removed:
-                self._save_manifest()
-            return removed
+                removed_keys.append(key)
+            if removed_keys:
+                with self._conn:
+                    self._conn.executemany(
+                        "DELETE FROM store_series WHERE series_key = ?",
+                        [(k,) for k in removed_keys],
+                    )
+            return len(removed_keys)
 
     def stats(self) -> dict[str, object]:
         items = self.info()
         return {
             "enabled": True,
             "root": str(self.root),
+            "manifest_backend": "sqlite",
             "series": len(items),
             "rows": sum(item.rows for item in items),
             "size_bytes": sum(item.size_bytes for item in items),
@@ -362,8 +467,10 @@ class LocalDataStore:
                 revision=int(previous.get("revision") or 0) + (1 if changed else 0),
                 validated_at=datetime.now().isoformat(timespec="seconds"),
             )
-            self._manifest[key] = asdict(item)
-            self._save_manifest()
+            payload = asdict(item)
+            self._manifest[key] = payload
+            with self._conn:
+                self._upsert_row(key, payload)
             return item
 
     def read(
@@ -480,4 +587,6 @@ def get_store() -> LocalDataStore:
 
 def reset_store() -> None:
     global _store
+    if _store is not None:
+        _store.close()
     _store = None

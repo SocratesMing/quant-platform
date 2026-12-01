@@ -12,10 +12,29 @@ from app.core.config import settings
 from app.core.logging import logger
 from app.db.models import SimulationAccount, SimulationLog
 from app.db.session import SessionFactory
+from app.services.market.base import use_background_pool
+from app.services.notify.service import enabled_channels
 from app.services.simulation.engine import simulation_engine
 from app.services.simulation.publisher import SimulationError
+from app.services.simulation.signal_push import signal_notifier
 
 LEGACY_PNL_SNAPSHOT_SECONDS = 300
+LEGACY_MARKET_REFRESH_SECONDS = 60
+INTERVAL_MIGRATION_VERSION = 2
+
+
+def _market_refresh_seconds(account: SimulationAccount) -> int:
+    """账号级行情拉取间隔；非法或旧配置回退到全局默认值。"""
+    try:
+        configured = int(
+            (account.execution or {}).get(
+                "poll_interval_seconds",
+                settings.simulation_market_refresh_seconds,
+            )
+        )
+    except (TypeError, ValueError):
+        configured = settings.simulation_market_refresh_seconds
+    return max(10, configured)
 
 
 def _pnl_interval_seconds(account: SimulationAccount) -> int:
@@ -53,9 +72,26 @@ class SimulationService:
             "策略仿真运行中心：已启动（轮询 {}s）",
             settings.simulation_poll_seconds,
         )
+        if settings.simulation_signal_push_enabled:
+            logger.info(
+                "仿真时段信号：早盘 {} / A股收盘 {} / 期货日盘和夜盘自动（交易日过滤：{}）",
+                settings.simulation_signal_morning_time,
+                settings.simulation_signal_close_time,
+                settings.simulation_signal_weekdays_only,
+            )
+            if not settings.notify_enabled:
+                logger.info(
+                    "仿真时段信号：推送总开关已关闭，信号将写入 {} 并在运行日志中可见",
+                    settings.simulation_signal_outbox,
+                )
+            elif not enabled_channels():
+                logger.warning(
+                    "仿真时段信号：未启用任何推送渠道，信号将写入 {}",
+                    settings.simulation_signal_outbox,
+                )
 
     async def normalize_pnl_intervals(self) -> int:
-        """把旧版默认的 5 分钟损益快照迁移到当前 30 分钟默认值。"""
+        """把旧版 60 秒轮询 / 5 分钟快照迁移到当前 30 分钟默认值。"""
         changed = 0
         async with SessionFactory() as session:
             accounts = list(
@@ -71,26 +107,47 @@ class SimulationService:
             )
             for account in accounts:
                 execution = dict(account.execution or {})
-                if execution.get("pnl_interval_version") == 2:
-                    continue
-                execution["pnl_interval_version"] = 2
+                updated = False
+                if execution.get("pnl_interval_version") != INTERVAL_MIGRATION_VERSION:
+                    execution["pnl_interval_version"] = INTERVAL_MIGRATION_VERSION
+                    if (
+                        execution.get("snapshot_interval_seconds")
+                        == LEGACY_PNL_SNAPSHOT_SECONDS
+                        and settings.simulation_pnl_refresh_seconds
+                        != LEGACY_PNL_SNAPSHOT_SECONDS
+                    ):
+                        execution["snapshot_interval_seconds"] = (
+                            settings.simulation_pnl_refresh_seconds
+                        )
+                    updated = True
                 if (
-                    execution.get("snapshot_interval_seconds")
-                    == LEGACY_PNL_SNAPSHOT_SECONDS
-                    and settings.simulation_pnl_refresh_seconds
-                    != LEGACY_PNL_SNAPSHOT_SECONDS
+                    execution.get("market_refresh_interval_version")
+                    != INTERVAL_MIGRATION_VERSION
                 ):
-                    execution["snapshot_interval_seconds"] = (
-                        settings.simulation_pnl_refresh_seconds
+                    execution["market_refresh_interval_version"] = (
+                        INTERVAL_MIGRATION_VERSION
                     )
+                    if (
+                        execution.get("poll_interval_seconds")
+                        == LEGACY_MARKET_REFRESH_SECONDS
+                        and settings.simulation_market_refresh_seconds
+                        != LEGACY_MARKET_REFRESH_SECONDS
+                    ):
+                        execution["poll_interval_seconds"] = (
+                            settings.simulation_market_refresh_seconds
+                        )
+                    updated = True
+                if not updated:
+                    continue
                 account.execution = execution
                 changed += 1
             if changed:
                 await session.commit()
         if changed:
             logger.info(
-                "策略仿真：已迁移 {} 个账户的损益刷新间隔到 {} 秒",
+                "策略仿真：已迁移 {} 个账户的执行间隔（行情 {} 秒 / 快照 {} 秒）",
                 changed,
+                settings.simulation_market_refresh_seconds,
                 settings.simulation_pnl_refresh_seconds,
             )
         return changed
@@ -181,13 +238,18 @@ class SimulationService:
                 if not bool((execution or {}).get("external_scheduler"))
             ]
         completed = 0
-        for account_id in ids:
+        with use_background_pool():
+            for account_id in ids:
+                try:
+                    await self.run_account(account_id)
+                    completed += 1
+                except Exception as exc:  # noqa: BLE001 - 单个账户失败不阻塞其它账户
+                    logger.warning("仿真账户 {} 执行失败：{}", account_id, exc)
+            await self.refresh_pnl_due()
             try:
-                await self.run_account(account_id)
-                completed += 1
-            except Exception as exc:  # noqa: BLE001 - 单个账户失败不阻塞其它账户
-                logger.warning("仿真账户 {} 执行失败：{}", account_id, exc)
-        await self.refresh_pnl_due()
+                await signal_notifier.push_due()
+            except Exception as exc:  # noqa: BLE001 - 信号推送失败不影响仿真运行
+                logger.warning("仿真时段信号推送异常：{}", exc)
         return completed
 
     async def refresh_pnl_due(self) -> int:
@@ -247,17 +309,36 @@ class SimulationService:
             now = datetime.now()
             if not force and account.next_run_at and account.next_run_at > now:
                 return
-            execution_seconds = int((account.execution or {}).get("poll_interval_seconds", 60))
+            execution_seconds = _market_refresh_seconds(account)
             try:
+                # 每轮先强制拉取最新行情：清掉 TTL 缓存后再探测 / 求值。
+                await simulation_engine.refresh_market_data(account)
                 probe_time = await simulation_engine.probe_time(account)
                 if (
                     not force
                     and probe_time
                     and probe_time == account.last_market_time
                 ):
+                    # 没有新 K 线时仍记录本轮盯市，供实时损益曲线使用。
+                    await simulation_engine.mark_if_due(
+                        session,
+                        account,
+                        interval_seconds=_pnl_interval_seconds(account),
+                        force=True,
+                    )
                     account.last_run_at = now
                     account.next_run_at = now + timedelta(
                         seconds=max(10, execution_seconds)
+                    )
+                    session.add(
+                        SimulationLog(
+                            simulation_id=account.id,
+                            level="info",
+                            message=(
+                                "定时拉取行情：无新信号，"
+                                f"已更新损益快照（权益 {account.equity:.2f}）"
+                            ),
+                        )
                     )
                     await session.commit()
                     return

@@ -89,9 +89,10 @@ def _request_window(
     if start:
         start_dt = _parse_day(start)
     else:
-        # Fuyao 单次历史查询上限为 10 年。按请求根数预留非交易日，
-        # 最多回看 10 年，最终仍由 SDK 返回的实际序列截取尾部 limit 根。
-        span_days = min(MAX_HISTORY_DAYS - 1, max(730, math.ceil(limit * 2.15)))
+        # Fuyao 单次历史查询上限为 10 年。按请求根数预留非交易日与节假日，
+        # 小窗口请求（例如 quote 仅需最近 2 根日线）不再拉满 2 年，避免拖慢实时快照。
+        floor_days = 25 if limit <= 10 else (90 if limit <= 60 else 730)
+        span_days = min(MAX_HISTORY_DAYS - 1, max(floor_days, math.ceil(limit * 2.15)))
         start_dt = end_dt - timedelta(days=span_days)
     if end_dt < start_dt:
         raise MarketDataMiss("Fuyao 查询结束时间早于开始时间")
@@ -238,6 +239,19 @@ class FuyaoAdapter(MarketAdapter):
         )
 
     async def quote(self, symbol: str) -> QuoteSnapshot:
+        # Fuyao 公开 SDK 只提供日线历史，不含盘中实时价与五档盘口；
+        # 在「智能自动路由」且允许降级到内置实时通道（腾讯/新浪 ~100ms）时直接让路，
+        # 避免每次打开个股都等数秒去拉历史日线。显式选择 Fuyao 主源时仍正常兜底。
+        override = str(getattr(settings, "market_source_a_share", "inherit") or "inherit")
+        selected = override if override != "inherit" else str(getattr(settings, "market_data_source", "auto") or "auto")
+        if (
+            self._sdk is None
+            and selected == "auto"
+            and bool(getattr(settings, "market_data_fallback", True))
+            and bool(getattr(settings, "akshare_enabled", True))
+        ):
+            raise MarketDataMiss("Fuyao 仅提供日线历史，自动路由下实时快照交由高速实时通道")
+
         response = await self.kline(symbol, Period.D1, limit=2, adjust="qfq")
         last = response.bars[-1]
         prev = response.bars[-2] if len(response.bars) > 1 else last

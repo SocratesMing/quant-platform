@@ -11,7 +11,7 @@ from app.schemas.market import MarketKey, Period
 from app.services.market.base import MarketAdapter
 from app.services.market.catalog import MARKET_INFO
 from app.services.market.local_source import is_simulated_source
-from app.services.market.registry import get_remote_adapter
+from app.services.market.service import market_service
 from app.services.market.store import SeriesInfo, default_adjust, get_store, normalize_adjust
 
 EARLIEST_HISTORY_START = "1990-01-01"
@@ -107,15 +107,25 @@ async def ingest_series(
             # daily history back to the 1990s; adapters still return only what exists.
             request_bars = max(request_bars, MAX_HISTORY_BARS)
 
-        source_adapter = adapter or get_remote_adapter(key)
-        response = await source_adapter.kline(
-            symbol,
-            period_key,
-            request_bars,
-            request_start,
-            end,
-            adjust_key,
-        )
+        if adapter is not None:
+            response = await adapter.kline(
+                symbol,
+                period_key,
+                request_bars,
+                request_start,
+                end,
+                adjust_key,
+            )
+        else:
+            response = await market_service.remote_kline(
+                key,
+                symbol,
+                period_key,
+                limit=request_bars,
+                start=request_start,
+                end=end,
+                adjust=adjust_key,
+            )
         if not response.bars:
             result.error = "上游返回空数据"
             return result
@@ -168,9 +178,8 @@ async def ingest_many(
     incremental: bool = False,
     full_refresh_days: int = 0,
 ) -> list[IngestResult]:
-    """并发入库一组品种（默认 4 并发，避免触发上游限流）。"""
+    """并发入库一组品种（默认 4 并发，统一经由 market_service 路由取数）。"""
     key = MarketKey(market)
-    adapter = get_remote_adapter(key)
     semaphore = asyncio.Semaphore(max(1, concurrency))
 
     async def one(symbol: str) -> IngestResult:
@@ -183,7 +192,6 @@ async def ingest_many(
                 start=start,
                 end=end,
                 adjust=adjust,
-                adapter=adapter,
                 incremental=incremental,
                 full_refresh_days=full_refresh_days,
             )

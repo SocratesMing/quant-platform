@@ -12,10 +12,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import settings
 from app.core.logging import logger
 from app.db.models import SignalNotificationState
+from app.schemas.market import MarketKey
 from app.schemas.notify import (
     NotificationChannelResult,
     SignalNotificationResponse,
 )
+from app.services.market.symbols import symbol_cache
 from app.services.notify.channels import (
     CHANNEL_LABELS,
     CHANNELS,
@@ -107,6 +109,10 @@ async def dispatch_signal(
     signal_time_text = (
         signal_time.isoformat(timespec="seconds") if isinstance(signal_time, datetime) else str(signal_time)
     )
+    try:
+        instrument_name = symbol_cache.name_map(MarketKey(market), [symbol]).get(symbol, "")
+    except ValueError:
+        instrument_name = ""
     text = format_signal_text(
         strategy_name=strategy_name,
         market=market,
@@ -115,6 +121,7 @@ async def dispatch_signal(
         target_position=target_position,
         price=price,
         signal_time=signal_time_text,
+        instrument_name=instrument_name,
     )
 
     async def send_one(channel: str) -> tuple[str, bool, str | None]:

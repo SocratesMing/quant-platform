@@ -82,7 +82,7 @@ watch(
   { immediate: true },
 )
 
-const asideWidth = computed(() => (asideCollapsed.value ? '60px' : '232px'))
+const asideWidth = computed(() => (asideCollapsed.value ? '56px' : '204px'))
 const retrySeconds = Math.round(PROBE_INTERVAL_MS / 1000)
 
 function navigate(path: string) {
@@ -161,7 +161,6 @@ onBeforeUnmount(() => {
         :active-path="activeMenu"
         :collapsed="asideCollapsed"
         :expanded="groupExpanded"
-        :version="app.systemInfo?.version ?? '0.1.0'"
         @navigate="navigate"
         @toggle-group="toggleGroup"
       />
@@ -201,14 +200,28 @@ onBeforeUnmount(() => {
         </button>
 
         <div class="header-right">
-          <span v-if="app.offline" class="connection-state warning data-mode-tag">
+          <button
+            v-if="app.offline"
+            type="button"
+            class="connection-state warning data-mode-tag"
+            title="后端离线，点击前往设置页查看数据源配置"
+            @click="navigate('/settings')"
+          >
             <span class="status-dot warning" />
-            离线演示 · {{ retrySeconds }} 秒后重连
-          </span>
-          <span v-else class="connection-state data-mode-tag">
+            <span>离线演示 · {{ retrySeconds }}s</span>
+          </button>
+          <button
+            v-else
+            type="button"
+            class="connection-state data-mode-tag"
+            title="点击配置行情数据源与路由策略"
+            @click="navigate('/settings')"
+          >
             <span class="status-dot success" />
-            数据模式 {{ app.dataMode }}
-          </span>
+            <span class="mode-badge mono">{{ app.dataMode.toUpperCase() }}</span>
+            <span class="source-sep">·</span>
+            <span class="source-name">{{ app.primaryDataSourceLabel }}</span>
+          </button>
           <el-dropdown trigger="click" @command="(mode: string) => theme.setMode(mode as ThemeMode)">
             <el-button link class="theme-trigger" :aria-label="`主题：${theme.label}`">
               <el-icon><component :is="theme.isDark ? 'Moon' : 'Sunny'" /></el-icon>
@@ -232,7 +245,12 @@ onBeforeUnmount(() => {
         </div>
       </el-header>
 
-      <el-main id="main-content" class="main" tabindex="-1">
+      <el-main
+        id="main-content"
+        class="main"
+        :class="{ 'is-ide': route.name === 'strategy-panel' }"
+        tabindex="-1"
+      >
         <router-view v-slot="{ Component }">
           <transition name="page" mode="out-in">
             <component :is="Component" :key="viewKey" />
@@ -254,7 +272,6 @@ onBeforeUnmount(() => {
       :active-path="activeMenu"
       :collapsed="false"
       :expanded="groupExpanded"
-      :version="app.systemInfo?.version ?? '0.1.0'"
       @navigate="navigate"
       @toggle-group="toggleGroup"
     />
@@ -299,14 +316,15 @@ onBeforeUnmount(() => {
 
 .header {
   display: flex;
-  height: 56px;
-  flex: 0 0 56px;
+  height: 52px;
+  flex: 0 0 52px;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
   padding: 0 18px;
   border-bottom: 1px solid var(--qp-border);
   background: var(--qp-header);
+  backdrop-filter: blur(12px);
 }
 
 .header-left,
@@ -384,12 +402,40 @@ onBeforeUnmount(() => {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 7px;
+  height: 30px;
+  padding: 0 9px;
   border: 1px solid var(--qp-border);
   border-radius: var(--qp-radius-sm);
-  color: var(--qp-muted);
+  background: var(--qp-panel);
+  color: var(--qp-text-2);
+  font: inherit;
   font-size: var(--qp-font-caption);
   white-space: nowrap;
+  cursor: pointer;
+  transition:
+    border-color var(--qp-duration-fast) var(--qp-ease-out),
+    background-color var(--qp-duration-fast) var(--qp-ease-out);
+}
+
+.connection-state:hover {
+  border-color: var(--qp-accent-border);
+  background: var(--qp-panel-2);
+}
+
+.mode-badge {
+  color: var(--qp-accent-text);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.source-sep {
+  color: var(--qp-muted-2);
+}
+
+.source-name {
+  color: var(--qp-text-2);
+  font-weight: 500;
 }
 
 .connection-state.warning {
@@ -426,6 +472,12 @@ onBeforeUnmount(() => {
   padding: 16px 20px 24px;
   overflow: auto;
   scrollbar-gutter: stable;
+}
+
+.main.is-ide {
+  padding: 0;
+  overflow: hidden;
+  scrollbar-gutter: auto;
 }
 
 .refresh-text {

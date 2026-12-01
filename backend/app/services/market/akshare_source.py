@@ -36,6 +36,16 @@ from app.schemas.market import (
     QuoteSnapshot,
     SymbolInfo,
 )
+from app.services.market.a_share_realtime import (
+    _FAST_SNAP_CACHE as _FAST_SNAP_CACHE,
+)
+from app.services.market.a_share_realtime import (
+    fetch_a_share_fast_snapshot,
+    parse_sina_hq_line,
+    parse_tencent_qt_line,
+    request_a_share_fast_http,
+    sina_a_code,
+)
 from app.services.market.base import (
     MarketAdapter,
     MarketDataError,
@@ -149,17 +159,7 @@ def _adjust_value(adjust: str) -> str:
     return {"none": "", "qfq": "qfq", "hfq": "hfq"}.get(adjust or "none", "")
 
 
-def _sina_a_code(symbol: str) -> str:
-    """600519 -> sh600519 / 000001 -> sz000001 / 430047 -> bj430047。"""
-    code = symbol.strip().lower()
-    if code[:2] in {"sh", "sz", "bj"}:
-        return code
-    digits = "".join(ch for ch in code if ch.isdigit()) or code
-    if digits.startswith(("6", "9")):
-        return f"sh{digits}"
-    if digits.startswith(("4", "8")):
-        return f"bj{digits}"
-    return f"sz{digits}"
+_sina_a_code = sina_a_code
 
 
 def _boc_symbols(pair: str) -> tuple[str, ...]:
@@ -878,6 +878,18 @@ class AkshareAdapter(MarketAdapter):
         return bars
 
     # ------------------------------------------------------------------ 快照
+    _parse_sina_hq_line = staticmethod(parse_sina_hq_line)
+    _parse_tencent_qt_line = staticmethod(parse_tencent_qt_line)
+
+    async def _request_a_share_fast_http(self, symbol: str, code: str) -> dict[str, Any] | None:
+        return await request_a_share_fast_http(symbol, code)
+
+    async def _fetch_a_share_fast_snapshot(self, symbol: str) -> dict[str, Any] | None:
+        """A 股单标的高速异步快照（委托给独立模块 a_share_realtime）。"""
+        if self.market is not MarketKey.A_SHARE:
+            return None
+        return await fetch_a_share_fast_snapshot(symbol, requester=self._request_a_share_fast_http)
+
     def _cached_spot_frame(self) -> tuple[pd.DataFrame, str] | None:
         """只读缓存：单品种报价不主动拉全市场快照（那是 search/snapshot 才需要的重操作）。"""
         cached = _AK_CACHE.get(f"spot:{self.market.value}")
@@ -886,6 +898,32 @@ class AkshareAdapter(MarketAdapter):
         return None
 
     async def quote(self, symbol: str) -> QuoteSnapshot:
+        if self.market is MarketKey.A_SHARE:
+            fast = await self._fetch_a_share_fast_snapshot(symbol)
+            if fast is not None:
+                return QuoteSnapshot(
+                    market=self.market,
+                    symbol=symbol,
+                    name=str(fast["name"]),
+                    price=float(fast["price"]),
+                    prev_close=float(fast["prev_close"]),
+                    open=float(fast["open"]),
+                    high=float(fast["high"]),
+                    low=float(fast["low"]),
+                    change=float(fast["change"]),
+                    change_pct=float(fast["change_pct"]),
+                    volume=float(fast["volume"]),
+                    amount=float(fast["amount"]),
+                    bid=float(fast["bid"]),
+                    ask=float(fast["ask"]),
+                    amplitude=float(fast["amplitude"]),
+                    turnover_rate=float(fast["turnover_rate"]),
+                    currency=self.info.currency,
+                    timestamp=datetime.now().isoformat(timespec="seconds"),
+                    data_as_of=str(fast["data_as_of"]),
+                    source=f"{self.name}:{fast['source']}",
+                )
+
         try:
             cached = self._cached_spot_frame()
             frame, source = cached if cached else (None, "")
@@ -954,6 +992,37 @@ class AkshareAdapter(MarketAdapter):
 
     # ------------------------------------------------------------------ 盘口
     async def orderbook(self, symbol: str, depth: int = 5) -> OrderBookResponse:
+        if self.market is MarketKey.A_SHARE:
+            fast = await self._fetch_a_share_fast_snapshot(symbol)
+            if fast is not None:
+                bids = list(fast["bids"])[:depth]
+                asks = list(fast["asks"])[:depth]
+                source = f"{fast['source']}:native"
+                if not bids or not asks:
+                    snapshot = QuoteSnapshot(
+                        market=self.market,
+                        symbol=symbol,
+                        name=str(fast["name"]),
+                        price=float(fast["price"]),
+                        data_as_of=str(fast["data_as_of"]),
+                    )
+                    bids, asks = self._synthetic_ladder(snapshot, depth)
+                    source = f"{fast['source']}:derived"
+                bid_volume = sum(item.volume for item in bids)
+                ask_volume = sum(item.volume for item in asks)
+                return OrderBookResponse(
+                    market=self.market,
+                    symbol=symbol,
+                    bids=bids,
+                    asks=asks,
+                    bids_volume=bid_volume,
+                    asks_volume=ask_volume,
+                    spread=round(asks[0].price - bids[0].price, 6) if bids and asks else 0.0,
+                    timestamp=datetime.now().isoformat(timespec="seconds"),
+                    data_as_of=str(fast["data_as_of"]),
+                    source=f"{self.name}:{source}",
+                )
+
         quote = await self.quote(symbol)
         bids, asks = await self._native_orderbook(symbol, depth)
         source = "native"

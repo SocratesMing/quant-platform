@@ -12,6 +12,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { ashareApi, marketApi } from '@/api'
+import { useAsyncResource } from '@/composables/useAsyncResource'
 import { useWatchlistStore } from '@/stores/watchlist'
 import { useRealtimeStore } from '@/stores/realtime'
 import DetailHeader from '@/components/DetailHeader.vue'
@@ -33,6 +34,8 @@ import type {
   Period,
   QuoteSnapshot,
 } from '@/types'
+
+const SNAPSHOT_MAX_AGE_MS = 12 * 60 * 60 * 1000
 
 const route = useRoute()
 const router = useRouter()
@@ -76,13 +79,29 @@ const initialChartPreference = readWorkspace<ChartPreference | null>(
 const period = ref<Period>(initialChartPreference?.period ?? '1d')
 const adjust = ref(initialChartPreference?.adjust ?? 'qfq')
 const detailRailWidth = ref(readPanelWidth('layout.detailRail', 360, 280, 480))
-const kline = ref<KlineResponse | null>(null)
-const quote = ref<QuoteSnapshot | null>(null)
-const orderbook = ref<OrderBookResponse | null>(null)
-const stock = ref<AshareStockDetail | null>(null)
-const loading = ref(false)
-const stockLoading = ref(false)
-const error = ref('')
+const klineRes = useAsyncResource<KlineResponse>({
+  resetOnMiss: true,
+  fallbackError: 'K 线加载失败',
+})
+const quoteRes = useAsyncResource<QuoteSnapshot>({
+  persistMaxAgeMs: SNAPSHOT_MAX_AGE_MS,
+  resetOnMiss: true,
+  fallbackError: '实时快照加载失败',
+})
+const orderbookRes = useAsyncResource<OrderBookResponse>({
+  persistMaxAgeMs: SNAPSHOT_MAX_AGE_MS,
+  resetOnMiss: true,
+  fallbackError: '盘口加载失败',
+})
+const stockRes = useAsyncResource<AshareStockDetail>({
+  resetOnMiss: true,
+  fallbackError: '基本面加载失败',
+})
+
+const kline = klineRes.data
+const quote = quoteRes.data
+const orderbook = orderbookRes.data
+const stock = stockRes.data
 const detailTab = ref<'fund-flow' | 'financial' | 'profile'>('fund-flow')
 
 const bars = computed(() => kline.value?.bars ?? [])
@@ -114,6 +133,19 @@ const liveQuote = computed(() => realtime.quoteFor(market.value, symbol.value) ?
 const liveOrderbook = computed(
   () => realtime.bookFor(market.value, symbol.value) ?? orderbook.value,
 )
+const klineLoading = klineRes.loading
+const quoteLoading = computed(() => quoteRes.loading.value && !liveQuote.value)
+const orderbookLoading = computed(() => orderbookRes.loading.value && !liveOrderbook.value)
+const stockLoading = stockRes.loading
+const loading = computed(() => klineLoading.value || quoteLoading.value || orderbookLoading.value)
+const error = computed(() => {
+  const failures = [
+    klineRes.error.value ? 'K 线' : '',
+    quoteRes.error.value ? '实时快照' : '',
+    orderbookRes.error.value ? '盘口' : '',
+  ].filter(Boolean)
+  return failures.length ? `${failures.join('、')}本次未获取到，其余区块仍可查看` : ''
+})
 const title = computed(
   () => stock.value?.name || liveQuote.value?.name || kline.value?.name || queryName.value || symbol.value,
 )
@@ -124,63 +156,79 @@ const issues = computed(() => blockIssues(stock.value?.errors))
 let unsubscribeDataEvents: (() => void) | null = null
 let unsubscribeRealtime: (() => void) | null = null
 let unsubscribeRealtimeBook: (() => void) | null = null
-let marketRequestId = 0
-let stockRequestId = 0
+let suppressChartWatch = false
 let chartStorageWarningShown = false
 
-async function load() {
-  if (!symbol.value) return
-  const requestId = ++marketRequestId
-  loading.value = true
-  error.value = ''
-  try {
-    const [klineResult, quoteResult, bookResult] = await Promise.allSettled([
-      marketApi.kline({
-        market: market.value,
-        symbol: symbol.value,
-        period: period.value,
-        limit: 500,
-        adjust: adjust.value,
-      }),
-      marketApi.quote(market.value, symbol.value),
-      marketApi.orderbook(market.value, symbol.value, 5),
-    ])
-    if (requestId !== marketRequestId) return
-    if (klineResult.status === 'fulfilled') kline.value = klineResult.value
-    if (quoteResult.status === 'fulfilled') quote.value = quoteResult.value
-    if (bookResult.status === 'fulfilled') orderbook.value = bookResult.value
-    const failures = [
-      klineResult.status === 'rejected' ? 'K 线' : '',
-      quoteResult.status === 'rejected' ? '实时快照' : '',
-      bookResult.status === 'rejected' ? '盘口' : '',
-    ].filter(Boolean)
-    error.value = failures.length ? `${failures.join('、')}本次未获取到，其余区块仍可查看` : ''
-  } catch (err) {
-    if (requestId === marketRequestId) {
-      error.value = (err as { message?: string }).message ?? '详情数据加载失败'
-    }
-  } finally {
-    if (requestId === marketRequestId) loading.value = false
+function klineCacheKey() {
+  return `detail.kline.${market.value}:${symbol.value}:${period.value}:${adjust.value}`
+}
+
+function symbolCacheKey() {
+  return `${market.value}:${symbol.value}`
+}
+
+function hydrateFromCache() {
+  const symKey = symbolCacheKey()
+  klineRes.hydrate(klineCacheKey())
+  quoteRes.hydrate(`detail.quote.${symKey}`)
+  orderbookRes.hydrate(`detail.book.${symKey}`)
+  if (isAshareStock.value) {
+    stockRes.hydrate(`detail.stock.${symbol.value}`)
+  } else {
+    stockRes.invalidate()
+    stock.value = null
+    stockRes.loading.value = false
+    stockRes.error.value = ''
   }
+}
+
+/** 三个行情区块彻底解耦：K 线、实时快照、五档盘口谁先回来谁先渲染，互不拖慢。 */
+async function loadKline() {
+  if (!symbol.value) return
+  await klineRes.execute(klineCacheKey(), () =>
+    marketApi.kline({
+      market: market.value,
+      symbol: symbol.value,
+      period: period.value,
+      limit: 500,
+      adjust: adjust.value,
+    }),
+  )
+}
+
+async function loadQuote() {
+  if (!symbol.value) return
+  await quoteRes.execute(`detail.quote.${symbolCacheKey()}`, () =>
+    marketApi.quote(market.value, symbol.value),
+  )
+}
+
+async function loadOrderbook() {
+  if (!symbol.value) return
+  await orderbookRes.execute(`detail.book.${symbolCacheKey()}`, () =>
+    marketApi.orderbook(market.value, symbol.value, 5),
+  )
+}
+
+function load() {
+  if (!symbol.value) return
+  void loadKline()
+  void loadQuote()
+  void loadOrderbook()
 }
 
 /** 基本面数据单独取数：慢的是它（首次几秒），不该拖住 K 线与五档的渲染。 */
 async function loadStock() {
-  const requestId = ++stockRequestId
   if (!isAshareStock.value) {
+    stockRes.invalidate()
     stock.value = null
-    stockLoading.value = false
+    stockRes.loading.value = false
     return
   }
-  stockLoading.value = true
-  try {
-    const detail = await ashareApi.stockDetail(symbol.value)
-    if (requestId === stockRequestId) stock.value = detail
-  } catch {
-    if (requestId === stockRequestId) stock.value = null
-  } finally {
-    if (requestId === stockRequestId) stockLoading.value = false
-  }
+  const currentSymbol = symbol.value
+  await stockRes.execute(`detail.stock.${currentSymbol}`, () =>
+    ashareApi.stockDetail(currentSymbol),
+  )
 }
 
 async function addToWatchlist() {
@@ -238,21 +286,27 @@ function saveChartPreference(): void {
 }
 
 watch([symbol, market], () => {
+  suppressChartWatch = true
   applyChartPreference()
-  void load()
+  suppressChartWatch = false
+  hydrateFromCache()
+  load()
   void loadStock()
   syncRealtimeSubscription()
 })
 watch(period, () => {
+  if (suppressChartWatch) return
   saveChartPreference()
-  void load()
+  void loadKline()
 })
 watch(adjust, () => {
+  if (suppressChartWatch) return
   saveChartPreference()
-  void load()
+  void loadKline()
 })
 onMounted(() => {
-  void load()
+  hydrateFromCache()
+  load()
   void loadStock()
   syncRealtimeSubscription()
   unsubscribeDataEvents = onDatasetChange((event) => {
@@ -264,13 +318,11 @@ onMounted(() => {
         adjust: adjust.value,
       })
     ) {
-      void load()
+      void loadKline()
     }
   })
 })
 onUnmounted(() => {
-  marketRequestId += 1
-  stockRequestId += 1
   unsubscribeDataEvents?.()
   unsubscribeRealtime?.()
   unsubscribeRealtimeBook?.()
@@ -299,7 +351,7 @@ onUnmounted(() => {
 
     <el-alert v-if="error" type="error" :closable="false" show-icon :title="error" />
 
-    <QuoteHeader :quote="liveQuote" />
+    <QuoteHeader :quote="liveQuote" :loading="quoteLoading && !liveQuote" />
 
     <div class="grid" :style="detailGridStyle">
       <el-card id="chart-workspace" shadow="never">
@@ -330,7 +382,7 @@ onUnmounted(() => {
           :bars="bars"
           :name="title"
           height="520px"
-          :loading="loading"
+          :loading="klineLoading && !bars.length"
           :period="period"
           :adjust="adjust"
           show-period-control

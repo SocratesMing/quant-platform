@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import asyncio
+from datetime import date
+
 import pandas as pd
 import pytest
 
@@ -59,6 +62,56 @@ def test_normalize_index_bars_accepts_tencent_timestamps() -> None:
     assert bars[0]["close"] == 2.0
     assert bars[0]["amount"] == 100
     assert bars[0]["time"].startswith("20")
+
+
+def test_index_bars_falls_back_when_sina_daily_is_stale(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    stale = pd.DataFrame(
+        {
+            "date": ["2026-11-23", "2026-11-24"],
+            "open": [3500.0, 3560.0],
+            "high": [3550.0, 3580.0],
+            "low": [3450.0, 3520.0],
+            "close": [3540.0, 3548.0],
+            "volume": [100.0, 110.0],
+        }
+    )
+    fresh = pd.DataFrame(
+        {
+            "date": ["2026-11-24", "2026-11-25"],
+            "open": [3560.0, 3522.0],
+            "high": [3580.0, 3526.0],
+            "low": [3520.0, 3468.0],
+            "close": [3548.0, 3476.0],
+            "amount": [100.0, 120.0],
+        }
+    )
+    calls: list[tuple[str, dict]] = []
+
+    async def fake_run(fn, *_args, **kwargs):  # noqa: ANN001, ANN202
+        calls.append((fn.__name__, kwargs))
+        return stale if fn.__name__ == "stock_zh_index_daily" else fresh
+
+    monkeypatch.setattr(ashare, "run_blocking", fake_run)
+    monkeypatch.setattr(
+        ashare,
+        "_required_index_bar_date",
+        lambda now=None: date(2026, 11, 25),
+    )
+
+    bars, source = asyncio.run(ashare._index_bars("sh000001", 10))
+
+    assert [item[0] for item in calls] == [
+        "stock_zh_index_daily",
+        "stock_zh_index_daily_tx",
+    ]
+    tx_kwargs = calls[-1][1]
+    assert len(tx_kwargs["start_date"]) == 8
+    assert len(tx_kwargs["end_date"]) == 8
+    assert source == "akshare:tx:stock_zh_index_daily"
+    assert bars[-1]["time"] == "2026-11-25T00:00"
+    assert bars[-1]["close"] == 3476.0
 
 
 def test_normalize_sector_members_sorted_by_change() -> None:

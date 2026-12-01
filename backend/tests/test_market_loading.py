@@ -175,6 +175,15 @@ def test_persist_roundtrip_skips_unavailable(monkeypatch, tmp_path) -> None:
     monkeypatch.setattr(persist, "_enabled", lambda: True)
 
     persist.save_overview({"as_of": "2026-09-19T15:00:00", "limit_up": {"count": 1, "items": []}})
+    assert not (tmp_path / persist.OVERVIEW_FILE).exists()
+
+    persist.save_overview(
+        {
+            "as_of": "2026-09-19T15:00:00",
+            "indices": [{"code": "000001"}],
+            "limit_up": {"count": 1, "items": []},
+        }
+    )
     assert (tmp_path / persist.OVERVIEW_FILE).exists()
     assert persist.load_overview()["as_of"] == "2026-09-19T15:00:00"
 
@@ -208,7 +217,7 @@ def test_seeded_overview_returns_immediately_then_refreshes(monkeypatch, tmp_pat
     persist.save_overview(
         {
             "as_of": "2026-09-19T15:00:00",
-            "indices": [],
+            "indices": [{"code": "000001"}],
             "limit_up": {"count": 7, "items": []},
             "limit_down": {"count": 0, "items": []},
             "sectors": {},
@@ -286,3 +295,117 @@ def test_sentiment_cache_shared_across_limits(monkeypatch) -> None:
     assert len(second["top_gainers"]) == 3
     assert second["top_gainers"] == first["top_gainers"][:3]
     assert len(second["top_losers"]) == 3
+
+
+# ------------------------------------------------------------------ A 股高速快照与盘口
+def test_parse_tencent_and_sina_fast_quote_with_orderbook() -> None:
+    from app.services.market.akshare_source import AkshareAdapter
+
+    tencent_fields = ["0"] * 45
+    tencent_fields[1] = "平安银行"
+    tencent_fields[3] = "11.52"
+    tencent_fields[4] = "11.40"
+    tencent_fields[5] = "11.45"
+    tencent_fields[6] = "12345"  # 手 -> 1234500 股
+    tencent_fields[9], tencent_fields[10] = "11.51", "210"
+    tencent_fields[11], tencent_fields[12] = "11.50", "320"
+    tencent_fields[19], tencent_fields[20] = "11.52", "180"
+    tencent_fields[21], tencent_fields[22] = "11.53", "260"
+    tencent_fields[30] = "20261126150000"
+    tencent_fields[33] = "11.60"
+    tencent_fields[34] = "11.38"
+    tencent_fields[37] = "14200"  # 万元 -> 1.42e8 元
+    tencent_fields[38] = "0.64"
+    tencent_fields[43] = "1.93"
+    parsed_tx = AkshareAdapter._parse_tencent_qt_line(
+        "000001", f'v_sz000001="{"~".join(tencent_fields)}";'
+    )
+    assert parsed_tx is not None
+    assert parsed_tx["name"] == "平安银行"
+    assert parsed_tx["price"] == 11.52
+    assert parsed_tx["volume"] == 1_234_500.0
+    assert parsed_tx["amount"] == 142_000_000.0
+    assert parsed_tx["turnover_rate"] == 0.64
+    assert parsed_tx["amplitude"] == 1.93
+    assert parsed_tx["data_as_of"] == "2026-11-26T15:00:00"
+    assert [(lvl.price, lvl.volume) for lvl in parsed_tx["bids"]] == [
+        (11.51, 21_000.0),
+        (11.50, 32_000.0),
+    ]
+    assert [(lvl.price, lvl.volume) for lvl in parsed_tx["asks"]] == [
+        (11.52, 18_000.0),
+        (11.53, 26_000.0),
+    ]
+
+    sina_fields = ["0"] * 33
+    sina_fields[0] = "平安银行"
+    sina_fields[1] = "11.45"
+    sina_fields[2] = "11.40"
+    sina_fields[3] = "11.52"
+    sina_fields[4] = "11.60"
+    sina_fields[5] = "11.38"
+    sina_fields[8] = "1234500"
+    sina_fields[9] = "142000000"
+    sina_fields[10], sina_fields[11] = "21000", "11.51"
+    sina_fields[20], sina_fields[21] = "18000", "11.52"
+    sina_fields[30] = "2026-11-26"
+    sina_fields[31] = "15:00:00"
+    parsed_sina = AkshareAdapter._parse_sina_hq_line(
+        "000001", f'var hq_str_sz000001="{",".join(sina_fields)}";'
+    )
+    assert parsed_sina is not None
+    assert parsed_sina["name"] == "平安银行"
+    assert parsed_sina["price"] == 11.52
+    assert parsed_sina["bid"] == 11.51
+    assert parsed_sina["ask"] == 11.52
+    assert parsed_sina["data_as_of"] == "2026-11-26T15:00:00"
+
+
+def test_akshare_a_share_quote_and_orderbook_share_fast_snapshot(monkeypatch) -> None:
+    from app.services.market import akshare_source
+    from app.services.market.catalog import MARKET_INFO
+
+    akshare_source._FAST_SNAP_CACHE.clear()
+    adapter = akshare_source.AkshareAdapter(MarketKey.A_SHARE, MARKET_INFO[MarketKey.A_SHARE])
+    calls: list[str] = []
+
+    async def fake_fast(symbol: str, code: str):
+        calls.append(code)
+        return akshare_source.AkshareAdapter._parse_sina_hq_line(
+            symbol,
+            'var hq_str_sz000001="平安银行,11.45,11.40,11.52,11.60,11.38,11.51,11.52,'
+            '1234500,142000000,21000,11.51,32000,11.50,0,0,0,0,0,0,'
+            '18000,11.52,26000,11.53,0,0,0,0,0,0,2026-11-26,15:00:00,00";',
+        )
+
+    monkeypatch.setattr(adapter, "_request_a_share_fast_http", fake_fast)
+
+    async def run():
+        q, book = await asyncio.gather(adapter.quote("000001"), adapter.orderbook("000001", 5))
+        return q, book
+
+    quote, book = asyncio.run(run())
+    assert calls == ["sz000001"]  # 并发 quote + orderbook 只发一次 HTTP 请求
+    assert quote.price == 11.52
+    assert quote.bid == 11.51
+    assert book.source == "akshare:sina:hq:native"
+    assert len(book.bids) == 2 and len(book.asks) == 2
+    assert book.spread == 0.01
+
+
+def test_with_retry_skips_timeout_errors() -> None:
+    attempts = 0
+
+    async def always_timeout() -> None:
+        nonlocal attempts
+        attempts += 1
+        raise RuntimeError("stock_profile_cninfo 超时（>20.0s）")
+
+    async def run() -> None:
+        try:
+            await ashare._with_retry(always_timeout, attempts=3, delay=0.01)
+        except RuntimeError:
+            pass
+
+    asyncio.run(run())
+    assert attempts == 1

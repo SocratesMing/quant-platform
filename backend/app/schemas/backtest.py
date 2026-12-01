@@ -36,7 +36,9 @@ class BacktestRequest(BaseModel):
     )
     min_commission: float | None = Field(default=None, ge=0, description="最低佣金；缺省按市场规则")
     slippage_bps: float = Field(default=1.0, ge=0, le=200, description="滑点，单位基点")
-    stamp_duty: float = Field(default=0.0005, ge=0, le=0.05, description="卖出印花税，A 股默认万五")
+    stamp_duty: float | None = Field(
+        default=None, ge=0, le=0.05, description="卖出印花税；缺省按品种规则（ETF 免印花税）"
+    )
     position_pct: float = Field(default=0.95, gt=0, le=1, description="单次开仓资金占比")
     allow_short: bool = False
     contract_multiplier: float | None = Field(default=None, gt=0, description="期货合约乘数；缺省按品种规则")

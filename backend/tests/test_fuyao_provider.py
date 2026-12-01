@@ -94,3 +94,24 @@ async def test_unsupported_period_falls_through_as_miss(monkeypatch: pytest.Monk
     )
     with pytest.raises(fuyao_source.MarketDataMiss):
         await adapter.kline("000001", Period.M5)
+
+
+def test_request_window_keeps_small_limit_compact() -> None:
+    start_ms, end_ms = fuyao_source._request_window(limit=2, start=None, end="2026-11-26")
+    span_days = (end_ms - start_ms) / 86_400_000
+    assert 20 <= span_days <= 35
+
+
+async def test_quote_yields_to_realtime_in_auto_mode(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(settings, "fuyao_api_key", "test-key")
+    monkeypatch.setattr(settings, "market_data_source", "auto")
+    monkeypatch.setattr(settings, "market_source_a_share", "inherit")
+    monkeypatch.setattr(settings, "market_data_fallback", True)
+    monkeypatch.setattr(settings, "akshare_enabled", True)
+
+    adapter = fuyao_source.FuyaoAdapter(
+        MarketKey.A_SHARE,
+        MARKET_INFO[MarketKey.A_SHARE],
+    )
+    with pytest.raises(fuyao_source.MarketDataMiss):
+        await adapter.quote("000001")

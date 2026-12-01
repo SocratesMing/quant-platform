@@ -9,7 +9,8 @@ const props = withDefaults(
     min: number
     max: number
     step?: number
-    edge?: 'left' | 'right'
+    orientation?: 'vertical' | 'horizontal'
+    edge?: 'left' | 'right' | 'top' | 'bottom'
     label?: string
     storageKey?: string
     defaultValue?: number
@@ -17,8 +18,9 @@ const props = withDefaults(
   }>(),
   {
     step: 8,
+    orientation: 'vertical',
     edge: 'right',
-    label: '调整面板宽度',
+    label: '调整面板尺寸',
     storageKey: '',
     defaultValue: undefined,
     ariaControls: undefined,
@@ -28,9 +30,9 @@ const props = withDefaults(
 const emit = defineEmits<{ 'update:modelValue': [number] }>()
 
 const dragging = ref(false)
-let startX = 0
+let startCoord = 0
 let startValue = 0
-let pendingX = 0
+let pendingCoord = 0
 let frame = 0
 let pendingValue = props.modelValue
 let storageWarningShown = false
@@ -39,7 +41,7 @@ function persistWidth(value: number): void {
   if (!props.storageKey) return
   if (!storePanelWidth(props.storageKey, value, props.min, props.max) && !storageWarningShown) {
     storageWarningShown = true
-    ElMessage.warning('浏览器本地存储不可用，面板宽度仅在本次会话保留')
+    ElMessage.warning('浏览器本地存储不可用，面板尺寸仅在本次会话保留')
   }
 }
 
@@ -55,14 +57,20 @@ function commit(value: number, persist = true): void {
   if (persist) persistWidth(next)
 }
 
+function dragDirection(): number {
+  if (props.orientation === 'horizontal') {
+    return props.edge === 'bottom' ? -1 : 1
+  }
+  return props.edge === 'right' ? -1 : 1
+}
+
 function onPointerMove(event: PointerEvent): void {
   if (!dragging.value) return
-  pendingX = event.clientX
+  pendingCoord = props.orientation === 'horizontal' ? event.clientY : event.clientX
   if (frame) return
   frame = requestAnimationFrame(() => {
     frame = 0
-    const direction = props.edge === 'right' ? -1 : 1
-    commit(startValue + (pendingX - startX) * direction, false)
+    commit(startValue + (pendingCoord - startCoord) * dragDirection(), false)
   })
 }
 
@@ -84,7 +92,7 @@ function startDragging(event: PointerEvent): void {
   if (event.button !== 0) return
   event.preventDefault()
   dragging.value = true
-  startX = event.clientX
+  startCoord = props.orientation === 'horizontal' ? event.clientY : event.clientX
   startValue = props.modelValue
   pendingValue = props.modelValue
   document.body.classList.add('is-resizing-panels')
@@ -94,10 +102,15 @@ function startDragging(event: PointerEvent): void {
 }
 
 function onKeydown(event: KeyboardEvent): void {
-  const direction = props.edge === 'right' ? -1 : 1
+  const direction = dragDirection()
   let next: number | null = null
-  if (event.key === 'ArrowLeft') next = props.modelValue - props.step * direction
-  if (event.key === 'ArrowRight') next = props.modelValue + props.step * direction
+  if (props.orientation === 'horizontal') {
+    if (event.key === 'ArrowUp') next = props.modelValue - props.step * direction
+    if (event.key === 'ArrowDown') next = props.modelValue + props.step * direction
+  } else {
+    if (event.key === 'ArrowLeft') next = props.modelValue - props.step * direction
+    if (event.key === 'ArrowRight') next = props.modelValue + props.step * direction
+  }
   if (event.key === 'Home') next = props.min
   if (event.key === 'End') next = props.max
   if (next === null) return
@@ -116,15 +129,15 @@ onBeforeUnmount(stopDragging)
   <button
     type="button"
     class="panel-resizer"
-    :class="{ dragging }"
+    :class="[orientation, { dragging }]"
     role="separator"
-    aria-orientation="vertical"
+    :aria-orientation="orientation"
     :aria-label="label"
     :aria-controls="ariaControls"
     :aria-valuemin="min"
     :aria-valuemax="max"
     :aria-valuenow="modelValue"
-    title="拖动调整宽度，双击恢复默认"
+    title="拖动调整尺寸，双击恢复默认"
     @pointerdown="startDragging"
     @keydown="onKeydown"
     @dblclick="reset"
@@ -138,22 +151,45 @@ onBeforeUnmount(stopDragging)
   position: relative;
   z-index: 2;
   display: grid;
-  width: 7px;
-  min-height: 32px;
   place-items: center;
   padding: 0;
   border: 0;
   background: var(--qp-border);
-  cursor: col-resize;
   touch-action: none;
 }
 
+.panel-resizer.vertical {
+  width: 5px;
+  min-height: 32px;
+  cursor: col-resize;
+}
+
+.panel-resizer.horizontal {
+  width: 100%;
+  height: 5px;
+  min-width: 32px;
+  cursor: row-resize;
+}
+
 .panel-resizer span {
-  width: 1px;
-  height: 34px;
   border-radius: 2px;
   background: transparent;
   transition: background-color var(--qp-duration-fast) var(--qp-ease-out);
+}
+
+.panel-resizer.vertical span {
+  width: 2px;
+  height: 34px;
+}
+
+.panel-resizer.horizontal span {
+  width: 44px;
+  height: 2px;
+}
+
+.panel-resizer:hover,
+.panel-resizer.dragging {
+  background: color-mix(in srgb, var(--qp-accent) 28%, var(--qp-border));
 }
 
 .panel-resizer:hover span,
@@ -168,7 +204,7 @@ onBeforeUnmount(stopDragging)
 }
 
 @media (max-width: 1180px) {
-  .panel-resizer {
+  .panel-resizer.vertical {
     display: none;
   }
 }

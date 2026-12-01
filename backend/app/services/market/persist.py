@@ -76,6 +76,9 @@ def sentiment_path(market: str) -> Path:
 def save_overview(payload: dict[str, Any]) -> None:
     if not _enabled():
         return
+    # 整体失败的空壳不值得留到下次启动：否则重启后首屏又先展示一屏「本次未取到」
+    if not payload.get("indices") and not (payload.get("limit_up") or {}).get("items"):
+        return
     try:
         _write_json(overview_path(), payload)
     except Exception as exc:  # noqa: BLE001 - 落盘失败不影响接口返回

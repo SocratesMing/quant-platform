@@ -279,7 +279,9 @@ async def _money_flow_history(symbol: str) -> list[dict[str, Any]]:
     import httpx  # noqa: PLC0415
 
     async with httpx.AsyncClient(
-        timeout=httpx.Timeout(SINA_MONEY_FLOW_TIMEOUT, connect=4.0), headers=SINA_QUOTE_HEADERS
+        timeout=httpx.Timeout(SINA_MONEY_FLOW_TIMEOUT, connect=4.0),
+        headers=SINA_QUOTE_HEADERS,
+        trust_env=False,
     ) as client:
         response = await client.get(
             SINA_MONEY_FLOW_URL,

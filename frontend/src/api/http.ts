@@ -70,6 +70,14 @@ export function toFailure(error: unknown): ApiFailure {
   if (axios.isAxiosError(error)) {
     const status = error.response?.status
     const detail = (error.response?.data as { detail?: string } | undefined)?.detail
+    const isTimeout = error.code === 'ECONNABORTED' || /timeout/i.test(error.message)
+    if (isTimeout && !error.response) {
+      return {
+        message: '请求超时，请稍后重试',
+        status,
+        offline: false,
+      }
+    }
     // 后端自己的 5xx 一定带 `detail`（FastAPI 的错误结构）；代理转发失败时只有一个
     // 空响应体。前者是业务错误，后者说明后端进程根本没在跑（此时应该切演示数据并重连）。
     const gatewayDown =

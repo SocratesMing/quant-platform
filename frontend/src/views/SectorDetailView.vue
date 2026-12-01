@@ -141,33 +141,32 @@ onUnmounted(() => {
       <el-table
         :data="filtered"
         size="small"
-        max-height="620"
         style="width: 100%"
         @row-click="(row: any) => openStock(row.symbol, row.name)"
       >
-        <el-table-column type="index" label="#" width="60" align="center" />
-        <el-table-column prop="symbol" label="代码" width="100" />
-        <el-table-column prop="name" label="名称" min-width="120" show-overflow-tooltip />
-        <el-table-column label="最新价" width="100" align="right">
+        <el-table-column type="index" label="#" width="52" align="center" />
+        <el-table-column prop="symbol" label="代码" min-width="88" />
+        <el-table-column prop="name" label="名称" min-width="116" show-overflow-tooltip />
+        <el-table-column label="最新价" min-width="92" align="right">
           <template #default="{ row }">{{ fmt(row.price) }}</template>
         </el-table-column>
-        <el-table-column label="涨跌额" width="100" align="right">
+        <el-table-column label="涨跌额" min-width="92" align="right">
           <template #default="{ row }">
             <span :class="row.change >= 0 ? 'up' : 'down'">{{ fmt(row.change) }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="涨跌幅" width="100" align="right">
+        <el-table-column label="涨跌幅" min-width="98" align="right">
           <template #default="{ row }">
-            <span :class="row.change_pct >= 0 ? 'up' : 'down'">{{ pct(row.change_pct) }}</span>
+            <span class="pct-badge" :class="row.change_pct >= 0 ? 'up' : 'down'">{{ pct(row.change_pct) }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="成交额" width="120" align="right">
+        <el-table-column label="成交额" min-width="108" align="right">
           <template #default="{ row }">{{ money(row.amount) }}</template>
         </el-table-column>
-        <el-table-column label="换手率" width="100" align="right">
+        <el-table-column label="换手率" min-width="92" align="right">
           <template #default="{ row }">{{ fmt(row.turnover_rate) }}%</template>
         </el-table-column>
-        <el-table-column label="总市值" width="120" align="right">
+        <el-table-column label="总市值" min-width="108" align="right">
           <template #default="{ row }">{{ compact(row.market_cap) }}</template>
         </el-table-column>
       </el-table>
