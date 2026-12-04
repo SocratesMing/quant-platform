@@ -9,6 +9,7 @@ import { PROBE_INTERVAL_MS, useAppStore } from '@/stores/app'
 import { useSignalBoxStore } from '@/stores/signalBox'
 import { useThemeStore, type ThemeMode } from '@/stores/theme'
 import { startDataEvents } from '@/utils/dataEvents'
+import { isSignalBoxShortcut } from '@/utils/signalBox'
 
 const route = useRoute()
 const router = useRouter()
@@ -127,6 +128,11 @@ function editableTarget(target: EventTarget | null): boolean {
 }
 
 function onGlobalKeydown(event: KeyboardEvent): void {
+  if (isSignalBoxShortcut(event)) {
+    event.preventDefault()
+    signalBox.setOpen(true)
+    return
+  }
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
     event.preventDefault()
     commandOpen.value = !commandOpen.value
@@ -205,6 +211,22 @@ onBeforeUnmount(() => {
         </button>
 
         <div class="header-right">
+          <el-badge
+            :value="signalBox.unread"
+            :hidden="!signalBox.unread"
+            :max="99"
+            class="signal-badge"
+          >
+            <el-button
+              link
+              class="signal-bell"
+              aria-label="打开信号盒子"
+              title="信号盒子（Ctrl+Shift+S）"
+              @click="signalBox.setOpen(true)"
+            >
+              <el-icon><Bell /></el-icon>
+            </el-button>
+          </el-badge>
           <button
             v-if="app.offline"
             type="button"
@@ -402,6 +424,23 @@ onBeforeUnmount(() => {
   color: var(--qp-muted);
   font-family: var(--qp-font-mono);
   font-size: 11px;
+}
+
+.signal-bell {
+  color: var(--qp-muted);
+}
+
+.signal-bell:hover {
+  color: var(--qp-text);
+}
+
+.signal-badge {
+  display: inline-flex;
+  align-items: center;
+}
+
+.signal-badge :deep(.el-badge__content) {
+  border: none;
 }
 
 .connection-state {

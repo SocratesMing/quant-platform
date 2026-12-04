@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { canShowDesktopToast, electLeader, mergeSignalPages, splitSignalMessage } from '../src/utils/signalBox.ts'
+import { canShowDesktopToast, electLeader, isSignalBoxShortcut, mergeSignalPages, splitSignalMessage } from '../src/utils/signalBox.ts'
 
 describe('signal box helpers', () => {
   it('splits the first bracketed line as title and keeps body newlines', () => {
@@ -53,5 +53,17 @@ describe('mergeSignalPages', () => {
       [6, 5, 4, 3, 2, 1],
     )
     assert.equal(merged[1].read_at, '2026-12-04T10:01:00')
+  })
+})
+
+describe('isSignalBoxShortcut', () => {
+  const base = { ctrlKey: false, metaKey: false, shiftKey: false, key: 's' }
+
+  it('only matches ctrl/cmd + shift + s', () => {
+    assert.equal(isSignalBoxShortcut({ ...base, ctrlKey: true, shiftKey: true, key: 'S' }), true)
+    assert.equal(isSignalBoxShortcut({ ...base, metaKey: true, shiftKey: true }), true)
+    assert.equal(isSignalBoxShortcut({ ...base, ctrlKey: true, key: 's' }), false)
+    assert.equal(isSignalBoxShortcut({ ...base, shiftKey: true }), false)
+    assert.equal(isSignalBoxShortcut({ ...base, ctrlKey: true, shiftKey: true, key: 'k' }), false)
   })
 })

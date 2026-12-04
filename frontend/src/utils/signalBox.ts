@@ -31,6 +31,16 @@ export function canShowDesktopToast(enabled: boolean, permission: string): boole
   return Boolean(enabled) && permission === 'granted'
 }
 
+/** Ctrl/Cmd + Shift + S：任何页面打开信号盒子。 */
+export function isSignalBoxShortcut(event: {
+  ctrlKey: boolean
+  metaKey: boolean
+  shiftKey: boolean
+  key: string
+}): boolean {
+  return Boolean(event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === 's'
+}
+
 /**
  * 轮询只取第一页；把已加载的更早消息和本地已读标记合并回来，
  * 否则「加载更早」5 秒后就会被下一次轮询冲掉。

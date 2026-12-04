@@ -2,6 +2,7 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { marketApi } from '@/api'
+import { useSignalBoxStore } from '@/stores/signalBox'
 import { useThemeStore } from '@/stores/theme'
 import { MARKET_ORDER, marketPresentation } from '@/utils/markets'
 import type { MarketKey, SymbolInfo } from '@/types'
@@ -35,6 +36,7 @@ const emit = defineEmits<{
 
 const router = useRouter()
 const theme = useThemeStore()
+const signalBox = useSignalBoxStore()
 const query = ref('')
 const selectedIndex = ref(0)
 const symbols = ref<SymbolInfo[]>([])
@@ -132,6 +134,18 @@ const commands = computed<CommandItem[]>(() => {
       icon: 'Setting',
       keywords: '设置 settings 配置',
       run: () => navigate('/settings'),
+    },
+    {
+      id: 'open-signal-box',
+      kind: 'command',
+      label: '打开信号盒子',
+      detail: '本地消息 / 未读通知',
+      icon: 'Bell',
+      keywords: '信号盒子 signal box 通知 消息 未读',
+      run: () => {
+        close()
+        signalBox.setOpen(true)
+      },
     },
     {
       id: 'theme-toggle',
