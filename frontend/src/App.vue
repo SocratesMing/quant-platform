@@ -3,8 +3,10 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AppNavigation from '@/components/AppNavigation.vue'
 import CommandPalette from '@/components/CommandPalette.vue'
+import SignalBoxDrawer from '@/components/SignalBoxDrawer.vue'
 import { navGroups } from '@/config/navigation'
 import { PROBE_INTERVAL_MS, useAppStore } from '@/stores/app'
+import { useSignalBoxStore } from '@/stores/signalBox'
 import { useThemeStore, type ThemeMode } from '@/stores/theme'
 import { startDataEvents } from '@/utils/dataEvents'
 
@@ -12,6 +14,7 @@ const route = useRoute()
 const router = useRouter()
 const app = useAppStore()
 const theme = useThemeStore()
+const signalBox = useSignalBoxStore()
 
 const ASIDE_COLLAPSED_KEY = 'qp.nav.collapsed'
 const NAV_GROUPS_KEY = 'qp.nav.groups'
@@ -144,11 +147,13 @@ function onGlobalKeydown(event: KeyboardEvent): void {
 onMounted(() => {
   window.addEventListener('keydown', onGlobalKeydown)
   startDataEvents()
+  signalBox.start()
   void app.bootstrap()
 })
 
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onGlobalKeydown)
+  signalBox.stop()
 })
 </script>
 
@@ -278,6 +283,7 @@ onBeforeUnmount(() => {
   </el-drawer>
 
   <CommandPalette v-model="commandOpen" @refresh="app.refresh(true)" />
+  <SignalBoxDrawer />
 </template>
 
 <style scoped>

@@ -5,6 +5,7 @@ import { dataApi } from '@/api'
 import SystemDiagnosticsCard from '@/components/SystemDiagnosticsCard.vue'
 import { useAppStore } from '@/stores/app'
 import { useSettingsStore } from '@/stores/settings'
+import { useSignalBoxStore } from '@/stores/signalBox'
 import type {
   DataSourceMarketRoute,
   LlmProviderPreset,
@@ -18,6 +19,7 @@ import type {
 
 const app = useAppStore()
 const store = useSettingsStore()
+const signalBox = useSignalBoxStore()
 
 const drafts = reactive<Record<string, any>>({})
 const original = reactive<Record<string, any>>({})
@@ -250,6 +252,11 @@ function selectProvider(provider: LlmProviderPreset) {
   drafts['llm.provider'] = provider.id
   if (provider.base_url) drafts['llm.base_url'] = provider.base_url
   if (provider.models.length) drafts['llm.model'] = provider.models[0]
+}
+
+function handleProviderChange(providerId: string) {
+  const provider = llmProviders.value.find((item) => item.id === providerId)
+  if (provider) selectProvider(provider)
 }
 
 async function save() {
@@ -589,34 +596,38 @@ onMounted(async () => {
                   选择预设会自动填入兼容地址和常用模型；Base URL 始终可编辑。
                 </div>
               </div>
-              <el-tag v-if="activeProvider" type="success" effect="plain" size="small">
-                {{ activeProvider.label }}
-              </el-tag>
             </div>
-            <div class="provider-grid">
-              <button
-                v-for="provider in llmProviders"
-                :key="provider.id"
-                type="button"
-                class="provider-card"
-                :class="{ active: drafts['llm.provider'] === provider.id }"
-                @click="selectProvider(provider)"
+            <div class="provider-picker">
+              <span class="provider-picker-label">服务商</span>
+              <el-select
+                v-model="drafts['llm.provider']"
+                class="provider-select"
+                filterable
+                placeholder="选择模型服务提供商"
+                @change="handleProviderChange"
               >
-                <span class="provider-card-head">
-                  <strong>{{ provider.label }}</strong>
-                  <el-tag v-if="provider.badge" size="small" effect="plain">{{ provider.badge }}</el-tag>
-                </span>
-                <span class="provider-desc">{{ provider.description }}</span>
-                <span v-if="provider.models.length" class="provider-models">
-                  {{ provider.models.slice(0, 3).join(' · ') }}
-                </span>
-                <span v-else class="provider-models">填写任意 OpenAI Chat Completions 兼容地址</span>
-              </button>
+                <el-option
+                  v-for="provider in llmProviders"
+                  :key="provider.id"
+                  :label="provider.label"
+                  :value="provider.id"
+                >
+                  <span class="provider-option">
+                    <span class="provider-option-label">{{ provider.label }}</span>
+                    <el-tag v-if="provider.badge" size="small" effect="plain" type="info">
+                      {{ provider.badge }}
+                    </el-tag>
+                  </span>
+                </el-option>
+              </el-select>
             </div>
             <div v-if="activeProvider" class="provider-detail">
               <div class="provider-detail-copy">
                 <strong>{{ activeProvider.label }}</strong>
                 <span>{{ activeProvider.description }}</span>
+                <span v-if="activeProvider.models.length" class="provider-detail-models">
+                  常用模型：{{ activeProvider.models.slice(0, 4).join(' · ') }}
+                </span>
                 <span v-if="!activeProvider.requires_api_key" class="provider-note">
                   本地服务可不填写 API Key。
                 </span>
@@ -645,6 +656,18 @@ onMounted(async () => {
                 </span>
               </div>
               <div class="section-actions">
+                <el-button
+                  v-if="section.key === '本地信号盒子'"
+                  size="small"
+                  type="primary"
+                  plain
+                  @click="signalBox.setOpen(true)"
+                >
+                  打开信号盒子
+                  <el-tag v-if="signalBox.unread" size="small" type="danger" effect="dark" class="box-badge">
+                    {{ signalBox.unread }}
+                  </el-tag>
+                </el-button>
                 <el-button
                   v-if="activeGroup.key === 'llm'"
                   size="small"
@@ -1162,10 +1185,35 @@ onMounted(async () => {
   margin-bottom: 12px;
 }
 
-.provider-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: 8px;
+.provider-picker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.provider-picker-label {
+  flex: 0 0 auto;
+  color: var(--qp-muted);
+  font-size: 12px;
+}
+
+.provider-select {
+  flex: 0 1 420px;
+  min-width: 240px;
+  max-width: 420px;
+}
+
+.provider-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.provider-option-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .provider-card {
@@ -1215,15 +1263,8 @@ onMounted(async () => {
   line-height: 1.5;
 }
 
-.provider-models {
-  margin-top: auto;
-  overflow: hidden;
-  color: var(--qp-muted-2);
+.provider-detail-models {
   font-family: var(--qp-font-data);
-  font-size: var(--qp-font-caption);
-  line-height: 1.4;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .provider-detail {
@@ -1302,6 +1343,10 @@ onMounted(async () => {
   align-items: center;
   gap: 6px;
   flex-wrap: wrap;
+}
+
+.box-badge {
+  margin-left: 6px;
 }
 
 .fields {
