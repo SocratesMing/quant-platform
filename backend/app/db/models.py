@@ -289,6 +289,8 @@ class SimulationSignal(Base):
     source: Mapped[str] = mapped_column(String(255), default="", nullable=False)
     targets: Mapped[dict[str, float]] = mapped_column(JSON, default=dict, nullable=False)
     prices: Mapped[dict[str, float]] = mapped_column(JSON, default=dict, nullable=False)
+    #: 逐标的明细：名称、持仓数量/成本、参考价、盈亏、持有时间等（平仓信号重点展示）。
+    details: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
     #: bar=策略日线求值；morning=早盘；close=日盘收盘；night=期货夜盘。
     slot: Mapped[str] = mapped_column(String(16), default="bar", nullable=False)
     #: open_long / open_short / close / hold / flat；多标的混合时为 mixed。
@@ -454,3 +456,18 @@ class QaTurnRecord(Base):
     )
 
     session: Mapped[QaSession] = relationship(back_populates="turns")
+
+class LocalSignalMessage(Base):
+    """本地信号盒子的一条消息：与企业微信推送同文，供页面回看。"""
+
+    __tablename__ = "local_signal_messages"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    kind: Mapped[str] = mapped_column(String(16), default="simulation", nullable=False)
+    source: Mapped[str] = mapped_column(String(64), default="", nullable=False)
+    title: Mapped[str] = mapped_column(String(128), default="", nullable=False)
+    body: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=datetime.now, nullable=False, index=True
+    )
+    read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
