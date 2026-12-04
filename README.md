@@ -427,6 +427,17 @@ uv run main.py        # 统一读取 config.yaml 后启动，默认 http://127.0
 
 实现口径详见 [docs/agent-and-settings.md](docs/agent-and-settings.md)。
 
+## 本地信号盒子
+
+设置页「通知」分组里的**本地信号盒子**与企业微信同级：开启后，仿真与策略信号会用**同一条文案**
+落库（表 `local_signal_messages`），可在设置页点「打开信号盒子」回看历史消息、未读标记与翻页。
+
+页面每 5 秒轮询一次新消息；开启抽屉里的「桌面通知」并授权后，新消息会触发浏览器通知，
+在 Windows 上即右下角的系统提示（需在 Windows「设置 → 通知」中允许浏览器）。多个标签页同时打开时，
+只有 leader 标签页会弹系统通知，避免重复。
+
+消息默认保留 30 天、最多 1000 条，可在设置里调整保留天数。
+
 ## 文档
 
 - [docs/architecture.md](docs/architecture.md) —— 模块划分、数据流、扩展点

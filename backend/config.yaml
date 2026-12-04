@@ -45,7 +45,7 @@ akshare_prefer: auto               # 通道偏好：auto=自动择优 / em=东�
 akshare_timeout: 20                # 单次 akshare 请求超时（秒），超时后自动回退其它通道
 akshare_spot_ttl: 60               # 全市场快照缓存时长（秒），越长越省流量、越不实时
 quote_cache_ttl: 3                 # 单标的实时报价缓存（秒），越小越及时、上游压力越大
-kline_cache_ttl: 60                # K 线数据缓存（秒），日内高频换来换去时可调小到 10~15
+kline_cache_ttl: 300               # K 线数据缓存（秒）；日线 5 分钟足够，分钟级高频可调小到 15
 symbol_cache_ttl: 600              # 标的列表缓存（秒），10 分钟内不重复拉取全市场代码表
 orderbook_cache_ttl: 2             # 盘口（五档）缓存（秒），盯盘页刷新频率受此约束
 quote_push_interval: 2             # WebSocket 行情推送间隔（秒），越小越实时、占用带宽越高
@@ -80,6 +80,8 @@ sync_markets:                      # 参与定时同步的市场清单；删掉�
   - forex                          # 外汇
   - us_stock                       # 美股
   - hk_stock                       # 港股
+sync_extra_symbols:                # 额外纳入定时同步的 A 股代码（ETF / 指数 / 仿真用到的标的）
+  - "159509"                       # 纳指ETF：仿真账户 11 的标的，本地无历史时每次都要回源
 
 # ========================== A 股市场全景 ==========================
 # ashare_cache_ttl：数据在多久内算「新鲜」；ashare_stale_ttl：过期后多久内仍可先
@@ -199,6 +201,8 @@ notify_feishu_webhook_url: ""      # 飞书自定义机器人 Webhook 地址
 notify_feishu_secret: ""           # 飞书机器人签名密钥（开启「签名校验」时必填）
 notify_wecom_enabled: false        # 是否启用企业微信机器人渠道
 notify_wecom_webhook_url: ""       # 企业微信机器人 Webhook 地址，多个用逗号分隔
+notify_local_enabled: false        # 本地信号盒子：消息落库并在页面查看 / 弹桌面通知
+notify_local_keep_days: 30         # 本地消息保留天数（超出自动清理，最多 1000 条）
 
 # ============================ 安全存储 ============================
 secret_key: ""                     # Fernet 主密钥（加密 settings.json）；留空则自动生成到下面的文件
