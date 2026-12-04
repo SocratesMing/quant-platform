@@ -48,6 +48,7 @@ from app.db.models import (
 )
 from app.db.session import SessionFactory
 from app.schemas.market import MarketKey
+from app.services.backtest.instruments import resolve_instrument
 from app.services.market.market_time import market_timezone
 from app.services.market.service import market_service
 from app.services.market.symbols import symbol_cache
@@ -55,6 +56,7 @@ from app.services.market.trading_calendar import is_trading_day, latest_closed_s
 from app.services.notify.channels import send_channel
 from app.services.notify.service import enabled_channels
 from app.services.simulation.futures_sessions import futures_signal_times
+from app.services.simulation.signal_details import build_detail, summarize_details
 
 Slot = Literal["morning", "close", "night"]
 
@@ -314,17 +316,26 @@ def _price_text(value: float, market: MarketKey) -> str:
 
 
 def _decision_text(action: str, target: int) -> str:
-    if action == "flat":
-        return "空仓"
     if action == "hold":
-        return f"持有 {target:+d}"
-    if action == "open_long":
-        return "开多 +1"
-    if action == "open_short":
-        return "开空 -1"
-    if action == "close":
-        return "平仓 0"
-    return action_label(action, target)
+        return "持有"
+    return ACTION_CN.get(action) or action_label(action, target)
+
+
+def _weight_text(weight: float, target: int) -> str:
+    """仓位文案：多头 ``仓位 20.00%``，空头 ``仓位 20.00%（空）``。"""
+    value = abs(float(weight or 0.0))
+    if value <= 1e-9:
+        return ""
+    side = "（空）" if target < 0 else ""
+    return f"仓位 {value:.2%}{side}"
+
+
+def _quantity_text(value: float) -> str:
+    """持仓数量：整数不带小数，碎股/零头保留两位。"""
+    number = float(value or 0.0)
+    if abs(number - round(number)) < 1e-6:
+        return f"{number:,.0f}"
+    return f"{number:,.2f}"
 
 
 def _important_note(note: str) -> str:
@@ -347,9 +358,11 @@ def format_signal_message(
     signal_date: str,
     rows: list[dict[str, Any]],
     equity: float,
+    initial_capital: float = 0.0,
     note: str = "",
+    details: dict[str, dict[str, Any]] | None = None,
 ) -> str:
-    del account_name, strategy_name, equity
+    del account_name, strategy_name
     lines = [f"【{title} · {_SLOT_CN[slot]}】{signal_date}"]
     if not rows:
         lines.append("空仓｜无符合条件的标的")
@@ -357,14 +370,76 @@ def format_signal_message(
         symbol = str(row["symbol"])
         name = str(row.get("name") or "").strip()
         instrument = f"{symbol} {name}" if name else symbol
-        decision = _decision_text(str(row.get("action") or ""), int(row.get("target", 0)))
+        action = str(row.get("action") or "")
+        target = int(row.get("target", 0))
         price = float(row.get("price") or 0.0)
-        price_suffix = f"｜参考价 {_price_text(price, market)}" if price > 0 else ""
-        lines.append(f"{instrument}：{decision}{price_suffix}")
+        segments = [f"{instrument}：{_decision_text(action, target)}"]
+        # 开仓 / 持有要能看到目标仓位；平仓要能看到平仓价。
+        if action in {"open_long", "open_short", "hold"}:
+            weight_text = _weight_text(float(row.get("weight") or 0.0), target)
+            if weight_text:
+                segments.append(weight_text)
+        if action == "close":
+            if price > 0:
+                segments.append(f"平仓价 {_price_text(price, market)}")
+        elif action != "flat" and price > 0:
+            segments.append(f"价格 {_price_text(price, market)}")
+        lines.append("｜".join(segments))
+        detail = (details or {}).get(symbol)
+        if detail and action == "close" and detail.get("pnl") is not None:
+            lines.append(
+                "  └ 成本 "
+                f"{_price_text(float(detail.get('avg_price') or 0), market)}｜"
+                f"损益 {_money(float(detail['pnl']))}｜"
+                f"收益率 {float(detail.get('pnl_pct') or 0):+.2%}｜"
+                f"持有 {detail.get('holding_text') or '—'}"
+            )
+        elif detail and action == "hold" and detail.get("pnl") is not None:
+            # 持有不动也要看到当前持仓成本、浮盈亏和收益率。
+            lines.append(
+                "  └ 数量 "
+                f"{_quantity_text(float(detail.get('quantity') or 0.0))}｜"
+                f"成本 {_price_text(float(detail.get('avg_price') or 0), market)}｜"
+                f"损益 {_money(float(detail['pnl']))}｜"
+                f"收益率 {float(detail.get('pnl_pct') or 0):+.2%}｜"
+                f"持有 {detail.get('holding_text') or '—'}"
+            )
+    flat_detail_map = {
+        str(item.get("symbol")): item
+        for item in (details or {}).values()
+        if item and str(item.get("action") or "") == "close" and item.get("pnl") is not None
+    }
+    if flat_detail_map:
+        total = summarize_details(flat_detail_map)
+        pct = f"｜收益率 {float(total['pnl_pct']):+.2%}" if total.get("pnl_pct") is not None else ""
+        lines.append(
+            f"平仓合计：{total['count']} 只｜损益 {_money(float(total['pnl'] or 0))}{pct}"
+            f"｜平均持有 {total.get('holding_text') or '—'}"
+        )
+    # 仍在持有的标的：给出组合层面的浮动损益与收益率。
+    hold_detail_map = {
+        str(item.get("symbol")): item
+        for item in (details or {}).values()
+        if item and str(item.get("action") or "") == "hold" and item.get("pnl") is not None
+    }
+    if hold_detail_map:
+        total = summarize_details(hold_detail_map)
+        pct = f"｜收益率 {float(total['pnl_pct']):+.2%}" if total.get("pnl_pct") is not None else ""
+        lines.append(
+            f"持仓合计：{total['count']} 只｜损益 {_money(float(total['pnl'] or 0))}{pct}"
+        )
+    if equity > 0:
+        total_return = equity / initial_capital - 1.0 if initial_capital > 0 else None
+        suffix = f"｜总收益率 {total_return:+.2%}" if total_return is not None else ""
+        lines.extend(("", f"总资产 {equity:,.2f}{suffix}"))
     warning = _important_note(note)
     if warning:
         lines.append(f"注意：{warning}")
     return "\n".join(lines)
+
+
+def _money(value: float) -> str:
+    return f"{value:+,.2f}"
 
 
 # ------------------------------------------------------------------ 推送服务
@@ -550,6 +625,25 @@ class SimulationSignalNotifier:
                     )
                 if error_note:
                     note = f"{note}；{error_note}" if note else error_note
+                detail_actions = {
+                    str(row["symbol"]): str(row.get("action") or "") for row in rows
+                }
+                details = await self._position_details(
+                    session,
+                    account,
+                    {str(row["symbol"]) for row in rows},
+                    prices,
+                    actions=detail_actions,
+                    as_of=now,
+                )
+                for row in rows:
+                    detail = details.get(str(row["symbol"]))
+                    if not detail:
+                        continue
+                    row["name"] = row.get("name") or detail.get("name") or ""
+                    row["pnl"] = detail.get("pnl")
+                    row["pnl_pct"] = detail.get("pnl_pct")
+                    row["holding_text"] = detail.get("holding_text") or ""
                 action_summary = summarize_actions(actions) or ("flat" if not rows else "")
                 active_targets = _active_target_values(targets)
                 always_push_session = (
@@ -572,7 +666,9 @@ class SimulationSignalNotifier:
                     signal_date=signal_date,
                     rows=rows,
                     equity=equity,
+                    initial_capital=float(account.notional_capital or 0.0),
                     note=note,
+                    details=details,
                 )
                 saved_path = self._save_outbox(
                     account,
@@ -581,13 +677,14 @@ class SimulationSignalNotifier:
                     message,
                     rows,
                     actions,
+                    details=details,
                 )
                 if unchanged:
                     channels: list[dict[str, Any]] = []
                     reason = "unchanged"
                     dispatched = False
                 else:
-                    channels, reason = await self._deliver(message)
+                    channels, reason = await self._deliver(message, account_id=account.id)
                     dispatched = any(item["sent"] for item in channels)
 
                 await self._persist_signal(
@@ -601,6 +698,7 @@ class SimulationSignalNotifier:
                     changed=changed,
                     bar_time=bar_time,
                     event_time=now.isoformat(timespec="seconds"),
+                    details=details,
                 )
                 state[_STATE_KEYS[slot]] = {
                     "date": signal_date,
@@ -740,6 +838,79 @@ class SimulationSignalNotifier:
         return {row.symbol: float(row.quantity) for row in rows}
 
     @staticmethod
+    def _multiplier(
+        account: SimulationAccount,
+        symbol: str,
+        execution: dict[str, Any],
+        price: float,
+    ) -> float:
+        market = MarketKey(account.market)
+        if market in (MarketKey.A_SHARE, MarketKey.FUTURES):
+            try:
+                spec = resolve_instrument(
+                    market,
+                    symbol,
+                    contract_multiplier=execution.get("contract_multiplier"),
+                    margin_rate=execution.get("margin_rate"),
+                    lot_size=execution.get("lot_size"),
+                    tick_size=execution.get("tick_size"),
+                    commission_rate=execution.get("commission_rate"),
+                    min_commission=execution.get("min_commission"),
+                    stamp_duty=execution.get("stamp_duty"),
+                    commission_per_lot=execution.get("commission_per_lot"),
+                    close_today_commission_rate=execution.get("close_today_commission_rate"),
+                )
+                return float(spec.contract_multiplier or 1.0)
+            except Exception:  # noqa: BLE001 - 合约信息缺失时按乘数 1 处理
+                pass
+        return float(execution.get("contract_multiplier") or 1.0)
+
+    async def _position_details(
+        self,
+        session: Any,
+        account: SimulationAccount,
+        symbols: set[str],
+        prices: dict[str, float],
+        *,
+        actions: dict[str, str] | None = None,
+        as_of: datetime | None = None,
+    ) -> dict[str, dict[str, Any]]:
+        """按当前仿真持仓生成逐标的明细（名称/成本/参考价/盈亏/持有时间）。"""
+        if not symbols:
+            return {}
+        rows = list(
+            (
+                await session.execute(
+                    select(SimulationPosition).where(
+                        SimulationPosition.simulation_id == account.id,
+                        SimulationPosition.symbol.in_(sorted(symbols)),
+                    )
+                )
+            )
+            .scalars()
+            .all()
+        )
+        execution = dict(account.execution or {})
+        details: dict[str, dict[str, Any]] = {}
+        for row in rows:
+            price = float(prices.get(row.symbol) or 0.0)
+            if price <= 0:
+                price = float(row.last_price or row.avg_price or 0.0)
+            details[row.symbol] = build_detail(
+                symbol=row.symbol,
+                name=row.name,
+                quantity=float(row.quantity),
+                avg_price=float(row.avg_price),
+                price=price,
+                multiplier=self._multiplier(account, row.symbol, execution, price),
+                opened_at=row.opened_at,
+                action=str((actions or {}).get(row.symbol) or ""),
+                as_of=as_of,
+                source="estimate",
+            )
+        return details
+
+    @staticmethod
     async def _latest_plan_prices(session: Any, account_id: int) -> dict[str, float]:
         row = await session.scalar(
             select(SimulationSignal)
@@ -816,6 +987,7 @@ class SimulationSignalNotifier:
                     "previous_target": previous if prior else None,
                     "action": action,
                     "price": prices.get(symbol, 0.0),
+                    "weight": float(targets.get(symbol, 0.0)),
                     "position": positions.get(symbol, 0.0),
                     "bar": bar_time,
                 }
@@ -875,6 +1047,7 @@ class SimulationSignalNotifier:
                     "previous_target": previous,
                     "action": action,
                     "price": plan_prices.get(symbol, 0.0),
+                    "weight": float(targets.get(symbol, 0.0)),
                     "position": positions.get(symbol, 0.0),
                     "bar": bar_time,
                 }
@@ -907,6 +1080,7 @@ class SimulationSignalNotifier:
         changed: bool,
         bar_time: str,
         event_time: str | None = None,
+        details: dict[str, dict[str, Any]] | None = None,
     ) -> None:
         if slot == "night":
             signal_time = event_time or f"{today}T21:00+08:00"
@@ -921,6 +1095,7 @@ class SimulationSignalNotifier:
         )
         normalized_targets = {key: round(float(value), 6) for key, value in targets.items()}
         normalized_prices = {key: round(float(value), 6) for key, value in prices.items()}
+        normalized_details = dict(details or {})
         if existing is None:
             session.add(
                 SimulationSignal(
@@ -930,6 +1105,7 @@ class SimulationSignalNotifier:
                     source=source,
                     targets=normalized_targets,
                     prices=normalized_prices,
+                    details=normalized_details,
                     slot=slot,
                     action=action,
                     changed=changed,
@@ -941,6 +1117,7 @@ class SimulationSignalNotifier:
         existing.source = source
         existing.targets = normalized_targets
         existing.prices = normalized_prices
+        existing.details = normalized_details
         existing.slot = slot
         existing.action = action
         existing.changed = changed
@@ -953,6 +1130,8 @@ class SimulationSignalNotifier:
         message: str,
         rows: list[dict[str, Any]],
         actions: dict[str, str],
+        *,
+        details: dict[str, dict[str, Any]] | None = None,
     ) -> str:
         root = Path(settings.simulation_signal_outbox) / f"sim-{account.id}"
         root.mkdir(parents=True, exist_ok=True)
@@ -965,6 +1144,7 @@ class SimulationSignalNotifier:
             "slot": slot,
             "actions": actions,
             "rows": rows,
+            "details": dict(details or {}),
             "message": message,
             "saved_at": datetime.now().isoformat(timespec="seconds"),
         }
@@ -972,7 +1152,7 @@ class SimulationSignalNotifier:
             handle.write(json.dumps(record, ensure_ascii=False) + "\n")
         return str(path)
 
-    async def _deliver(self, message: str) -> tuple[list[dict[str, Any]], str]:
+    async def _deliver(self, message: str, *, account_id: int = 0) -> tuple[list[dict[str, Any]], str]:
         if not settings.notify_enabled:
             return [], "push_disabled"
         channels = enabled_channels()
@@ -981,7 +1161,11 @@ class SimulationSignalNotifier:
 
         async def one(channel: str) -> dict[str, Any]:
             try:
-                await send_channel(channel, message)
+                await send_channel(
+                    channel,
+                    message,
+                    meta={"kind": "simulation", "source": f"sim-{account_id}"},
+                )
                 return {"channel": channel, "enabled": True, "sent": True, "error": ""}
             except Exception as exc:  # noqa: BLE001 - 单个渠道失败不影响其它渠道
                 error = type(exc).__name__ if not str(exc) else str(exc)

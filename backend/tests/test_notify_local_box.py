@@ -2,7 +2,12 @@
 
 from __future__ import annotations
 
-from app.db.session import init_db
+import pytest
+
+from app.core.config import settings
+from app.db.models import LocalSignalMessage
+from app.db.session import SessionFactory, init_db
+from app.services.notify.channels import send_channel
 from app.services.notify.local_store import (
     list_messages,
     mark_read,
@@ -10,6 +15,15 @@ from app.services.notify.local_store import (
     trim,
     unread_count,
 )
+
+
+@pytest.fixture(autouse=True)
+async def _clean_local_box() -> None:
+    """每个用例从空表开始，避免相互影响未读数与裁剪断言。"""
+    await init_db()
+    async with SessionFactory() as session:
+        await session.execute(LocalSignalMessage.__table__.delete())
+        await session.commit()
 
 
 async def test_local_store_saves_lists_and_marks_read() -> None:
@@ -40,3 +54,20 @@ async def test_local_store_trims_old_rows() -> None:
     await save_message("【测试】旧消息", kind="test")
     assert await trim(keep_days=0) >= 1
     assert await list_messages(limit=5) == []
+
+async def test_send_channel_local_persists_exact_text() -> None:
+    await init_db()
+    text = "【策略A · 收盘】2026-12-04\n开多｜仓位 20.00%｜价格 4.12"
+    await send_channel("local", text, meta={"kind": "simulation", "source": "sim-1"})
+    row = (await list_messages(limit=1))[0]
+    assert row.body == text
+    assert row.kind == "simulation"
+    assert row.source == "sim-1"
+
+
+async def test_local_channel_disabled_writes_nothing(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.services.notify.service import enabled_channels
+
+    monkeypatch.setattr(settings, "notify_enabled", True)
+    monkeypatch.setattr(settings, "notify_local_enabled", False)
+    assert "local" not in enabled_channels()

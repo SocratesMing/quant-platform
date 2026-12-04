@@ -77,7 +77,7 @@ class Settings(BaseSettings):
     market_source_us_stock: Literal["inherit", "auto", "akshare", "polygon", "ib"] = "inherit"
     market_source_hk_stock: Literal["inherit", "auto", "akshare"] = "inherit"
     quote_cache_ttl: float = 3.0
-    kline_cache_ttl: float = 60.0
+    kline_cache_ttl: float = 300.0
     symbol_cache_ttl: float = 600.0
     orderbook_cache_ttl: float = 2.0
     quote_push_interval: float = 2.0
@@ -120,6 +120,8 @@ class Settings(BaseSettings):
             "hk_stock",
         ]
     )
+    #: 除各市场默认品种外，额外纳入定时同步的 A 股代码（ETF / 指数 / 仿真标的）。
+    sync_extra_symbols: list[str] = Field(default_factory=list)
 
     # --- A 股市场全景 ---
     ashare_cache_ttl: float = 60.0
@@ -221,6 +223,9 @@ class Settings(BaseSettings):
     notify_feishu_secret: str = ""
     notify_wecom_enabled: bool = False
     notify_wecom_webhook_url: str = ""
+    #: 本地信号盒子：与企业微信同级的站内渠道，消息落库供页面回看。
+    notify_local_enabled: bool = False
+    notify_local_keep_days: int = 30
 
     # --- QA agent (built-in deepagents) ---
     agent_enabled: bool = True

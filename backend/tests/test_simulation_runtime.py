@@ -380,7 +380,7 @@ async def test_publish_defaults_to_half_hour_market_refresh(client: httpx.AsyncC
     assert execution["snapshot_interval_seconds"] == settings.simulation_pnl_refresh_seconds
 
 
-async def test_scheduled_run_invalidates_account_market_cache() -> None:
+async def test_scheduled_run_invalidates_quote_cache_but_keeps_kline() -> None:
     account = SimulationAccount(
         name="刷新缓存测试",
         strategy_id=1,
@@ -397,11 +397,16 @@ async def test_scheduled_run_invalidates_account_market_cache() -> None:
         cash=100_000,
         equity=100_000,
     )
-    key = "test:simulation:stale-kline"
-    cache.set(key, "stale", 120, tags={"dataset:a_share:600519:1d:qfq"})
-    assert cache.get(key) == "stale"
+    quote_key = "test:simulation:stale-quote"
+    kline_key = "test:simulation:stale-kline"
+    cache.set(quote_key, "stale", 120, tags={"quote:a_share:600519"})
+    cache.set(kline_key, "stale", 120, tags={"dataset:a_share:600519:1d:qfq"})
+    assert cache.get(quote_key) == "stale"
     assert await simulation_engine.refresh_market_data(account) >= 1
-    assert cache.get(key) is None
+    # 快照必须失效，K 线缓存要保留：K 线页与仿真共用 dataset 标签，
+    # 每轮 tick 都清会让页面每次都冷启动回源。
+    assert cache.get(quote_key) is None
+    assert cache.get(kline_key) == "stale"
 
 
 @pytest.mark.parametrize("template_key", list(TEMPLATES))
@@ -488,7 +493,9 @@ def test_signal_message_contains_only_decision_fields() -> None:
     )
     assert message == (
         "【测试策略 · 收盘】2026-11-24\n"
-        "M0 豆粕连续：空仓｜参考价 3,122\n"
+        "M0 豆粕连续：空仓\n"
+        "\n"
+        "总资产 10,000.00\n"
         "注意：今日日线尚未入库，本次基于 2026-11-23 的收盘数据；"
         "数据更新后仿真会按新目标自动调仓"
     )
@@ -510,6 +517,7 @@ def test_signal_message_compacts_actionable_target() -> None:
                 "previous_target": 0,
                 "action": "open_long",
                 "price": 4.12,
+                "weight": 1.0,
                 "position": 0.0,
             }
         ],
@@ -517,7 +525,9 @@ def test_signal_message_compacts_actionable_target() -> None:
     )
     assert message == (
         "【集合竞价 · 早盘】2026-11-24\n"
-        "600930 华电新能：开多 +1｜参考价 4.12"
+        "600930 华电新能：开多｜仓位 100.00%｜价格 4.12\n"
+        "\n"
+        "总资产 1,000,000.00"
     )
 
 
@@ -671,7 +681,7 @@ async def test_auto_signal_skips_unchanged_target_but_manual_push_resends(
     )
     deliveries: list[str] = []
 
-    async def fake_deliver(message: str):
+    async def fake_deliver(message: str, *, account_id: int = 0):
         deliveries.append(message)
         return (
             [{"channel": "wecom", "enabled": True, "sent": True, "error": ""}],
@@ -742,7 +752,7 @@ async def test_auto_signal_skips_unchanged_target_but_manual_push_resends(
     )
     assert manual.dispatched is True
     assert len(deliveries) == 1
-    assert "M0 豆粕连续：持有 -1｜参考价 3,105" in deliveries[0]
+    assert "M0 豆粕连续：持有｜仓位 100.00%（空）｜价格 3,105" in deliveries[0]
 
     cross_slot_duplicate = await signal_notifier.push_account(
         account_id,
@@ -766,7 +776,7 @@ async def test_auto_signal_skips_unchanged_target_but_manual_push_resends(
     )
     assert changed.reason == "sent"
     assert len(deliveries) == 2
-    assert "M0 豆粕连续：开多 +1｜参考价 3,105" in deliveries[-1]
+    assert "M0 豆粕连续：开多｜仓位 100.00%｜价格 3,105" in deliveries[-1]
 
     async with SessionFactory() as cleanup:
         row = await cleanup.get(SimulationAccount, account_id)
@@ -787,7 +797,7 @@ async def test_close_signal_can_always_push_unchanged_target(
     )
     deliveries: list[str] = []
 
-    async def fake_deliver(message: str):
+    async def fake_deliver(message: str, *, account_id: int = 0):
         deliveries.append(message)
         return (
             [{"channel": "wecom", "enabled": True, "sent": True, "error": ""}],
@@ -851,7 +861,7 @@ async def test_close_signal_can_always_push_unchanged_target(
     assert result.reason == "sent"
     assert result.dispatched is True
     assert len(deliveries) == 1
-    assert "M0 豆粕连续：持有 -1｜参考价 3,105" in deliveries[0]
+    assert "M0 豆粕连续：持有｜仓位 100.00%（空）｜价格 3,105" in deliveries[0]
 
     async with SessionFactory() as cleanup:
         row = await cleanup.get(SimulationAccount, account_id)
@@ -872,7 +882,7 @@ async def test_night_signal_can_always_push_unchanged_target(
     )
     deliveries: list[str] = []
 
-    async def fake_deliver(message: str):
+    async def fake_deliver(message: str, *, account_id: int = 0):
         deliveries.append(message)
         return (
             [{"channel": "wecom", "enabled": True, "sent": True, "error": ""}],
@@ -936,7 +946,7 @@ async def test_night_signal_can_always_push_unchanged_target(
     assert result.reason == "sent"
     assert result.dispatched is True
     assert len(deliveries) == 1
-    assert "M0 豆粕连续：持有 -1｜参考价 3,105" in deliveries[0]
+    assert "M0 豆粕连续：持有｜仓位 100.00%（空）｜价格 3,105" in deliveries[0]
 
     async with SessionFactory() as cleanup:
         row = await cleanup.get(SimulationAccount, account_id)
@@ -1141,14 +1151,14 @@ async def test_morning_close_and_night_signal_push(
         )
         assert close.action == "hold"
         assert "· 收盘】" in close.message
-        assert "持有 -1" in close.message
+        assert "持有｜仓位 100.00%（空）" in close.message
 
         night = await signal_notifier.push_account(
             account_id, "night", force=True, evaluate=False
         )
         assert night.action == "hold"
         assert "· 夜盘】" in night.message
-        assert "持有 -1" in night.message
+        assert "持有｜仓位 100.00%（空）" in night.message
 
         rows = list(
             (

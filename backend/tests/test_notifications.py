@@ -171,7 +171,7 @@ async def test_failed_channel_retries_without_resending_successful_channel(
     attempts: list[str] = []
     feishu_fails = True
 
-    async def fake_send_channel(channel: str, text: str) -> None:
+    async def fake_send_channel(channel: str, text: str, *, meta: dict | None = None) -> None:
         nonlocal feishu_fails
         attempts.append(channel)
         if channel == "feishu" and feishu_fails:

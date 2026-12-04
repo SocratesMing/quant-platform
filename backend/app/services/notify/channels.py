@@ -18,11 +18,12 @@ import httpx
 
 from app.core.config import settings
 
-CHANNELS = ("email", "feishu", "wecom")
+CHANNELS = ("email", "feishu", "wecom", "local")
 CHANNEL_LABELS = {
     "email": "邮件",
     "feishu": "飞书",
     "wecom": "企业微信",
+    "local": "本地信号盒子",
 }
 REQUEST_TIMEOUT_SECONDS = 10.0
 WECOM_WEBHOOK_BASE_URL = "https://qyapi.weixin.qq.com/cgi-bin/webhook/send"
@@ -55,6 +56,7 @@ def format_signal_text(
     price: float | None,
     signal_time: str,
     instrument_name: str = "",
+    pnl_lines: list[str] | None = None,
 ) -> str:
     instrument = f"{instrument_name}（{symbol}）" if instrument_name else symbol
     lines = [
@@ -65,6 +67,8 @@ def format_signal_text(
     ]
     if price is not None:
         lines.append(f"参考价格：{price:,.4f}".rstrip("0").rstrip("."))
+    if pnl_lines:
+        lines.extend(("", *pnl_lines))
     lines.extend(("", "仅供研究观察，不构成投资建议。"))
     return "\n".join(lines)
 
@@ -234,12 +238,23 @@ async def send_wecom(text: str) -> None:
         )
 
 
-async def send_channel(channel: str, text: str) -> None:
+async def send_channel(
+    channel: str, text: str, *, meta: dict[str, Any] | None = None
+) -> None:
     if channel == "email":
         await send_email(text)
     elif channel == "feishu":
         await send_feishu(text)
     elif channel == "wecom":
         await send_wecom(text)
+    elif channel == "local":
+        from app.services.notify.local_store import save_message  # noqa: PLC0415
+
+        payload = dict(meta or {})
+        await save_message(
+            text,
+            kind=str(payload.get("kind") or "test"),
+            source=str(payload.get("source") or ""),
+        )
     else:
         raise NotificationError(f"未知通知渠道：{channel}")

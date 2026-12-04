@@ -7,7 +7,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field, field_validator
 
-NotificationChannel = Literal["email", "feishu", "wecom"]
+NotificationChannel = Literal["email", "feishu", "wecom", "local"]
 
 
 class SignalNotificationRequest(BaseModel):

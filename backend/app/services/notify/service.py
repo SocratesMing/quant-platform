@@ -26,6 +26,7 @@ from app.services.notify.channels import (
     format_test_text,
     send_channel,
 )
+from app.services.portfolio.pnl import format_pnl_lines
 
 
 def _channel_enabled(channel: str) -> bool:
@@ -33,6 +34,7 @@ def _channel_enabled(channel: str) -> bool:
         "email": bool(settings.notify_email_enabled),
         "feishu": bool(settings.notify_feishu_enabled),
         "wecom": bool(settings.notify_wecom_enabled),
+        "local": bool(settings.notify_local_enabled),
     }[channel]
 
 
@@ -113,6 +115,11 @@ async def dispatch_signal(
         instrument_name = symbol_cache.name_map(MarketKey(market), [symbol]).get(symbol, "")
     except ValueError:
         instrument_name = ""
+    pnl_lines = (
+        format_pnl_lines({symbol: float(price)}, symbols=[symbol])
+        if price is not None and float(price) > 0
+        else []
+    )
     text = format_signal_text(
         strategy_name=strategy_name,
         market=market,
@@ -122,11 +129,16 @@ async def dispatch_signal(
         price=price,
         signal_time=signal_time_text,
         instrument_name=instrument_name,
+        pnl_lines=pnl_lines,
     )
 
     async def send_one(channel: str) -> tuple[str, bool, str | None]:
         try:
-            await send_channel(channel, text)
+            await send_channel(
+                channel,
+                text,
+                meta={"kind": "strategy", "source": f"strategy-{strategy_id}"},
+            )
             return channel, True, None
         except Exception as exc:  # noqa: BLE001 - one channel must not stop the others
             message = str(exc) if isinstance(exc, NotificationError) else type(exc).__name__
@@ -184,7 +196,7 @@ async def probe_channel(channel: str) -> tuple[bool, str, dict[str, Any]]:
     if channel not in CHANNELS:
         return False, f"未知通知渠道：{channel}", {}
     try:
-        await send_channel(channel, format_test_text(channel))
+        await send_channel(channel, format_test_text(channel), meta={"kind": "test"})
     except Exception as exc:  # noqa: BLE001
         message = str(exc) if isinstance(exc, NotificationError) else type(exc).__name__
         return False, f"{CHANNEL_LABELS[channel]}测试失败：{message}", {"channel": channel}
