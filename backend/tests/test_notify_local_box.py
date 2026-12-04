@@ -136,3 +136,11 @@ async def test_local_box_can_be_the_only_enabled_channel(client, isolated_config
         json={"values": {"notify.enabled": True, "notify.api_token": "t", "notify.local.enabled": True}},
     )
     assert response.status_code == 200, response.text
+    # 还原全局配置，避免污染其它用例（isolated_config 的 teardown 会重新 apply）。
+    await client.put(
+        "/settings",
+        json={
+            "values": {"notify.enabled": False, "notify.local.enabled": False},
+            "clear": ["notify.api_token"],
+        },
+    )

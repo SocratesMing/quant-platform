@@ -4,6 +4,7 @@ import type { LocalSignalMessage } from '@/types'
 import {
   canShowDesktopToast,
   electLeader,
+  mergeSignalPages,
   splitSignalMessage,
   type LeaderState,
 } from '@/utils/signalBox'
@@ -89,7 +90,7 @@ export const useSignalBoxStore = defineStore('signalBox', {
         )
         if (this.ready) fresh.forEach((item) => this.toast(item))
         this.ready = true
-        this.items = payload.items
+        this.items = mergeSignalPages(this.items, payload.items)
         this.unread = payload.unread
         this.hasMore = payload.has_more
         if (payload.items.length) {

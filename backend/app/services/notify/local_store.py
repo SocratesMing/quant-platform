@@ -28,15 +28,18 @@ def _title_of(text: str) -> str:
 async def save_message(text: str, *, kind: str = "simulation", source: str = "") -> int:
     """写入一条本地消息，返回主键；随后按保留策略裁剪。"""
     body = str(text or "")
-    row = LocalSignalMessage(
-        kind=str(kind or "simulation")[:16],
-        source=str(source or "")[:64],
-        title=_title_of(body),
-        body=body,
-    )
+
+    def _row() -> LocalSignalMessage:
+        return LocalSignalMessage(
+            kind=str(kind or "simulation")[:16],
+            source=str(source or "")[:64],
+            title=_title_of(body),
+            body=body,
+        )
 
     async def _write() -> int:
         async with SessionFactory() as session:
+            row = _row()
             session.add(row)
             await session.commit()
             await session.refresh(row)

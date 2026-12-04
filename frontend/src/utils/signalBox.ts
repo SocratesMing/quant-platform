@@ -30,3 +30,21 @@ export function electLeader(now: number, stored: LeaderState, tabId: string): bo
 export function canShowDesktopToast(enabled: boolean, permission: string): boolean {
   return Boolean(enabled) && permission === 'granted'
 }
+
+/**
+ * 轮询只取第一页；把已加载的更早消息和本地已读标记合并回来，
+ * 否则「加载更早」5 秒后就会被下一次轮询冲掉。
+ */
+export function mergeSignalPages<T extends { id: number; read_at: string | null }>(
+  current: T[],
+  next: T[],
+): T[] {
+  if (!next.length) return current
+  const byId = new Map(current.map((item) => [item.id, item]))
+  const merged = next.map((item) => {
+    const older = byId.get(item.id)
+    return older?.read_at && !item.read_at ? { ...item, read_at: older.read_at } : item
+  })
+  const minNext = Math.min(...next.map((item) => item.id))
+  return [...merged, ...current.filter((item) => item.id < minNext)]
+}

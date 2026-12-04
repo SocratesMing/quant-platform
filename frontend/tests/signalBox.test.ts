@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { canShowDesktopToast, electLeader, splitSignalMessage } from '../src/utils/signalBox.ts'
+import { canShowDesktopToast, electLeader, mergeSignalPages, splitSignalMessage } from '../src/utils/signalBox.ts'
 
 describe('signal box helpers', () => {
   it('splits the first bracketed line as title and keeps body newlines', () => {
@@ -22,5 +22,36 @@ describe('signal box helpers', () => {
     assert.equal(canShowDesktopToast(true, 'denied'), false)
     assert.equal(canShowDesktopToast(true, 'default'), false)
     assert.equal(canShowDesktopToast(false, 'granted'), false)
+  })
+})
+
+describe('mergeSignalPages', () => {
+  const base = {
+    kind: 'simulation',
+    source: 'sim-7',
+    title: 't',
+    body: 'b',
+    created_at: '2026-12-04T10:00:00',
+  }
+
+  it('keeps older loaded pages and local read flags when a poll refreshes page one', () => {
+    const current = [
+      { id: 5, ...base, read_at: '2026-12-04T10:01:00' },
+      { id: 4, ...base, read_at: null },
+      { id: 3, ...base, read_at: null },
+      { id: 2, ...base, read_at: null },
+      { id: 1, ...base, read_at: null },
+    ]
+    const next = [
+      { id: 6, ...base, read_at: null },
+      { id: 5, ...base, read_at: null },
+      { id: 4, ...base, read_at: null },
+    ]
+    const merged = mergeSignalPages(current, next)
+    assert.deepEqual(
+      merged.map((item) => item.id),
+      [6, 5, 4, 3, 2, 1],
+    )
+    assert.equal(merged[1].read_at, '2026-12-04T10:01:00')
   })
 })
