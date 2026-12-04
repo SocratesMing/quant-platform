@@ -42,3 +42,34 @@ class SignalNotificationResponse(BaseModel):
     deduplicated: bool = False
     reason: str = ""
     channels: list[NotificationChannelResult] = Field(default_factory=list)
+
+
+class LocalSignalMessageRead(BaseModel):
+    id: int
+    kind: str
+    source: str
+    title: str
+    body: str
+    created_at: datetime
+    read_at: datetime | None = None
+
+
+class LocalSignalListResponse(BaseModel):
+    items: list[LocalSignalMessageRead] = Field(default_factory=list)
+    unread: int = 0
+    has_more: bool = False
+
+
+class LocalUnreadResponse(BaseModel):
+    unread: int = 0
+    latest_id: int = 0
+
+
+class LocalReadRequest(BaseModel):
+    ids: list[int] | None = None
+    all: bool = False
+
+
+class LocalReadResponse(BaseModel):
+    updated: int = 0
+    unread: int = 0

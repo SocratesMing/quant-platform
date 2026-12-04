@@ -4,13 +4,21 @@ from __future__ import annotations
 
 import hmac
 
-from fastapi import APIRouter, Depends, Header, HTTPException, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import db_session
 from app.core.config import settings
-from app.schemas.notify import SignalNotificationRequest, SignalNotificationResponse
-from app.services.notify import dispatch_signal
+from app.schemas.notify import (
+    LocalReadRequest,
+    LocalReadResponse,
+    LocalSignalListResponse,
+    LocalSignalMessageRead,
+    LocalUnreadResponse,
+    SignalNotificationRequest,
+    SignalNotificationResponse,
+)
+from app.services.notify import dispatch_signal, local_store
 from app.services.strategy.manager import get_strategy
 
 router = APIRouter(prefix="/notifications", tags=["通知"])
@@ -68,3 +76,46 @@ async def publish_signal(
         signal_time=payload.signal_time,
         extra=payload.params,
     )
+
+
+@router.get(
+    "/local",
+    response_model=LocalSignalListResponse,
+    summary="本地信号盒子：消息列表（倒序，支持翻页）",
+)
+async def list_local_signals(
+    limit: int = Query(50, ge=1, le=200),
+    before_id: int | None = Query(None, description="取 id 小于该值的更早消息"),
+) -> LocalSignalListResponse:
+    rows = await local_store.list_messages(limit=limit, before_id=before_id)
+    items = [LocalSignalMessageRead.model_validate(row, from_attributes=True) for row in rows]
+    return LocalSignalListResponse(
+        items=items,
+        unread=await local_store.unread_count(),
+        has_more=len(items) == limit,
+    )
+
+
+@router.get(
+    "/local/unread",
+    response_model=LocalUnreadResponse,
+    summary="本地信号盒子：未读数与最新消息 id",
+)
+async def local_unread() -> LocalUnreadResponse:
+    return LocalUnreadResponse(
+        unread=await local_store.unread_count(),
+        latest_id=await local_store.latest_id(),
+    )
+
+
+@router.post(
+    "/local/read",
+    response_model=LocalReadResponse,
+    summary="本地信号盒子：标记已读（指定 id 或全部）",
+)
+async def mark_local_read(payload: LocalReadRequest) -> LocalReadResponse:
+    if not payload.all and not payload.ids:
+        # 既没指定 id 也没要求全部已读：不改动任何记录。
+        return LocalReadResponse(updated=0, unread=await local_store.unread_count())
+    updated = await local_store.mark_read(ids=None if payload.all else payload.ids)
+    return LocalReadResponse(updated=updated, unread=await local_store.unread_count())

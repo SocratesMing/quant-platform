@@ -71,3 +71,36 @@ async def test_local_channel_disabled_writes_nothing(monkeypatch: pytest.MonkeyP
     monkeypatch.setattr(settings, "notify_enabled", True)
     monkeypatch.setattr(settings, "notify_local_enabled", False)
     assert "local" not in enabled_channels()
+
+BASE = "http://test/api/v1"
+
+
+@pytest.fixture
+async def client():
+    import httpx
+
+    from app.main import app
+
+    transport = httpx.ASGITransport(app=app)
+    async with httpx.AsyncClient(transport=transport, base_url=BASE, timeout=60.0) as http:
+        yield http
+
+
+async def test_local_box_api_lists_and_marks_read(client) -> None:
+    await save_message("【测试 · 收盘】2026-12-04\n空仓", kind="test")
+    payload = (await client.get("/notifications/local?limit=20")).json()
+    assert payload["items"][0]["title"] == "测试 · 收盘"
+    assert payload["unread"] >= 1
+
+    unread = (await client.get("/notifications/local/unread")).json()
+    assert unread["latest_id"] == payload["items"][0]["id"]
+
+    result = (await client.post("/notifications/local/read", json={"all": True})).json()
+    assert result["unread"] == 0
+
+
+async def test_local_read_requires_ids_or_all(client) -> None:
+    await save_message("【测试 · 夜盘】2026-12-04\n空仓", kind="test")
+    result = (await client.post("/notifications/local/read", json={})).json()
+    assert result["updated"] == 0
+    assert result["unread"] == 1
