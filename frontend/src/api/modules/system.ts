@@ -6,6 +6,9 @@ import type {
   AgentSessionSummary,
   AgentStatus,
   AgentStreamEvent,
+  LocalReadResult,
+  LocalSignalList,
+  LocalUnreadState,
   MarketKey,
   SettingsTestResult,
   SettingsTestTarget,
@@ -18,6 +21,7 @@ import type {
   WatchItem,
   WatchQuote,
 } from '@/types'
+import { isAbortError } from '@/utils/agentView'
 
 export const systemApi = {
   info: () =>
@@ -61,6 +65,16 @@ export const settingsApi = {
       data: { target, ...extra },
       timeout: 60_000,
     }),
+}
+
+export const signalBoxApi = {
+  list: (params: { limit?: number; before_id?: number } = {}) =>
+    request<LocalSignalList>({ url: '/notifications/local', params }),
+
+  unread: () => request<LocalUnreadState>({ url: '/notifications/local/unread' }),
+
+  read: (payload: { ids?: number[]; all?: boolean }) =>
+    request<LocalReadResult>({ url: '/notifications/local/read', method: 'POST', data: payload }),
 }
 
 export const watchlistApi = {
@@ -172,6 +186,7 @@ export const agentApi = {
         signal,
       })
     } catch (error) {
+      if (isAbortError(error)) throw error
       throw toFailure(error)
     }
 

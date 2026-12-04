@@ -4,5 +4,5 @@
 export { ashareApi, dataApi, marketApi, symbolApi } from './modules/market'
 export { backtestApi, factorApi, strategyApi } from './modules/strategy'
 export { runtimeApi } from './modules/runtime'
-export { agentApi, settingsApi, syncApi, systemApi, watchlistApi } from './modules/system'
+export { agentApi, settingsApi, signalBoxApi, syncApi, systemApi, watchlistApi } from './modules/system'
 export { connectivity, isOffline, probeBackend } from './http'

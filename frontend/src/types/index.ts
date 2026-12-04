@@ -576,6 +576,22 @@ export interface SimulationOrder {
   filled_at: string | null
 }
 
+export interface SimulationSignalDetail {
+  symbol: string
+  name?: string
+  action?: string
+  quantity?: number
+  avg_price?: number
+  price?: number
+  multiplier?: number
+  pnl?: number | null
+  pnl_pct?: number | null
+  opened_at?: string
+  holding_days?: number | null
+  holding_text?: string
+  source?: 'estimate' | 'realized' | string
+}
+
 export interface SimulationSignal {
   id: number
   simulation_id: number
@@ -584,6 +600,7 @@ export interface SimulationSignal {
   source: string
   targets: Record<string, number>
   prices: Record<string, number>
+  details?: Record<string, SimulationSignalDetail>
   slot?: 'bar' | 'morning' | 'close' | 'night'
   action?: string
   action_cn?: string
@@ -1662,4 +1679,31 @@ export interface AshareIndexConstituents {
   members: AshareIndexConstituent[]
   source: string
   errors: Record<string, string>
+}
+
+// ---------------------------------------------------------------- 本地信号盒子
+export interface LocalSignalMessage {
+  id: number
+  kind: string
+  source: string
+  title: string
+  body: string
+  created_at: string
+  read_at: string | null
+}
+
+export interface LocalSignalList {
+  items: LocalSignalMessage[]
+  unread: number
+  has_more: boolean
+}
+
+export interface LocalUnreadState {
+  unread: number
+  latest_id: number
+}
+
+export interface LocalReadResult {
+  updated: number
+  unread: number
 }
