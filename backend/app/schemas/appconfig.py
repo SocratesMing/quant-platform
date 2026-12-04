@@ -125,6 +125,7 @@ class SettingsTestRequest(BaseModel):
         "email",
         "feishu",
         "wecom",
+        "local",
     ]
     market: str | None = None
     symbol: str | None = None

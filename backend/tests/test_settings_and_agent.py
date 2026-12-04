@@ -304,7 +304,7 @@ async def test_notification_publish_api_auth_running_scope_and_dedup(
 
     sent_targets: list[int] = []
 
-    async def fake_send_channel(channel: str, text: str) -> None:
+    async def fake_send_channel(channel: str, text: str, *, meta: dict | None = None) -> None:
         assert channel == "wecom"
         sent_targets.append(1 if "目标仓位：多头" in text else 0)
 

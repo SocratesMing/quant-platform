@@ -25,7 +25,7 @@ async def probe(
 ) -> tuple[bool, str, dict[str, Any]]:
     if target == "llm":
         return await probe_llm()
-    if target in {"email", "feishu", "wecom"}:
+    if target in {"email", "feishu", "wecom", "local"}:
         from app.services.notify import probe_channel  # noqa: PLC0415
 
         return await probe_channel(target)

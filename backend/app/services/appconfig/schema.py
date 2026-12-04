@@ -885,6 +885,31 @@ FIELDS: tuple[FieldSpec, ...] = (
             "新信号会并行发送到所有已配置群。"
         ),
     ),
+    FieldSpec(
+        key="notify.local.enabled",
+        label="启用本地信号盒子",
+        group="notify",
+        target="notify_local_enabled",
+        kind="bool",
+        default=False,
+        provider="local",
+        section="本地信号盒子",
+        description=(
+            "站内通知渠道：与企业微信收到同一条信号文案，消息落库后可随时回看，"
+            "并可在浏览器弹出桌面通知（Windows 右下角）。"
+        ),
+    ),
+    FieldSpec(
+        key="notify.local.keep_days",
+        label="消息保留天数",
+        group="notify",
+        target="notify_local_keep_days",
+        kind="int",
+        default=30,
+        provider="local",
+        section="本地信号盒子",
+        description="超过该天数的本地消息会自动清理；最多保留 1000 条。",
+    ),
     # ------------------------------------------------------------ Agent
     FieldSpec(
         key="agent.enabled",

@@ -104,3 +104,35 @@ async def test_local_read_requires_ids_or_all(client) -> None:
     result = (await client.post("/notifications/local/read", json={})).json()
     assert result["updated"] == 0
     assert result["unread"] == 1
+
+@pytest.fixture
+def isolated_config(tmp_path, monkeypatch):
+    """把全局配置对象换成临时目录里的实例，避免污染真实 settings.json。"""
+    import app.api.v1.settings as settings_api
+    from app.core.secrets import SecretBox
+    from app.services.appconfig import store as store_module
+
+    box = SecretBox(tmp_path / ".settings.key", "unit-test-master-key")
+    fresh = store_module.AppConfigStore(tmp_path / "settings.json", box)
+    fresh.load()
+    fresh.apply()
+    monkeypatch.setattr(store_module, "app_config", fresh)
+    monkeypatch.setattr(settings_api, "app_config", fresh)
+    yield fresh
+    fresh.apply()
+
+
+async def test_settings_exposes_local_box_next_to_wecom(client, isolated_config) -> None:
+    view = (await client.get("/settings")).json()
+    fields = {field["key"]: field for group in view["groups"] for field in group["fields"]}
+    assert fields["notify.local.enabled"]["section"] == "本地信号盒子"
+    assert fields["notify.local.enabled"]["provider"] == "local"
+    assert fields["notify.wecom.enabled"]["section"] == "企业微信"
+
+
+async def test_local_box_can_be_the_only_enabled_channel(client, isolated_config) -> None:
+    response = await client.put(
+        "/settings",
+        json={"values": {"notify.enabled": True, "notify.api_token": "t", "notify.local.enabled": True}},
+    )
+    assert response.status_code == 200, response.text

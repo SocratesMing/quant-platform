@@ -250,8 +250,12 @@ class AppConfigStore:
         email_enabled = bool(self._value_for_validation("notify.email.enabled"))
         feishu_enabled = bool(self._value_for_validation("notify.feishu.enabled"))
         wecom_enabled = bool(self._value_for_validation("notify.wecom.enabled"))
-        if not any((email_enabled, feishu_enabled, wecom_enabled)):
-            raise ConfigError("启用信号推送时至少需要开启邮件、飞书或企业微信中的一个渠道")
+        local_enabled = bool(self._value_for_validation("notify.local.enabled"))
+        if not any((email_enabled, feishu_enabled, wecom_enabled, local_enabled)):
+            raise ConfigError("启用信号推送时至少需要开启邮件、飞书、企业微信或本地信号盒子中的一个渠道")
+        keep_days = int(self._value_for_validation("notify.local.keep_days") or 30)
+        if keep_days < 1:
+            raise ConfigError("本地信号盒子的消息保留天数必须大于 0")
 
         required_email = (
             ("notify.email.smtp_host", "SMTP 主机"),
