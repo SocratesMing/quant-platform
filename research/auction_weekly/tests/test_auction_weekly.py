@@ -192,8 +192,125 @@ def test_ths_flow_numeric_values_are_billion_yuan() -> None:
     assert signal_today.parse_ths_flow_amount("2.4亿") == pytest.approx(2.4e8)
 
 
+def test_ths_five_day_table_does_not_require_page_info() -> None:
+    html = """
+    <table>
+      <thead>
+        <tr>
+          <th>序号</th><th>行业</th><th>公司家数</th><th>行业指数</th>
+          <th>阶段涨跌幅</th><th>流入资金(亿)</th><th>流出资金(亿)</th><th>净额(亿)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td><a href="http://q.10jqka.com.cn/thshy/detail/code/881129/">通信设备</a></td><td>93</td><td>7525.87</td><td>19.76%</td><td>385.75</td><td>301.99</td><td>83.76</td></tr>
+        <tr><td>2</td><td><a href="http://q.10jqka.com.cn/thshy/detail/code/881121/">半导体</a></td><td>190</td><td>13547.30</td><td>17.85%</td><td>740.72</td><td>709.84</td><td>30.88</td></tr>
+        <tr><td>3</td><td><a href="http://q.10jqka.com.cn/thshy/detail/code/881999/">传统行业</a></td><td>20</td><td>1000.00</td><td>-1.00%</td><td>10.00</td><td>12.34</td><td>-2.34</td></tr>
+      </tbody>
+    </table>
+    """
+    frame = signal_today.parse_ths_industry_flow_html(html)
+    assert frame["行业"].tolist() == ["通信设备", "半导体", "传统行业"]
+    assert frame["industry_code"].tolist() == ["881129", "881121", "881999"]
+    assert frame["main_net_inflow"].tolist() == pytest.approx(
+        [8.376e9, 3.088e9, -2.34e8]
+    )
+
+
+def test_candidate_rows_reuse_sector_codes_from_flow_table(monkeypatch) -> None:
+    calls: list[tuple[str, str]] = []
+
+    def fail_industry_index():
+        raise AssertionError("行业代码表不应被再次请求")
+
+    def fake_fetch_industry(name: str, code: str):
+        calls.append((name, code))
+        return (
+            name,
+            [
+                {
+                    "symbol": "600001",
+                    "name": "测试股份",
+                    "sector": name,
+                    "current_market_cap": 10_000_000_000.0,
+                    "current_pe": 20.0,
+                    "current_amount": 100_000_000.0,
+                }
+            ],
+            "",
+        )
+
+    monkeypatch.setattr(signal_today.ak, "stock_board_industry_name_ths", fail_industry_index)
+    monkeypatch.setattr(signal_today, "fetch_industry", fake_fetch_industry)
+    rows = signal_today.candidate_rows_for_sectors(
+        ["通信设备"],
+        cached={},
+        workers=1,
+        sector_codes={"通信设备": "881129"},
+    )
+    assert calls == [("通信设备", "881129")]
+    assert rows["symbol"].tolist() == ["600001"]
+
+
+def test_ths_js_loader_reads_packaged_path(tmp_path, monkeypatch) -> None:
+    script = tmp_path / "ths.js"
+    script.write_text("function v() { return 'cookie'; }", encoding="utf-8")
+    monkeypatch.setattr(signal_today, "get_ths_js", lambda _: script)
+    assert signal_today._load_ths_js() == "function v() { return 'cookie'; }"
+
+
+def test_ths_five_day_fetch_warms_base_ajax_first(monkeypatch) -> None:
+    calls: list[str] = []
+    html = """
+    <table>
+      <thead><tr><th>行业</th><th>净额(亿)</th></tr></thead>
+      <tbody><tr><td><a href="/thshy/detail/code/881129/">通信设备</a></td><td>8.5</td></tr></tbody>
+    </table>
+    """
+
+    class Response:
+        content = html.encode("gbk")
+
+        @staticmethod
+        def raise_for_status() -> None:
+            return None
+
+    class Session:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            return False
+
+        @staticmethod
+        def get(url: str, **_):
+            calls.append(url)
+            return Response()
+
+    class Racer:
+        @staticmethod
+        def eval(_):
+            return None
+
+        @staticmethod
+        def call(_):
+            return "cookie"
+
+    monkeypatch.setattr(signal_today.requests, "Session", Session)
+    monkeypatch.setattr(signal_today.py_mini_racer, "MiniRacer", Racer)
+    monkeypatch.setattr(signal_today, "_load_ths_js", lambda: "js")
+
+    frame = signal_today._fetch_ths_industry_flow_page(1)
+    assert calls == [
+        signal_today.THS_FLOW_REFERER,
+        signal_today.THS_BASE_FLOW_URL,
+        signal_today.THS_FIVE_DAY_FLOW_URL,
+    ]
+    assert frame.iloc[0]["industry_code"] == "881129"
+
+
 def test_fuyao_auction_snapshot_uses_official_endpoint() -> None:
     calls: list[tuple[str, dict]] = []
+    signal_today.auction_service.clear_cache()
 
     class Provider:
         def _request(self, path: str, params: dict) -> dict:
@@ -233,6 +350,8 @@ def test_fuyao_auction_snapshot_uses_official_endpoint() -> None:
 
 
 def test_fuyao_auction_snapshot_rejects_not_ready() -> None:
+    signal_today.auction_service.clear_cache()
+
     class Provider:
         def _request(self, path: str, params: dict) -> dict:
             return {"data_status": "not_ready", "item": []}

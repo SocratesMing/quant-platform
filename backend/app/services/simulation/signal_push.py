@@ -90,6 +90,7 @@ class SignalPushResult:
     saved_path: str = ""
     dispatched: bool = False
     reason: str = ""
+    catch_up: bool = False
     channels: list[dict[str, Any]] = field(default_factory=list)
 
 
@@ -361,9 +362,13 @@ def format_signal_message(
     initial_capital: float = 0.0,
     note: str = "",
     details: dict[str, dict[str, Any]] | None = None,
+    catch_up: bool = False,
 ) -> str:
     del account_name, strategy_name
-    lines = [f"【{title} · {_SLOT_CN[slot]}】{signal_date}"]
+    suffix = "（补发）" if catch_up else ""
+    lines = [f"【{title} · {_SLOT_CN[slot]}】{signal_date}{suffix}"]
+    if catch_up:
+        lines.append("补发：错过定时推送，信号可能滞后，请结合最新行情使用")
     if not rows:
         lines.append("空仓｜无符合条件的标的")
     for row in rows:
@@ -523,6 +528,7 @@ class SimulationSignalNotifier:
                     symbol,
                 )
                 night_date = _night_session_date(market, now) if night_at else None
+                catch_up = False
                 if slot is None:
                     slot = self._due_slot(
                         execution,
@@ -532,6 +538,18 @@ class SimulationSignalNotifier:
                         night_at,
                         night_date,
                     )
+                    if slot is None:
+                        # 到点窗口已过（服务重启 / 长时间离线 / 调度漏跑）时补发：
+                        # 判断今天该发而未发的时段，补发一条并标记「补发」。
+                        slot = self._missed_slot(
+                            execution,
+                            now,
+                            morning_at,
+                            close_at,
+                            night_at,
+                            night_date,
+                        )
+                        catch_up = slot is not None
                     if slot is None:
                         return SignalPushResult(account_id, "morning", reason="not_due")
                 today = now.date().isoformat()
@@ -559,18 +577,34 @@ class SimulationSignalNotifier:
                 primary_symbol = "" if is_portfolio else symbol
 
             error_note = ""
+            pnl_error_note = ""
+            evaluation_refreshed = False
             if slot in {"close", "night"} and evaluate:
                 # 收盘 / 夜盘信号必须先拿到最新目标；失败时仍用最近一次结果兜底。
                 try:
                     from app.services.simulation.service import simulation_service
 
                     await simulation_service.run_account(account_id, force=True)
+                    evaluation_refreshed = True
                 except Exception as exc:  # noqa: BLE001 - 行情 / 策略异常时仍发送兜底信号
                     error_note = f"策略重跑失败（{type(exc).__name__}），本次使用最近一次目标"
                     logger.warning(
                         "仿真账户 {} {}重跑失败：{}",
                         account_id,
                         _SLOT_CN[slot],
+                        exc,
+                    )
+
+            if not evaluation_refreshed:
+                try:
+                    from app.services.simulation.service import simulation_service
+
+                    await simulation_service.refresh_pnl_now(account_id)
+                except Exception as exc:  # noqa: BLE001 - 损益刷新失败不应阻断信号发送
+                    pnl_error_note = f"损益快照刷新失败（{type(exc).__name__}）"
+                    logger.warning(
+                        "仿真账户 {} 补发信号前损益刷新失败：{}",
+                        account_id,
                         exc,
                     )
 
@@ -625,6 +659,8 @@ class SimulationSignalNotifier:
                     )
                 if error_note:
                     note = f"{note}；{error_note}" if note else error_note
+                if pnl_error_note:
+                    note = f"{note}；{pnl_error_note}" if note else pnl_error_note
                 detail_actions = {
                     str(row["symbol"]): str(row.get("action") or "") for row in rows
                 }
@@ -669,6 +705,7 @@ class SimulationSignalNotifier:
                     initial_capital=float(account.notional_capital or 0.0),
                     note=note,
                     details=details,
+                    catch_up=catch_up,
                 )
                 saved_path = self._save_outbox(
                     account,
@@ -678,6 +715,7 @@ class SimulationSignalNotifier:
                     rows,
                     actions,
                     details=details,
+                    catch_up=catch_up,
                 )
                 if unchanged:
                     channels: list[dict[str, Any]] = []
@@ -699,6 +737,7 @@ class SimulationSignalNotifier:
                     bar_time=bar_time,
                     event_time=now.isoformat(timespec="seconds"),
                     details=details,
+                    catch_up=catch_up,
                 )
                 state[_STATE_KEYS[slot]] = {
                     "date": signal_date,
@@ -739,14 +778,15 @@ class SimulationSignalNotifier:
                     for row in rows
                 )
                 sent_count = sum(1 for item in channels if item["sent"])
+                slot_label = ("补发" if catch_up else "") + _SLOT_CN[slot]
                 if unchanged:
                     log_message = (
-                        f"{_SLOT_CN[slot]}信号无变化，跳过推送 · "
+                        f"{slot_label}信号无变化，跳过推送 · "
                         f"{target_text or '空仓'} · 存档 {saved_path}"
                     )
                 else:
                     log_message = (
-                        f"{_SLOT_CN[slot]}信号：{summary} · {target_text} · "
+                        f"{slot_label}信号：{summary} · {target_text} · "
                         f"推送 {sent_count}/{len(channels)} 渠道 · 存档 {saved_path}"
                     )
                 session.add(
@@ -767,6 +807,7 @@ class SimulationSignalNotifier:
                     saved_path=saved_path,
                     dispatched=dispatched,
                     reason=reason,
+                    catch_up=catch_up,
                     channels=channels,
                 )
 
@@ -807,6 +848,34 @@ class SimulationSignalNotifier:
             # 早盘窗口已过（服务重启 / 长时间离线），避免下午补发一条「早盘」信号。
             return None
         return "morning"
+
+    @staticmethod
+    def _missed_slot(
+        execution: dict[str, Any],
+        now: datetime,
+        morning_at: dt_time,
+        close_at: dt_time,
+        night_at: dt_time | None = None,
+        night_date: str | None = None,
+    ) -> Slot | None:
+        """返回「已过点但尚未发送」的时段，用于服务重启 / 调度漏跑后的补发。"""
+        today = now.date().isoformat()
+        # 收盘信号：当天收盘点已过、且仍在当天（留到 23:30，避免次日补发旧信号）。
+        if (
+            now.time() >= close_at
+            and now.time() < dt_time(23, 30)
+            and execution.get("signal_push_last_close") != today
+        ):
+            return "close"
+        # 夜盘信号：夜盘点已到（或已跨零点凌晨）且未发送，补到早盘前。
+        if (
+            night_at is not None
+            and night_date is not None
+            and execution.get("signal_push_last_night") != night_date
+            and (now.time() >= night_at or now.time() < morning_at)
+        ):
+            return "night"
+        return None
 
     # -------------------------------------------------------------- 数据组装
     @staticmethod
@@ -1081,12 +1150,13 @@ class SimulationSignalNotifier:
         bar_time: str,
         event_time: str | None = None,
         details: dict[str, dict[str, Any]] | None = None,
+        catch_up: bool = False,
     ) -> None:
         if slot == "night":
             signal_time = event_time or f"{today}T21:00+08:00"
         else:
             signal_time = f"{today}T{'09:00' if slot == 'morning' else '15:00'}"
-        source = f"push:{slot};bar:{(bar_time or 'na')[:10]}"
+        source = f"push:{slot}{':late' if catch_up else ''};bar:{(bar_time or 'na')[:10]}"
         existing = await session.scalar(
             select(SimulationSignal).where(
                 SimulationSignal.simulation_id == account.id,
@@ -1132,6 +1202,7 @@ class SimulationSignalNotifier:
         actions: dict[str, str],
         *,
         details: dict[str, dict[str, Any]] | None = None,
+        catch_up: bool = False,
     ) -> str:
         root = Path(settings.simulation_signal_outbox) / f"sim-{account.id}"
         root.mkdir(parents=True, exist_ok=True)
@@ -1145,6 +1216,7 @@ class SimulationSignalNotifier:
             "actions": actions,
             "rows": rows,
             "details": dict(details or {}),
+            "catch_up": catch_up,
             "message": message,
             "saved_at": datetime.now().isoformat(timespec="seconds"),
         }

@@ -49,9 +49,16 @@ async def test_every_template_produces_signals(template_key: str) -> None:
     assert namespace.param_specs, "模板应声明 PARAMS"
 
 
-@pytest.mark.parametrize("template_key", list(TEMPLATES))
+TRADEABLE_TEMPLATES = [key for key, value in TEMPLATES.items() if not value.get("research")]
+
+
+@pytest.mark.parametrize("template_key", TRADEABLE_TEMPLATES)
 async def test_every_template_can_take_a_position(template_key: str) -> None:
-    """回归测试：模板必须真的能产生开仓信号，而不是恒为空仓。"""
+    """回归测试：可交易模板必须真的能产生开仓信号，而不是恒为空仓。
+
+    带 ``research=True`` 的模板只作研究参考，依赖外盘/横截面等平台单标的
+    引擎拿不到的信息，因此不参与该契约。
+    """
     code = str(TEMPLATES[template_key]["code"])
     frame = await _frame()
     namespace = strategy_runtime.load(code)

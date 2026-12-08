@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "akquant_version": "0.3.84",
-  "unique_strategies": 8,
-  "passed": 8,
+  "unique_strategies": 16,
+  "passed": 16,
   "failed": 0,
   "cases": {
     "1-AI 策略 09-18 235401-e679\\strategy.py": {
@@ -60,6 +60,62 @@
       "orders": 1,
       "trades": 0,
       "end_market_value": 1064367.003587641
+    },
+    "27-集合竞价·五强板块周频选股 · AUCTION-FLOW5\\strategy.py": {
+      "ok": true,
+      "mode": "portfolio",
+      "orders": 0,
+      "trades": 0,
+      "end_market_value": 1000000.0
+    },
+    "28-尾盘强势·三日持有 · LS-MOM3\\strategy.py": {
+      "ok": true,
+      "mode": "portfolio",
+      "orders": 0,
+      "trades": 0,
+      "end_market_value": 1000000.0
+    },
+    "29-生猪多模型综合信号 · LH-ENSEMBLE\\strategy.py": {
+      "ok": true,
+      "mode": "signals",
+      "orders": 0,
+      "trades": 0,
+      "end_market_value": 1000000.0
+    },
+    "30-T+0 ETF 首小时动量 · 同日平仓\\strategy.py": {
+      "ok": true,
+      "mode": "signals",
+      "orders": 0,
+      "trades": 0,
+      "end_market_value": 1000000.0
+    },
+    "31-T+0 纳指ETF 隔夜反转 · 缺口选择\\strategy.py": {
+      "ok": true,
+      "mode": "signals",
+      "orders": 0,
+      "trades": 0,
+      "end_market_value": 1000000.0
+    },
+    "32-生猪反转趋势策略 · LH-REVERSAL\\strategy.py": {
+      "ok": true,
+      "mode": "signals",
+      "orders": 0,
+      "trades": 0,
+      "end_market_value": 1000000.0
+    },
+    "33-AI 策略 12-01 211110-eba2\\strategy.py": {
+      "ok": true,
+      "mode": "signals",
+      "orders": 0,
+      "trades": 0,
+      "end_market_value": 1000000.0
+    },
+    "35-AI 策略 12-01 220616-fe04\\strategy.py": {
+      "ok": true,
+      "mode": "signals",
+      "orders": 8,
+      "trades": 8,
+      "end_market_value": 942851.8674804454
     }
   }
 }

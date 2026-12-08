@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from datetime import datetime
-from typing import Literal
+from datetime import datetime, timedelta
+from typing import Any, Literal
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -34,6 +34,7 @@ from app.services.market.store import get_store
 from app.services.market.symbols import symbol_cache
 from app.services.market.trading_calendar import is_trading_day
 from app.services.simulation.publisher import SimulationError
+from app.services.simulation.signal_details import build_detail
 from app.services.simulation.signal_push import ACTION_CN
 
 
@@ -188,7 +189,7 @@ async def signals(
     if symbol:
         wanted = symbol.strip()
         rows = [row for row in rows if wanted in (row.targets or {})]
-    return [
+    items = [
         SimulationSignalRead(
             id=row.id,
             simulation_id=row.simulation_id,
@@ -197,6 +198,7 @@ async def signals(
             source=row.source,
             targets={key: float(value) for key, value in (row.targets or {}).items()},
             prices={key: float(value) for key, value in (row.prices or {}).items()},
+            details=dict(row.details or {}),
             slot=row.slot or "bar",
             action=row.action or "",
             action_cn=ACTION_CN.get(row.action or "", ""),
@@ -206,6 +208,230 @@ async def signals(
         )
         for row in rows
     ]
+    await _enrich_signal_details(session, account, items)
+    return items
+
+
+async def _enrich_signal_details(
+    session: AsyncSession,
+    account: SimulationAccount,
+    items: list[SimulationSignalRead],
+) -> None:
+    """补齐标的名称；当日信号若持仓仍在，按参考价补算盈亏/持有时间。"""
+    if not items:
+        return
+    market = MarketKey(account.market)
+    today = datetime.now(market_timezone(market)).date().isoformat()
+    symbols = {symbol for item in items for symbol in (item.targets or {})}
+    names: dict[str, str] = {}
+    if symbols:
+        try:
+            names = symbol_cache.name_map(market, sorted(symbols))
+        except Exception:  # noqa: BLE001 - 名称补全失败不应阻断信号查询
+            names = {}
+    needs_positions = any(
+        not item.details and str(item.signal_time)[:10] == today for item in items
+    )
+    positions: dict[str, SimulationPosition] = {}
+    if needs_positions:
+        rows = list(
+            (
+                await session.execute(
+                    select(SimulationPosition).where(
+                        SimulationPosition.simulation_id == account.id
+                    )
+                )
+            )
+            .scalars()
+            .all()
+        )
+        positions = {row.symbol: row for row in rows}
+    for item in items:
+        details = {
+            str(key): dict(value)
+            for key, value in (item.details or {}).items()
+            if isinstance(value, dict)
+        }
+        estimate = not details and str(item.signal_time)[:10] == today
+        for symbol, target in (item.targets or {}).items():
+            position = positions.get(symbol) if estimate else None
+            if position is not None:
+                price = float(
+                    (item.prices or {}).get(symbol)
+                    or position.last_price
+                    or position.avg_price
+                    or 0.0
+                )
+                details[symbol] = build_detail(
+                    symbol=symbol,
+                    name=position.name or names.get(symbol, ""),
+                    quantity=float(position.quantity),
+                    avg_price=float(position.avg_price),
+                    price=price,
+                    opened_at=position.opened_at,
+                    action="close" if abs(float(target)) < 1e-9 else "hold",
+                    as_of=item.signal_time,
+                    source="estimate",
+                )
+                continue
+            name = names.get(symbol)
+            if name:
+                detail = details.setdefault(symbol, {"symbol": symbol})
+                if not detail.get("name"):
+                    detail["name"] = name
+        item.details = details
+
+    await _attach_order_details(session, account, items, names)
+
+    # 历史数据兼容：明细显示确有平仓/减仓，但落库动作是空仓（旧引擎在
+    # ``plan.targets`` 为空时只遍历 targets，会把清仓误记成 flat）。
+    for item in items:
+        if str(item.action) not in {"", "flat"}:
+            continue
+        details = item.details or {}
+        if any(
+            isinstance(value, dict) and value.get("action") in {"close", "reduce"}
+            for value in details.values()
+        ):
+            item.action = "close"
+            item.action_cn = ACTION_CN.get("close", "平仓")
+
+
+def _parse_signal_time(value: object) -> datetime | None:
+    if isinstance(value, datetime):
+        moment = value
+    else:
+        text = str(value or "").strip().replace("Z", "+00:00")
+        if not text:
+            return None
+        try:
+            moment = datetime.fromisoformat(text)
+        except ValueError:
+            return None
+    return moment.astimezone().replace(tzinfo=None) if moment.tzinfo else moment
+
+
+async def _attach_order_details(
+    session: AsyncSession,
+    account: SimulationAccount,
+    items: list[SimulationSignalRead],
+    names: dict[str, str],
+) -> None:
+    """历史平仓信号没有持仓快照时，用成交记录回填已实现盈亏与持有时间。
+
+    归属规则：一笔卖出成交归属于「卖出时间之后、最早一条把该标的调到 0 的平仓信号」，
+    避免同一笔成交在多条信号里重复展示。
+    """
+    candidates = [
+        item
+        for item in items
+        if str(item.action) == "close"
+        and any(
+            abs(float(value)) < 1e-9 and (item.details or {}).get(symbol, {}).get("pnl") is None
+            for symbol, value in (item.targets or {}).items()
+        )
+    ]
+    if not candidates:
+        return
+    orders = list(
+        (
+            await session.execute(
+                select(SimulationOrder)
+                .where(
+                    SimulationOrder.simulation_id == account.id,
+                    SimulationOrder.quantity > 0,
+                )
+                .order_by(SimulationOrder.created_at)
+            )
+        )
+        .scalars()
+        .all()
+    )
+    if not orders:
+        return
+    buys: dict[str, list[SimulationOrder]] = {}
+    sells: list[SimulationOrder] = []
+    for order in orders:
+        bucket = buys if order.side == "buy" else sells
+        if bucket is buys:
+            bucket.setdefault(order.symbol, []).append(order)
+        else:
+            sells.append(order)
+    ordered_items = sorted(candidates, key=lambda item: _parse_signal_time(item.signal_time) or datetime.max)
+    attributed: dict[tuple[int, str], dict[str, Any]] = {}
+    for order in sells:
+        sold_at = _parse_signal_time(order.created_at or order.signal_time)
+        if sold_at is None:
+            continue
+        target_item = None
+        for item in ordered_items:
+            signal_at = _parse_signal_time(item.signal_time)
+            if signal_at is None or signal_at < sold_at:
+                continue
+            symbol_target = (item.targets or {}).get(order.symbol)
+            if symbol_target is not None and abs(float(symbol_target)) < 1e-9:
+                target_item = item
+                break
+        if target_item is None:
+            continue
+        key = (id(target_item), order.symbol)
+        bucket = attributed.setdefault(
+            key,
+            {"realized": 0.0, "quantity": 0.0, "sell_value": 0.0, "first_sell": sold_at, "price": 0.0},
+        )
+        bucket["realized"] += float(order.realized_pnl or 0.0)
+        bucket["quantity"] += abs(float(order.quantity))
+        bucket["sell_value"] += abs(float(order.quantity) * float(order.fill_price or 0.0))
+        bucket["first_sell"] = min(bucket["first_sell"], sold_at)
+
+    for item in ordered_items:
+        details = dict(item.details or {})
+        changed = False
+        for symbol, value in (item.targets or {}).items():
+            if abs(float(value)) >= 1e-9:
+                continue
+            existing = details.get(symbol, {})
+            if existing.get("pnl") is not None:
+                continue
+            bucket = attributed.get((id(item), symbol))
+            if not bucket or bucket["quantity"] <= 0:
+                continue
+            first_sell = _parse_signal_time(bucket["first_sell"]) or datetime.now()
+            held_buys = []
+            for order in buys.get(symbol, []):
+                bought_at = _parse_signal_time(order.created_at)
+                if bought_at is None or bought_at > first_sell:
+                    continue
+                if (first_sell - bought_at) <= timedelta(days=90):
+                    held_buys.append((bought_at, order))
+            quantity = float(bucket["quantity"])
+            cost_quantity = sum(abs(float(order.quantity)) for _, order in held_buys)
+            cost_value = sum(
+                abs(float(order.quantity) * float(order.fill_price or 0.0))
+                for _, order in held_buys
+            )
+            avg_price = cost_value / cost_quantity if cost_quantity > 0 else 0.0
+            opened_at = held_buys[0][0] if held_buys else None
+            detail = build_detail(
+                symbol=symbol,
+                name=existing.get("name") or names.get(symbol, ""),
+                quantity=quantity,
+                avg_price=avg_price,
+                price=(bucket["sell_value"] / quantity) if quantity else 0.0,
+                opened_at=opened_at,
+                action="close",
+                as_of=first_sell,
+                source="orders",
+            )
+            detail["pnl"] = round(float(bucket["realized"]), 2)
+            detail["pnl_pct"] = (
+                round(float(bucket["realized"]) / cost_value, 6) if cost_value > 0 else None
+            )
+            detail["closed_quantity"] = round(quantity, 6)
+            details[symbol] = detail
+            changed = True
+        if changed:
+            item.details = details
 
 
 async def logs(

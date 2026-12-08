@@ -8,6 +8,7 @@ from app.api.v1 import (
     factors,
     markets,
     notifications,
+    portfolio,
     runtime,
     strategies,
     symbols,
@@ -29,6 +30,7 @@ api_router.include_router(ashare.router)
 api_router.include_router(watchlist.router)
 api_router.include_router(sync.router)
 api_router.include_router(notifications.router)
+api_router.include_router(portfolio.router)
 api_router.include_router(strategies.router)
 api_router.include_router(factors.router)
 api_router.include_router(runtime.router)

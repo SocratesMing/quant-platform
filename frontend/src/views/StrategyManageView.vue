@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useStrategyStore } from '@/stores/strategy'
 import SymbolSearch from '@/components/SymbolSearch.vue'
 import { dateTime } from '@/utils/format'
+import { registerPageRefresh } from '@/utils/pageRefresh'
 import type { MarketKey, StrategyRead } from '@/types'
 
 const route = useRoute()
@@ -15,6 +16,7 @@ const createVisible = ref(false)
 const submitting = ref(false)
 const drawerVisible = ref(false)
 const activeStrategy = ref<StrategyRead | null>(null)
+let releasePageRefresh: (() => void) | null = null
 
 const form = reactive({
   name: '',
@@ -123,10 +125,13 @@ function gotoBacktest(item: StrategyRead) {
 }
 
 onMounted(async () => {
+  releasePageRefresh = registerPageRefresh(() => store.loadList())
   await store.loadTemplates()
   await store.loadList()
   if (route.meta.create) await openCreate()
 })
+
+onUnmounted(() => releasePageRefresh?.())
 </script>
 
 <template>

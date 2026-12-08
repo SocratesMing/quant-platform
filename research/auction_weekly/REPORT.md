@@ -161,6 +161,22 @@ backend/.venv/Scripts/python.exe research/auction_weekly/signal_today.py
 - 周一 `09:26`：生成恰好 5 只、发送企业微信、写入仿真订单 / 信号 / 头寸；
 - 周五 `15:01`：清空仿真持仓、更新损益，并发送企业微信退出通知。
 
+安装或修复 Windows 计划任务（幂等，可重复执行）：
+
+```powershell
+.\research\auction_weekly\install_scheduled_tasks.ps1 -AccountId 2
+```
+
+移除计划任务：
+
+```powershell
+.\research\auction_weekly\install_scheduled_tasks.ps1 -AccountId 2 -Uninstall
+```
+
+任务通过 `run_scheduled_task.ps1` 启动，标准输出和错误分别写入
+`logs/auction_weekly/`。任务启用了 `StartWhenAvailable`，电脑在触发时关机或休眠，
+恢复后会自动补跑；同一任务不会并发执行。
+
 手动执行入口：
 
 ```bash

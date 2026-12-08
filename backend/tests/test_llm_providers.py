@@ -36,6 +36,7 @@ def test_opencode_headers_identify_client_and_stable_session() -> None:
     first = provider_headers("opencode_go")
     second = provider_headers("opencode_go")
     assert first["User-Agent"].startswith("Quant-Research-Platform/")
-    assert first["x-opencode-session-id"]
-    assert first["x-opencode-session-id"] == second["x-opencode-session-id"]
+    assert first["x-opencode-session"]
+    assert first["x-opencode-session"] == second["x-opencode-session"]
+    assert "x-opencode-session-id" not in first
     assert get_provider("openrouter").label == "OpenRouter"

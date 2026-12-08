@@ -3,7 +3,11 @@ from __future__ import annotations
 import pytest
 
 from app.core.config import settings
-from app.services.market.auction import AuctionSnapshotError, FuyaoAuctionService
+from app.services.market.auction import (
+    AuctionSnapshotError,
+    FuyaoAuctionService,
+    supports_auction,
+)
 
 
 class FakeProvider:
@@ -55,6 +59,20 @@ def test_auction_service_batches_at_fuyao_limit(monkeypatch: pytest.MonkeyPatch)
     assert provider.calls[0][1]["stage"] == "final"
 
 
+def test_auction_service_maps_shenzhen_etf_thscode(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """159xxx 深市 ETF 必须在请求 Fuyao 前转换为 .SZ。"""
+    monkeypatch.setattr(settings, "fuyao_api_key", "test-key")
+    provider = FakeProvider()
+    service = FuyaoAuctionService()
+
+    result = service.fetch_sync(["159509"], provider=provider)
+
+    assert provider.calls[0][1]["thscodes"] == "159509.SZ"
+    assert result["159509"].thscode == "159509.SZ"
+
+
 def test_auction_service_rejects_not_ready(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(settings, "fuyao_api_key", "test-key")
     service = FuyaoAuctionService()
@@ -70,3 +88,14 @@ def test_ready_auction_snapshot_is_cached(monkeypatch: pytest.MonkeyPatch) -> No
     second = service.fetch_sync(["600000"], provider=provider)
     assert first["600000"].auction_price == second["600000"].auction_price == 10.0
     assert len(provider.calls) == 1
+
+
+def test_supports_auction_only_for_stocks() -> None:
+    """Fuyao 竞价快照只覆盖股票；ETF / 基金必须走行情价兜底。"""
+    assert supports_auction("300054")
+    assert supports_auction("600176.SH")
+    assert supports_auction("000001")
+    assert not supports_auction("159509")
+    assert not supports_auction("513100.SH")
+    assert not supports_auction("588000")
+    assert not supports_auction("510300")

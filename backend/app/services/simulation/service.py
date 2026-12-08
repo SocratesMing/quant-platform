@@ -299,6 +299,15 @@ class SimulationService:
                 logger.warning("仿真账户 {} 损益刷新失败：{}", account_id, exc)
         return refreshed
 
+    async def refresh_pnl_now(self, account_id: int) -> None:
+        """立即盯市并写入权益快照，供信号补发等显式操作使用。"""
+        async with self._run_lock, SessionFactory() as session:
+            account = await session.get(SimulationAccount, account_id)
+            if account is None:
+                raise SimulationError("仿真账户不存在")
+            await simulation_engine.mark(session, account, force_snapshot=True)
+            await session.commit()
+
     async def run_account(self, account_id: int, *, force: bool = False) -> None:
         async with self._run_lock, SessionFactory() as session:
             account = await session.get(SimulationAccount, account_id)

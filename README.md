@@ -82,9 +82,10 @@ cd backend
 uv run python scripts/verify_akquant_migration.py verify
 ```
 
-当前固定基线覆盖 27 个工作区策略 + 6 个内置模板，33/33 通过：信号/权重、
-指标、净值曲线和逐笔成交与迁移前完全一致。详细说明见
-[docs/akquant-migration.md](docs/akquant-migration.md)。
+当前本机基线覆盖 35 个工作区策略 + 7 个内置模板，42/42 通过：信号/权重、
+指标、净值曲线和逐笔成交与迁移前一致。工作区位于 `backend/data/strategies`，
+不随仓库分发；干净检出/CI 只校验 7 个内置模板，全量校验请在本机执行上面的命令。
+详细说明见 [docs/akquant-migration.md](docs/akquant-migration.md)。
 
 可选：启用 NautilusTrader 高保真回测引擎
 

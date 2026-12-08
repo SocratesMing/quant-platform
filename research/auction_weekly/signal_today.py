@@ -17,6 +17,7 @@ import json
 import math
 import re
 import sys
+import time as time_module
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date, datetime, time
 from pathlib import Path
@@ -25,6 +26,10 @@ from zoneinfo import ZoneInfo
 
 import akshare as ak
 import pandas as pd
+import py_mini_racer
+import requests
+from akshare.datasets import get_ths_js
+from bs4 import BeautifulSoup
 
 ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parents[1]
@@ -48,6 +53,15 @@ OUTPUT_DIR = ROOT / "results" / "live"
 ALLOWED_PREFIXES = ("600", "601", "603", "605", "000", "001", "002", "003", "300", "301")
 MIN_CAP = 5_000_000_000.0
 MAX_CAP = 50_000_000_000.0
+THS_FLOW_REFERER = "http://data.10jqka.com.cn/funds/hyzjl/"
+THS_BASE_FLOW_URL = (
+    "http://data.10jqka.com.cn/funds/hyzjl/field/"
+    "tradezdf/order/desc/ajax/1/free/1/"
+)
+THS_FIVE_DAY_FLOW_URL = (
+    "http://data.10jqka.com.cn/funds/hyzjl/board/5/field/je/"
+    "order/desc/page/1/ajax/1/free/1/"
+)
 
 
 class SignalUnavailable(RuntimeError):
@@ -82,16 +96,148 @@ def parse_ths_flow_amount(value: Any) -> float:
     return parse_amount(value)
 
 
+def _normalize_ths_industry_flow_frame(frame: pd.DataFrame) -> pd.DataFrame:
+    name_column = next(
+        (column for column in frame.columns if "行业" in str(column)),
+        None,
+    )
+    net_column = next(
+        (column for column in frame.columns if "净额" in str(column)),
+        None,
+    )
+    if name_column is None or net_column is None:
+        raise SignalUnavailable("同花顺 5 日行业资金流表格字段变化")
+
+    data = pd.DataFrame(
+        {
+            "行业": frame[name_column].astype(str).str.strip(),
+            "main_net_inflow": frame[net_column].map(parse_ths_flow_amount),
+            "industry_code": "",
+        }
+    )
+    data = data[
+        (data["行业"] != "")
+        & (data["行业"].str.lower() != "nan")
+        & data["main_net_inflow"].notna()
+    ]
+    if data.empty:
+        raise SignalUnavailable("同花顺 5 日行业资金流为空")
+    return data.sort_values("main_net_inflow", ascending=False).reset_index(drop=True)
+
+
+def parse_ths_industry_flow_html(html: str) -> pd.DataFrame:
+    """Parse the five-day industry table without relying on its removed page_info span."""
+    soup = BeautifulSoup(html, "lxml")
+    table = soup.find("table")
+    if table is None:
+        raise SignalUnavailable("同花顺 5 日行业资金流页面没有数据表")
+    headers = [
+        header.get_text(" ", strip=True)
+        for header in table.select("thead th")
+    ]
+    name_index = next(
+        (index for index, header in enumerate(headers) if "行业" in header),
+        None,
+    )
+    net_index = next(
+        (index for index, header in enumerate(headers) if "净额" in header),
+        None,
+    )
+    if name_index is None or net_index is None:
+        raise SignalUnavailable("同花顺 5 日行业资金流表格字段变化")
+
+    records: list[dict[str, Any]] = []
+    for row in table.select("tbody tr"):
+        cells = row.find_all("td")
+        if len(cells) <= max(name_index, net_index):
+            continue
+        name = cells[name_index].get_text(" ", strip=True)
+        if not name:
+            continue
+        link = cells[name_index].find("a", href=True)
+        match = re.search(r"/detail/code/(\d+)", str(link.get("href") if link else ""))
+        records.append(
+            {
+                "行业": name,
+                "main_net_inflow": parse_ths_flow_amount(
+                    cells[net_index].get_text(" ", strip=True)
+                ),
+                "industry_code": match.group(1) if match else "",
+            }
+        )
+    if not records:
+        raise SignalUnavailable("同花顺 5 日行业资金流为空")
+    return pd.DataFrame(records).sort_values(
+        "main_net_inflow", ascending=False
+    ).reset_index(drop=True)
+
+
+def _load_ths_js() -> str:
+    return Path(get_ths_js("ths.js")).read_text(encoding="utf-8")
+
+
+def _fetch_ths_industry_flow_page(timeout: int) -> pd.DataFrame:
+    js_code = py_mini_racer.MiniRacer()
+    js_code.eval(_load_ths_js())
+    headers = {
+        "Accept": "text/html, */*; q=0.01",
+        "Accept-Encoding": "gzip, deflate",
+        "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8",
+        "Cache-Control": "no-cache",
+        "Connection": "keep-alive",
+        "hexin-v": js_code.call("v"),
+        "Host": "data.10jqka.com.cn",
+        "Pragma": "no-cache",
+        "Referer": THS_FLOW_REFERER,
+        "User-Agent": (
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+            "AppleWebKit/537.36 (KHTML, like Gecko) "
+            "Chrome/120.0.0.0 Safari/537.36"
+        ),
+        "X-Requested-With": "XMLHttpRequest",
+    }
+    with requests.Session() as session:
+        # A landing request establishes the same browser context as the web page
+        # and materially reduces the intermittent anti-bot redirect page.
+        session.get(THS_FLOW_REFERER, headers=headers, timeout=timeout).raise_for_status()
+        # The live page's JS normally issues this request before the five-day
+        # query. Repeating it keeps the anti-bot token warm and is required on
+        # this host, where skipping it intermittently returns an empty table.
+        session.get(THS_BASE_FLOW_URL, headers=headers, timeout=timeout).raise_for_status()
+        response = session.get(THS_FIVE_DAY_FLOW_URL, headers=headers, timeout=timeout)
+        response.raise_for_status()
+    # The endpoint declares no reliable charset; its historical pages are GBK.
+    html = response.content.decode("gbk", errors="replace")
+    return parse_ths_industry_flow_html(html)
+
+
 def fetch_top_sector_flows(limit: int = 5) -> pd.DataFrame:
-    """THS five-day industry main-fund net inflow, ranked in CNY amount."""
-    try:
-        frame = ak.stock_fund_flow_industry(symbol="5日排行")
-    except Exception as exc:
-        raise SignalUnavailable(f"同花顺 5 日行业资金流获取失败：{exc}") from exc
-    if frame.empty or "行业" not in frame.columns:
-        raise SignalUnavailable("同花顺 5 日行业资金流为空或字段变化")
-    data = frame.copy()
-    data["main_net_inflow"] = data["净额"].map(parse_ths_flow_amount)
+    """THS five-day industry main-fund net inflow, ranked in CNY amount.
+
+    AKShare currently assumes a ``page_info`` span that the live endpoint no
+    longer returns.  Fetch the net-amount-sorted first page directly and retry
+    transient anti-bot pages before falling back to AKShare.
+    """
+    errors: list[str] = []
+    timeout = max(5, int(settings.akshare_timeout))
+    for attempt in range(3):
+        try:
+            data = _fetch_ths_industry_flow_page(timeout)
+            break
+        except Exception as exc:  # noqa: BLE001 - retry upstream anti-bot pages
+            errors.append(f"attempt {attempt + 1}: {type(exc).__name__}: {exc}")
+            if attempt < 2:
+                time_module.sleep(0.8 * (attempt + 1))
+    else:
+        try:
+            frame = ak.stock_fund_flow_industry(symbol="5日排行")
+            data = _normalize_ths_industry_flow_frame(frame)
+        except Exception as exc:
+            errors.append(f"akshare: {type(exc).__name__}: {exc}")
+            raise SignalUnavailable(
+                "同花顺 5 日行业资金流获取失败：" + "；".join(errors)
+            ) from exc
+
     data = data[data["main_net_inflow"] > 0].sort_values(
         "main_net_inflow", ascending=False
     )
@@ -116,16 +262,26 @@ def candidate_rows_for_sectors(
     *,
     cached: dict[str, dict[str, Any]],
     workers: int = 3,
+    sector_codes: dict[str, str] | None = None,
 ) -> pd.DataFrame:
     """Fetch current compliant names for each of the top-five industries."""
-    try:
-        industry_frame = ak.stock_board_industry_name_ths()
-        code_by_name = {
-            str(row["name"]): str(row["code"])
-            for row in industry_frame.to_dict("records")
-        }
-    except Exception as exc:
-        raise SignalUnavailable(f"同花顺行业代码表获取失败：{exc}") from exc
+    code_by_name = {
+        str(name): str(code)
+        for name, code in (sector_codes or {}).items()
+        if str(code).strip()
+    }
+    missing = [name for name in sectors if name not in code_by_name]
+    if missing:
+        try:
+            industry_frame = ak.stock_board_industry_name_ths()
+            code_by_name.update(
+                {
+                    str(row["name"]): str(row["code"])
+                    for row in industry_frame.to_dict("records")
+                }
+            )
+        except Exception as exc:
+            raise SignalUnavailable(f"同花顺行业代码表获取失败：{exc}") from exc
 
     missing = [name for name in sectors if name not in code_by_name]
     if missing:
@@ -356,8 +512,17 @@ def generate_signal(
     signal_date = enforce_signal_time(now, force=force)
     sector_flows = fetch_top_sector_flows(5)
     sectors = sector_flows["行业"].astype(str).tolist()
+    sector_codes = {
+        str(row["行业"]): str(row.get("industry_code") or "")
+        for _, row in sector_flows.iterrows()
+    }
     cached = load_cached_metadata()
-    rows = candidate_rows_for_sectors(sectors, cached=cached, workers=workers)
+    rows = candidate_rows_for_sectors(
+        sectors,
+        cached=cached,
+        workers=workers,
+        sector_codes=sector_codes,
+    )
     provider = _provider()
     auctions = fetch_auction_snapshot(
         rows["symbol"].astype(str).tolist(), provider=provider, stage="final"

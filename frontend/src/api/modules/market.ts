@@ -236,7 +236,7 @@ export const marketApi = {
       () => offlineBondYields(),
     ),
 
-  bondYieldHistory: (region: 'cn' | 'us', tenor: number, limit = 500) =>
+  bondYieldHistory: (region: 'cn' | 'us', tenor: number, limit = 1000) =>
     withFallback(
       () =>
         request<BondYieldHistory>({

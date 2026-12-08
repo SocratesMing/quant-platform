@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
 import AppNavigation from '@/components/AppNavigation.vue'
 import CommandPalette from '@/components/CommandPalette.vue'
 import SignalBoxDrawer from '@/components/SignalBoxDrawer.vue'
@@ -9,6 +10,7 @@ import { PROBE_INTERVAL_MS, useAppStore } from '@/stores/app'
 import { useSignalBoxStore } from '@/stores/signalBox'
 import { useThemeStore, type ThemeMode } from '@/stores/theme'
 import { startDataEvents } from '@/utils/dataEvents'
+import { refreshRegisteredPage } from '@/utils/pageRefresh'
 import { isSignalBoxShortcut } from '@/utils/signalBox'
 
 const route = useRoute()
@@ -22,6 +24,8 @@ const NAV_GROUPS_KEY = 'qp.nav.groups'
 const asideCollapsed = ref(false)
 const mobileNavOpen = ref(false)
 const commandOpen = ref(false)
+const refreshingPage = ref(false)
+const lastRefreshAt = ref<number | null>(null)
 
 const groupExpanded = ref<Record<string, boolean>>({
   workspace: true,
@@ -88,6 +92,13 @@ watch(
 
 const asideWidth = computed(() => (asideCollapsed.value ? '56px' : '204px'))
 const retrySeconds = Math.round(PROBE_INTERVAL_MS / 1000)
+const refreshTimeText = computed(() => {
+  if (!lastRefreshAt.value) return ''
+  return new Date(lastRefreshAt.value).toLocaleTimeString('zh-CN', { hour12: false })
+})
+const refreshTitle = computed(() =>
+  lastRefreshAt.value ? `上次刷新 ${refreshTimeText.value}` : '刷新系统状态和当前页面数据',
+)
 
 function navigate(path: string) {
   mobileNavOpen.value = false
@@ -100,6 +111,26 @@ function toggleGroup(groupId: string) {
 
 function toggleAside() {
   asideCollapsed.value = !asideCollapsed.value
+}
+
+async function refreshCurrentData(): Promise<void> {
+  if (refreshingPage.value) return
+  refreshingPage.value = true
+  try {
+    await app.refresh(true)
+    const result = await refreshRegisteredPage()
+    lastRefreshAt.value = result.completedAt
+    if (app.error || result.failed) {
+      const detail = [...result.errors, app.error].filter(Boolean).join('；')
+      ElMessage.warning(detail || '部分数据刷新失败，已保留上次结果')
+      return
+    }
+    ElMessage.success(result.total ? '当前页面已刷新' : '系统状态已刷新')
+  } catch (error) {
+    ElMessage.error((error as { message?: string }).message ?? '刷新失败')
+  } finally {
+    refreshingPage.value = false
+  }
 }
 
 // 后端恢复后重挂载页面，避免继续展示降级数据。
@@ -265,9 +296,12 @@ onBeforeUnmount(() => {
               </el-dropdown-menu>
             </template>
           </el-dropdown>
-          <el-button link @click="app.refresh(true)">
+          <span v-if="refreshTimeText" class="refresh-time" title="最近一次手动刷新">
+            {{ refreshTimeText }}
+          </span>
+          <el-button link :loading="refreshingPage" :title="refreshTitle" @click="refreshCurrentData">
             <el-icon><Refresh /></el-icon>
-            <span class="refresh-text">刷新</span>
+            <span class="refresh-text">{{ refreshingPage ? '刷新中' : '刷新' }}</span>
           </el-button>
         </div>
       </el-header>
@@ -304,7 +338,7 @@ onBeforeUnmount(() => {
     />
   </el-drawer>
 
-  <CommandPalette v-model="commandOpen" @refresh="app.refresh(true)" />
+  <CommandPalette v-model="commandOpen" @refresh="refreshCurrentData" />
   <SignalBoxDrawer />
 </template>
 
@@ -432,6 +466,12 @@ onBeforeUnmount(() => {
 
 .signal-bell:hover {
   color: var(--qp-text);
+}
+
+.refresh-time {
+  color: var(--qp-muted-2);
+  font-family: var(--qp-font-mono);
+  font-size: 10px;
 }
 
 .signal-badge {
@@ -573,6 +613,10 @@ onBeforeUnmount(() => {
   }
 
   .theme-label {
+    display: none;
+  }
+
+  .refresh-time {
     display: none;
   }
 

@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import time
+from contextlib import suppress
 
 import pandas as pd
 
@@ -402,10 +403,8 @@ def test_with_retry_skips_timeout_errors() -> None:
         raise RuntimeError("stock_profile_cninfo 超时（>20.0s）")
 
     async def run() -> None:
-        try:
+        with suppress(RuntimeError):
             await ashare._with_retry(always_timeout, attempts=3, delay=0.01)
-        except RuntimeError:
-            pass
 
     asyncio.run(run())
     assert attempts == 1

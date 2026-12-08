@@ -60,7 +60,7 @@ def to_thscode(symbol: str) -> str:
         raise MarketDataMiss("Fuyao 标的不为空")
     if text.startswith(("5", "600", "601", "603", "605", "688", "689", "900")):
         exchange = "SH"
-    elif text.startswith(("000", "001", "002", "003", "200", "300", "301")):
+    elif text.startswith(("000", "001", "002", "003", "15", "16", "200", "300", "301")):
         exchange = "SZ"
     elif text.startswith(("4", "8", "920")):
         exchange = "BJ"

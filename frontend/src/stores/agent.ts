@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { agentApi } from '@/api'
+import { isAbortError } from '@/utils/agentView'
 import type {
   AgentChatRequest,
   AgentSessionSummary,
@@ -55,6 +56,7 @@ export interface QaTurn {
 }
 
 let turnSeq = 0
+let activeChat: AbortController | null = null
 
 /** 把后端落库的 payload（下划线字段）还原成前端 QaTurn */
 export function turnFromRecord(seq: number, payload: Record<string, any>): QaTurn {
@@ -180,6 +182,8 @@ export const useAgentStore = defineStore('agent', {
     },
     async ask(payload: AgentChatRequest) {
       if (this.running) return
+      const controller = new AbortController()
+      activeChat = controller
       turnSeq += 1
       const index = this.turns.length
       this.turns.push({
@@ -205,15 +209,23 @@ export const useAgentStore = defineStore('agent', {
         await agentApi.chat(
           { ...payload, thread_id: payload.thread_id || this.threadId || undefined },
           (event) => this.applyEvent(index, event),
+          controller.signal,
         )
         if (this.turns[index].status === 'running') {
           this.turns[index].status = this.turns[index].error ? 'error' : 'done'
         }
       } catch (error) {
         const turn = this.turns[index]
-        turn.status = 'error'
-        turn.error = (error as { message?: string }).message ?? String(error)
+        if (isAbortError(error)) {
+          this.settle(turn)
+          turn.status = 'done'
+          if (!turn.warnings.includes('已停止生成')) turn.warnings.push('已停止生成')
+        } else {
+          turn.status = 'error'
+          turn.error = (error as { message?: string }).message ?? String(error)
+        }
       } finally {
+        if (activeChat === controller) activeChat = null
         this.running = false
         try {
           if (this.threadId) await this.syncActiveSession()
@@ -221,6 +233,17 @@ export const useAgentStore = defineStore('agent', {
           // 历史列表刷新失败不影响本轮问答结果
         }
       }
+    },
+    stop() {
+      if (!this.running) return
+      const turn = this.lastTurn
+      activeChat?.abort()
+      if (turn?.status === 'running') {
+        this.settle(turn)
+        turn.status = 'done'
+        if (!turn.warnings.includes('已停止生成')) turn.warnings.push('已停止生成')
+      }
+      this.running = false
     },
     applyEvent(index: number, event: AgentStreamEvent) {
       const turn = this.turns[index]

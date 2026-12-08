@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AshareOverviewPanel from '@/components/AshareOverviewPanel.vue'
 import BondYieldPanel from '@/components/BondYieldPanel.vue'
@@ -10,6 +10,7 @@ import MarketTabs from '@/components/MarketTabs.vue'
 import PageSection from '@/components/PageSection.vue'
 import SymbolSearch from '@/components/SymbolSearch.vue'
 import { useMarketStore } from '@/stores/market'
+import { registerPageRefresh } from '@/utils/pageRefresh'
 import type { MarketKey, SymbolInfo } from '@/types'
 
 type MarketTabKey = MarketKey | 'bonds'
@@ -19,6 +20,7 @@ const router = useRouter()
 const store = useMarketStore()
 /** 工具栏「刷新」按钮只递增这个信号，各面板就地刷新，不再整块重建。 */
 const refreshSignal = ref(0)
+let releasePageRefresh: (() => void) | null = null
 const bondMode = computed(() => route.query.market === 'bonds')
 const activeTab = computed<MarketTabKey>(() => (bondMode.value ? 'bonds' : store.activeMarket))
 const marketTabs = computed(() => [
@@ -57,6 +59,11 @@ function openSymbol(item: SymbolInfo) {
   })
 }
 
+async function refreshPageData() {
+  if (!bondMode.value) await store.loadSymbols()
+  refreshSignal.value += 1
+}
+
 onMounted(async () => {
   await store.loadMarkets()
   const queryMarket = route.query.market as string | undefined
@@ -74,7 +81,10 @@ onMounted(async () => {
   const querySymbol = route.query.symbol as string | undefined
   if (querySymbol) store.symbol = querySymbol
   await store.loadSymbols()
+  releasePageRefresh = registerPageRefresh(refreshPageData)
 })
+
+onUnmounted(() => releasePageRefresh?.())
 </script>
 
 <template>
@@ -106,7 +116,7 @@ onMounted(async () => {
           @select="openSymbol"
         />
         <span v-else class="bond-tool-note">中美国债 · 1Y—30Y</span>
-        <el-button :loading="store.loading" @click="refreshSignal += 1">
+        <el-button :loading="store.loading" @click="refreshPageData">
           <el-icon><Refresh /></el-icon>刷新
         </el-button>
       </div>

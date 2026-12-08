@@ -188,6 +188,9 @@ def _prefer_order(attempts: list[Attempt]) -> list[Attempt]:
     return preferred + others
 
 
+TENCENT_KLINE_URL = "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get"
+
+
 class AkshareAdapter(MarketAdapter):
     """真实行情适配器（多上游 + 熔断 + 降级）。"""
 
@@ -479,13 +482,14 @@ class AkshareAdapter(MarketAdapter):
             raise MarketDataError(f"{self.market.value}/{symbol} K 线为空")
         bars = bars[-limit:]
         known = find_symbol(self.market, symbol)
+        source_label = source if source.startswith("tencent:") else f"akshare:{source}"
         return KlineResponse(
             market=self.market,
             symbol=symbol,
             name=known.name if known else symbol,
             period=period,
             adjust=adjust,
-            source=f"akshare:{source}",
+            source=source_label,
             bars=bars,
         )
 
@@ -544,6 +548,16 @@ class AkshareAdapter(MarketAdapter):
                             start_date=start_ymd,
                             end_date=end_ymd,
                             adjust=adjust_value or "qfq",
+                        ),
+                    )
+                )
+                # 东财 / 新浪都取不到时（常见于 ETF、LOF 或网络被拦），
+                # 用腾讯免费日 K 兜底，保证仿真与图表至少有真实收盘价。
+                attempts.append(
+                    (
+                        "tencent:ifzq",
+                        lambda: self._tencent_a_share_kline(
+                            symbol, start_ymd, end_ymd, adjust
                         ),
                     )
                 )
@@ -746,6 +760,39 @@ class AkshareAdapter(MarketAdapter):
             return raw
         bars = self._resample_bars(self._frame_to_bars(raw), f"{minute}min")
         return pd.DataFrame([bar.model_dump() for bar in bars])
+
+    async def _tencent_a_share_kline(
+        self,
+        symbol: str,
+        start_ymd: str,
+        end_ymd: str,
+        adjust: str,
+    ) -> pd.DataFrame:
+        """腾讯免费日 K 兜底：覆盖 ETF / LOF，东财与新浪不可达时使用。"""
+        code = sina_a_code(symbol)
+        fq = {"qfq": "qfq", "hfq": "hfq"}.get(str(adjust or "").lower(), "")
+        param = f"{code},day,,,2000,{fq}" if fq else f"{code},day,,,2000"
+        timeout = max(8.0, float(settings.akshare_timeout))
+        async with httpx.AsyncClient(
+            timeout=timeout, follow_redirects=True, trust_env=False
+        ) as client:
+            response = await client.get(TENCENT_KLINE_URL, params={"param": param})
+            response.raise_for_status()
+            payload = response.json()
+        data = (payload.get("data") or {}).get(code) or {}
+        rows = data.get(f"{fq}day" if fq else "day") or data.get("day") or []
+        if not rows:
+            return pd.DataFrame()
+        frame = pd.DataFrame(
+            [list(item[:6]) for item in rows],
+            columns=["date", "open", "close", "high", "low", "volume"],
+        )
+        start_text = f"{start_ymd[:4]}-{start_ymd[4:6]}-{start_ymd[6:]}"
+        end_text = f"{end_ymd[:4]}-{end_ymd[4:6]}-{end_ymd[6:]}"
+        frame = frame[(frame["date"] >= start_text) & (frame["date"] <= end_text)]
+        for column in ("open", "close", "high", "low", "volume"):
+            frame[column] = pd.to_numeric(frame[column], errors="coerce")
+        return frame.dropna(subset=["close"]).reset_index(drop=True)
 
     async def _kline_frame(
         self,

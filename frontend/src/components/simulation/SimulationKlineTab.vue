@@ -5,7 +5,7 @@
  * 展示仿真关联品种的 K 线、多空持仓与买卖点（成交价 + 成交量），
  * 支持单标的与多标的组合仿真切换、周期切换、以及点击成交行定位 K 线。
  */
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { runtimeApi } from '@/api'
 import KLineChart from '@/components/KLineChart.vue'
 import { barTime, dateTimeShort, fmt } from '@/utils/format'
@@ -33,7 +33,11 @@ const klineSymbol = ref(props.initialSymbol ?? '')
 const klinePeriod = ref<Period>(props.account.period)
 const klineLoading = ref(false)
 const klineError = ref('')
-const klineChartRef = ref<{ focusTime: (time: string) => void; resetView: () => void } | null>(null)
+const klineChartRef = ref<{
+  focusTime: (time: string) => void
+  resetView: () => void
+  refreshLayout: (showLatest?: boolean) => void
+} | null>(null)
 let klineRequestId = 0
 
 function n(value: number | null | undefined, digits = 2): string {
@@ -103,9 +107,13 @@ const klineTradeSummary = computed(() => {
   return { buyCount, sellCount, buyQty, sellQty, unit }
 })
 
-async function load(symbolOverride?: string, periodOverride?: Period): Promise<void> {
+async function load(
+  symbolOverride?: string,
+  periodOverride?: Period,
+  silent = false,
+): Promise<void> {
   const requestId = ++klineRequestId
-  klineLoading.value = true
+  if (!silent) klineLoading.value = true
   klineError.value = ''
   const targetSymbol = (symbolOverride ?? klineSymbol.value).trim()
   const targetPeriod = periodOverride ?? klinePeriod.value ?? props.account.period ?? '1d'
@@ -119,12 +127,16 @@ async function load(symbolOverride?: string, periodOverride?: Period): Promise<v
     klineData.value = response
     if (response.symbol) klineSymbol.value = response.symbol
     klinePeriod.value = response.period
+    if (props.active) {
+      await nextTick()
+      klineChartRef.value?.refreshLayout()
+    }
   } catch (error) {
     if (requestId === klineRequestId) {
       klineError.value = (error as { message?: string }).message ?? '品种 K 线加载失败'
     }
   } finally {
-    if (requestId === klineRequestId) klineLoading.value = false
+    if (requestId === klineRequestId && !silent) klineLoading.value = false
   }
 }
 
@@ -167,9 +179,16 @@ watch(
 
 watch(
   () => props.active,
-  (isActive) => {
-    if (isActive && (!klineData.value || klineData.value.account_id !== props.account.id)) {
-      void load(klineSymbol.value, klinePeriod.value)
+  async (isActive) => {
+    if (!isActive) return
+    // 从其它标签页切回来：容器在隐藏期间为 0×0，先按当前尺寸重排并重绘，
+    // 再静默拉一次最新 K 线，避免停留在旧可视区间或旧数据源。
+    await nextTick()
+    klineChartRef.value?.refreshLayout(true)
+    if (!klineData.value || klineData.value.account_id !== props.account.id) {
+      await load(klineSymbol.value, klinePeriod.value)
+    } else {
+      await load(klineSymbol.value, klinePeriod.value, true)
     }
   },
   { immediate: true },

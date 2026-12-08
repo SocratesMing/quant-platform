@@ -1,0 +1,19 @@
+# 统一跨平台换行处理：仓库内保存 LF，检出时按平台默认行为转换。
+* text=auto
+
+*.py text
+*.ts text
+*.vue text
+*.json text
+*.md text
+*.toml text
+*.yaml text
+*.yml text
+*.ps1 text
+*.sh text
+
+# 数据与二进制文件不做文本转换。
+*.parquet binary
+*.png binary
+*.jpg binary
+*.zip binary

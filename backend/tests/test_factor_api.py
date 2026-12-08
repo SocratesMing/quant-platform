@@ -5,6 +5,8 @@ from __future__ import annotations
 import uuid
 
 import httpx
+import numpy as np
+import pandas as pd
 import pytest
 
 from app.db.session import init_db
@@ -52,6 +54,58 @@ def test_factor_expression_blocks_object_escape() -> None:
     with pytest.raises(FactorError):
         validate_expression("__import__('os').system('echo unsafe')")
     assert validate_expression("close.rolling(20).mean()") == "close.rolling(20).mean()"
+
+
+def test_factor_expression_uses_talib_sma() -> None:
+    """缺失 TA-Lib 上下文时表达式失败；接入后应与独立均线计算一致。"""
+    from app.services.factor.engine import evaluate_expression
+
+    frame = pd.DataFrame({"close": np.arange(1.0, 41.0)})
+    actual = evaluate_expression(
+        frame,
+        "talib.SMA(close.to_numpy(), timeperiod=5)",
+    )
+    expected = frame["close"].rolling(5).mean()
+
+    assert actual.index.equals(frame.index)
+    np.testing.assert_allclose(actual.to_numpy(), expected.to_numpy(), equal_nan=True)
+
+
+def test_factor_expression_rejects_unknown_talib_attributes() -> None:
+    from app.services.factor import FactorError, validate_expression
+
+    with pytest.raises(FactorError):
+        validate_expression("talib.abstract(close.to_numpy())")
+    with pytest.raises(FactorError):
+        validate_expression("talib.SMA.__call__(close.to_numpy())")
+
+
+async def test_factor_api_accepts_talib_expression_and_previews(
+    client: httpx.AsyncClient,
+) -> None:
+    created = await client.post(
+        "/factors",
+        json={
+            **_payload(),
+            "name": f"测试RSI-{uuid.uuid4().hex[:8]}",
+            "description": "TA-Lib RSI 14",
+            "expression": "talib.RSI(close.to_numpy(), timeperiod=14)",
+            "window": 60,
+        },
+    )
+    assert created.status_code == 201, created.text
+    factor = created.json()
+    try:
+        preview = await client.post(
+            f"/factors/{factor['id']}/preview",
+            json={"bars": 180},
+        )
+        assert preview.status_code == 200, preview.text
+        body = preview.json()
+        assert body["expression"] == "talib.RSI(close.to_numpy(), timeperiod=14)"
+        assert body["stats"]["valid_points"] > 0
+    finally:
+        await client.delete(f"/factors/{factor['id']}")
 
 
 async def test_factor_crud_preview_and_backtest(client: httpx.AsyncClient) -> None:

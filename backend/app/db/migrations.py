@@ -81,10 +81,25 @@ async def _m0003_simulation_signals_slot_action(conn: AsyncConnection) -> None:
     )
 
 
+async def _m0004_simulation_signals_details(conn: AsyncConnection) -> None:
+    await _ensure_columns(
+        conn,
+        "simulation_signals",
+        {
+            "details": "JSON NOT NULL DEFAULT '{}'",
+        },
+    )
+
+
 MIGRATIONS: tuple[Migration, ...] = (
     Migration("0001", "backtest_runs 补充因子、版本快照与组合标的字段", _m0001_backtest_runs_columns),
     Migration("0002", "backtest_jobs 补充 worker 租约与心跳字段", _m0002_backtest_jobs_lease),
     Migration("0003", "simulation_signals 补充时段 slot 与动作 action 字段", _m0003_simulation_signals_slot_action),
+    Migration(
+        "0004",
+        "simulation_signals 补充逐标的明细 details（名称/盈亏/持有时间）",
+        _m0004_simulation_signals_details,
+    ),
 )
 
 

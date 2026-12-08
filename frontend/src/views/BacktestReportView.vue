@@ -21,6 +21,7 @@ import MetricCard from '@/components/MetricCard.vue'
 import PublishSimulationDrawer from '@/components/PublishSimulationDrawer.vue'
 import RunMonitor from '@/components/RunMonitor.vue'
 import { barTime, compact, dateTime, fmt, tone } from '@/utils/format'
+import { registerPageRefresh } from '@/utils/pageRefresh'
 import type { BacktestRequest, KlineBar, KlineMarker, MarketKey } from '@/types'
 
 const props = defineProps<{ id: number }>()
@@ -43,6 +44,7 @@ const rerunVisible = ref(false)
 const publishVisible = ref(false)
 let resultRequestId = 0
 let barsRequestId = 0
+let releasePageRefresh: (() => void) | null = null
 
 const engineFallback = computed(
   () => (result.value?.logs ?? []).find((line) => line.includes('回退')) ?? '',
@@ -220,9 +222,11 @@ watch(
 )
 
 onMounted(() => {
+  releasePageRefresh = registerPageRefresh(refresh)
   void refresh()
 })
 onUnmounted(() => {
+  releasePageRefresh?.()
   resultRequestId += 1
   barsRequestId += 1
 })

@@ -1,0 +1,37 @@
+# 生猪（LH）期货多模型日频信号配置
+#
+# 口径：T 日收盘后生成目标仓位，T+1 开盘成交；1 手 = 16 吨。
+# 回测区间：2024-11-19 ~ 2026-11-19（最近两年），初始本金 25 万元、1 手。
+
+symbol: LH0
+name: 生猪
+exchange: DCE
+timezone: Asia/Shanghai
+
+data:
+  continuous_csv: data/raw/LH_continuous.csv
+  raw_main_csv: data/raw/LH0_daily.csv
+  contract_cache_dir: data/raw/contracts
+  rolls_csv: data/raw/LH_rolls.csv
+  adjust_mode: ratio
+
+contract:
+  multiplier: 16          # 生猪 16 吨/手
+  tick_size: 5.0          # 最小变动价位 5 元/吨
+  margin_rate: 0.12       # 保证金率（交易所 + 期货公司近似）
+  fee_rate_side: 0.0001   # 单边手续费率（按成交额）
+  fee_min_side: 1.0       # 单边最低手续费（元）
+  slippage_ticks: 1.0     # 单边滑点（跳）
+
+account:
+  capital: 250000         # 1 手 / 25 万：回测约 +51%，最大回撤约 -5.5%
+  lots: 1
+
+evaluation:
+  start: "2024-11-19"
+  end: "2026-11-19"
+  oos_note: "2023-01-03 ~ 2024-11-18 为前置压力测试区间，仅报告不参与调参"
+
+signal:
+  decision_time: "15:05"  # 日盘收盘后
+  history_days: 10

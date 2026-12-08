@@ -2,8 +2,8 @@
 
 ## 范围
 
-- 平台上全部 27 个策略工作区；
-- 6 个内置模板；
+- 本机 `backend/data/strategies` 下的全部策略工作区（当前 35 个，目录不入库）；
+- 7 个内置模板（其中 `t0_nasdaq_gap` 为研究参考模板，不参与通用可交易模板契约）；
 - 4 个研究项目的平台策略源文件；
 - 离线前端 mock 模板；
 - Agent 策略生成契约。
@@ -63,9 +63,15 @@ cd backend
 - `backend/tests/fixtures/akquant_migration_baseline.json`
 - `backend/tests/fixtures/akquant_migration_verify.json`
 
-当前结果：33/33 个案例通过，缺失 0、额外 0、失败 0。
+当前本机结果：42/42 个案例通过（35 个工作区策略 + 7 个内置模板），
+缺失 0、额外 0、失败 0。
 
-AKQuant 原生引擎对 8 个去重后的策略实现全部完成冒烟测试，8/8 通过。报告位于
+工作区策略位于 `backend/data/strategies`，已被 `.gitignore` 排除，不能作为
+CI/干净检出的稳定输入。因此单元测试只对内置模板做冻结校验（7 个用例），
+工作区完整性检查在本机目录存在时执行、为空时跳过；全量 42 例校验请在
+本机执行上面的 `verify` 命令。
+
+AKQuant 原生引擎对 16 个去重后的策略实现全部完成冒烟测试，16/16 通过。报告位于
 `backend/tests/fixtures/akquant_native_smoke.json`。
 
 ## 回滚

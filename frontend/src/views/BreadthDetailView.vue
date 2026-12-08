@@ -4,12 +4,13 @@
  *
  * 市场活跃度 + 涨停 / 跌停股池完整列表，个股行可直接下钻到个股详情页。
  */
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ashareApi } from '@/api'
 import DetailHeader from '@/components/DetailHeader.vue'
 import MetricCard from '@/components/MetricCard.vue'
 import { blockIssues, clockText, dateTime, fmt, money, pct } from '@/utils/format'
+import { registerPageRefresh } from '@/utils/pageRefresh'
 import type { AshareBreadth } from '@/types'
 
 const route = useRoute()
@@ -19,6 +20,7 @@ const loading = ref(false)
 const loadError = ref('')
 const tab = ref<'limit_up' | 'limit_down'>('limit_up')
 const keyword = ref('')
+let releasePageRefresh: (() => void) | null = null
 
 const activity = computed(() => {
   const raw = data.value?.activity ?? {}
@@ -68,10 +70,13 @@ function openStock(symbol: string, name: string) {
 }
 
 onMounted(() => {
+  releasePageRefresh = registerPageRefresh(load)
   const queryTab = String(route.query.tab ?? '')
   if (queryTab === 'limit_down' || queryTab === 'limit_up') tab.value = queryTab
   void load()
 })
+
+onUnmounted(() => releasePageRefresh?.())
 </script>
 
 <template>

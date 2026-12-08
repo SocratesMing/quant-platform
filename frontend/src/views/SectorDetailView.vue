@@ -10,6 +10,7 @@ import { ashareApi } from '@/api'
 import DetailHeader from '@/components/DetailHeader.vue'
 import MetricCard from '@/components/MetricCard.vue'
 import { blockIssues, compact, dateTime, fmt, money, pct, tone } from '@/utils/format'
+import { registerPageRefresh } from '@/utils/pageRefresh'
 import type { AshareSectorDetail } from '@/types'
 
 const route = useRoute()
@@ -21,6 +22,7 @@ const loading = ref(false)
 const loadError = ref('')
 const keyword = ref('')
 let requestId = 0
+let releasePageRefresh: (() => void) | null = null
 
 const members = computed(() => data.value?.members ?? [])
 const filtered = computed(() => {
@@ -68,8 +70,12 @@ function openStock(symbol: string, stockName: string) {
 }
 
 watch([code, name], () => void load())
-onMounted(load)
+onMounted(() => {
+  releasePageRefresh = registerPageRefresh(load)
+  void load()
+})
 onUnmounted(() => {
+  releasePageRefresh?.()
   requestId += 1
 })
 </script>

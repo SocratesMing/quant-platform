@@ -3,7 +3,7 @@
  * 因子研究页：保存自定义因子定义，预览滚动标准化后的因子序列，
  * 并按多空阈值生成信号，复用平台国内规则 / 快速向量化回测内核。
  */
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import type { EChartsOption } from 'echarts'
 import { ElMessage, ElMessageBox } from 'element-plus'
@@ -16,6 +16,7 @@ import SymbolSearch from '@/components/SymbolSearch.vue'
 import { useThemeStore } from '@/stores/theme'
 import { chartPalette } from '@/utils/chartTheme'
 import { dateOnly, dateTimeShort } from '@/utils/format'
+import { registerPageRefresh } from '@/utils/pageRefresh'
 import { readPanelWidth } from '@/utils/workspaceStorage'
 import type {
   BacktestResult,
@@ -46,6 +47,7 @@ const factorLibraryWidth = ref(readPanelWidth('layout.factorLibrary', 264, 220, 
 const factorLayoutStyle = computed(() => ({
   '--factor-library-width': `${factorLibraryWidth.value}px`,
 }))
+let releasePageRefresh: (() => void) | null = null
 
 const methodOptions: Array<{ value: FactorMethod; label: string; hint: string }> = [
   { value: 'zscore', label: '滚动 Z-Score', hint: '适合大多数量价因子，阈值通常为 ±1' },
@@ -480,7 +482,16 @@ function number(value: number | null | undefined, digits = 2) {
   return value.toFixed(digits)
 }
 
-onMounted(() => void loadFactors())
+onMounted(() => {
+  releasePageRefresh = registerPageRefresh(async () => {
+    if (dirty.value) throw new Error('因子研究有未保存改动，请先保存')
+    await loadFactors(selectedId.value)
+    if (selectedId.value) await loadRecent(selectedId.value)
+  })
+  void loadFactors()
+})
+
+onUnmounted(() => releasePageRefresh?.())
 </script>
 
 <template>

@@ -325,6 +325,7 @@ function buildStyles() {
 }
 
 function toKlineData(bars: KlineBar[]) {
+  const seen = new Set<number>()
   return bars
     .map((bar) => ({
       timestamp: new Date(String(bar.time).replace(' ', 'T')).getTime(),
@@ -336,6 +337,12 @@ function toKlineData(bars: KlineBar[]) {
       turnover: Number(bar.amount ?? 0),
     }))
     .filter((item) => Number.isFinite(item.timestamp) && item.close > 0)
+    .sort((left, right) => left.timestamp - right.timestamp)
+    .filter((item) => {
+      if (seen.has(item.timestamp)) return false
+      seen.add(item.timestamp)
+      return true
+    })
 }
 
 function applyStyles() {
@@ -560,7 +567,19 @@ function focusTime(time: string) {
   safely(() => instance.scrollToTimestamp(ts, 160))
 }
 
-defineExpose({ focusTime, resetView })
+function refreshLayout(showLatest = false) {
+  const instance = chart.value
+  const element = host.value
+  if (!instance || !element) return
+  const rect = element.getBoundingClientRect()
+  // 标签页隐藏时容器为 0×0，此时 resize 会把内部布局压坏，直接跳过。
+  if (rect.width < 2 || rect.height < 2) return
+  safely(() => instance.resize())
+  applyData()
+  if (showLatest) safely(() => instance.scrollToRealTime(180))
+}
+
+defineExpose({ focusTime, resetView, refreshLayout })
 
 async function toggleFullscreen(): Promise<void> {
   const element = root.value
@@ -588,7 +607,15 @@ onMounted(() => {
   mount()
   document.addEventListener('fullscreenchange', onFullscreenChange)
   if (host.value) {
-    resizeObserver = new ResizeObserver(() => chart.value?.resize())
+    resizeObserver = new ResizeObserver(() => {
+      const element = host.value
+      if (!element) return
+      const rect = element.getBoundingClientRect()
+      // 切到其它标签页时容器会被隐藏为 0×0；忽略这次 resize，避免图表内部
+      // 布局被压成 0 后切回来出现错位/残影。
+      if (rect.width < 2 || rect.height < 2) return
+      chart.value?.resize()
+    })
     resizeObserver.observe(host.value)
   }
 })

@@ -2,8 +2,9 @@
 /** Single simulation strategy: runtime state, persisted signals, orders and positions. */
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import { runtimeApi } from '@/api'
+import DataFreshness from '@/components/DataFreshness.vue'
 import EquityCurveChart from '@/components/EquityCurveChart.vue'
 import MetricCard from '@/components/MetricCard.vue'
 import PublishSimulationDrawer from '@/components/PublishSimulationDrawer.vue'
@@ -13,7 +14,9 @@ import {
   SIMULATION_PNL_REFRESH_MS,
 } from '@/config/simulation'
 import { compact, dateTime, dateTimeShort, fmt } from '@/utils/format'
+import { registerPageRefresh } from '@/utils/pageRefresh'
 import { registerRefresh } from '@/utils/refreshScheduler'
+import { describeSignalPush, signalPushFeedback } from '@/utils/signalPush'
 import type {
   EquityPoint,
   SimulationAccount,
@@ -44,6 +47,8 @@ const loadingSignals = ref(false)
 const acting = ref(false)
 const togglingSignalPush = ref(false)
 const pushing = ref<'' | 'morning' | 'close' | 'night'>('')
+const pushEvaluate = ref(false)
+const lastLoadedAt = ref<number | null>(null)
 
 const klineSymbol = ref('')
 const klineTabRef = ref<{
@@ -70,6 +75,7 @@ const reconfigureVisible = ref(false)
 const loadError = ref('')
 let stopRefresh: (() => void) | null = null
 let stopPnlRefresh: (() => void) | null = null
+let releasePageRefresh: (() => void) | null = null
 
 const statusText: Record<string, string> = {
   running: '运行中',
@@ -157,6 +163,21 @@ function n(value: number | null | undefined, digits = 2) {
   })
 }
 
+function holdingText(openedAt: string | null | undefined): string {
+  if (!openedAt) return '--'
+  const start = new Date(String(openedAt).replace(' ', 'T')).getTime()
+  if (!Number.isFinite(start)) return '--'
+  const diff = Date.now() - start
+  if (diff < 0) return '--'
+  const minutes = Math.floor(diff / 60_000)
+  if (minutes < 60) return `${Math.max(1, minutes)} 分钟`
+  const hours = Math.floor(diff / 3_600_000)
+  if (hours < 24) return `${hours} 小时`
+  const days = Math.floor(diff / 86_400_000)
+  if (days < 30) return `${days} 天`
+  return `${Math.floor(days / 30)} 个月`
+}
+
 function targetLabel(value: number): string {
   const percent = `${(Math.abs(value) * 100).toFixed(2)}%`
   if (value > 0) return `多头 ${percent}`
@@ -165,25 +186,81 @@ function targetLabel(value: number): string {
 }
 
 function signalSummary(signal: SimulationSignal): string {
+  const label = (symbol: string) => {
+    const detail = signal.details?.[symbol]
+    const name = detail?.name && detail.name !== symbol ? detail.name : ''
+    return name ? `${symbol} ${name}` : symbol
+  }
+  const detailRows = Object.values(signal.details ?? {}).filter(
+    (row) => row && row.symbol && (row.action === 'close' || row.action === 'reduce'),
+  )
+  const closing = signal.action === 'close' || signal.action === 'reduce' || signal.action === 'flat'
+  if (closing && detailRows.length) {
+    const names = detailRows
+      .map((row) => (row.name && row.name !== row.symbol ? `${row.symbol} ${row.name}` : row.symbol))
+      .join(', ')
+    return `${signalAction(signal)} · ${names}`
+  }
   if (signal.slot === 'morning' || signal.slot === 'close' || signal.slot === 'night') {
-    const symbols = Object.keys(signal.targets).join(', ')
+    const symbols = Object.keys(signal.targets).map(label).join(', ')
     return symbols ? `${signalAction(signal)} · ${symbols}` : '无符合条件的标的'
   }
   const rows = Object.entries(signal.targets)
     .filter(([, value]) => Math.abs(value) > 1e-6)
     .sort((left, right) => Math.abs(right[1]) - Math.abs(left[1]))
-    .map(([symbol, value]) => `${symbol} ${(value * 100).toFixed(2)}%`)
+    .map(([symbol, value]) => `${label(symbol)} ${(value * 100).toFixed(2)}%`)
   return rows.length ? rows.join(' · ') : '空仓'
 }
 
 function signalTargets(signal: SimulationSignal) {
   return Object.entries(signal.targets)
     .sort((left, right) => Math.abs(right[1]) - Math.abs(left[1]))
-    .map(([symbol, target]) => ({
-      symbol,
-      target,
-      price: signal.prices[symbol] ?? null,
-    }))
+    .map(([symbol, target]) => {
+      const detail = signal.details?.[symbol]
+      return {
+        symbol,
+        target,
+        price: signal.prices[symbol] ?? null,
+        name: detail?.name ?? '',
+        quantity: detail?.quantity ?? null,
+        avgPrice: detail?.avg_price ?? null,
+        pnl: detail?.pnl ?? null,
+        pnlPct: detail?.pnl_pct ?? null,
+        holdingText: detail?.holding_text ?? '',
+        source: detail?.source ?? '',
+      }
+    })
+}
+
+function signalDetailSummary(signal: SimulationSignal): {
+  count: number
+  pnl: number
+  pnlPct: number | null
+  holdingText: string
+} | null {
+  const rows = Object.values(signal.details ?? {}).filter(
+    (row) =>
+      row &&
+      (row.action === 'close' || row.action === 'reduce' || row.action === 'hold') &&
+      row.pnl !== null &&
+      row.pnl !== undefined,
+  )
+  if (!rows.length) return null
+  const pnl = rows.reduce((sum, row) => sum + Number(row.pnl ?? 0), 0)
+  const cost = rows.reduce((sum, row) => {
+    const qty = Math.abs(Number(row.quantity ?? 0))
+    const avg = Number(row.avg_price ?? 0)
+    return sum + qty * avg * Number(row.multiplier ?? 1)
+  }, 0)
+  const days = rows
+    .map((row) => row.holding_days)
+    .filter((value): value is number => value !== null && value !== undefined)
+  return {
+    count: rows.length,
+    pnl,
+    pnlPct: cost > 0 ? pnl / cost : null,
+    holdingText: days.length ? `${(days.reduce((sum, value) => sum + value, 0) / days.length).toFixed(1)} 天` : '',
+  }
 }
 
 const actionTone: Record<string, 'success' | 'danger' | 'warning' | 'info'> = {
@@ -223,22 +300,26 @@ function pushSlotLabel(slot: 'morning' | 'close' | 'night'): string {
 
 async function pushSignal(slot: 'morning' | 'close' | 'night'): Promise<void> {
   if (!account.value || pushing.value) return
+  const mode = pushEvaluate.value ? 'reevaluate' : 'resend'
+  const plan = describeSignalPush(pushSlotLabel(slot), mode)
+  try {
+    await ElMessageBox.confirm(plan.message, plan.title, {
+      confirmButtonText: plan.confirmText,
+      cancelButtonText: '取消',
+      type: mode === 'reevaluate' ? 'warning' : 'info',
+    })
+  } catch {
+    return
+  }
   pushing.value = slot
   try {
-    const result = await runtimeApi.pushSignal(props.id, slot)
+    const result = await runtimeApi.pushSignal(props.id, slot, pushEvaluate.value)
     const action = result.action_cn || actionText[result.action] || '已生成'
-    const delivery = result.dispatched
-      ? '已推送'
-      : result.reason === 'push_disabled'
-        ? '未启用推送渠道，已存档'
-        : result.reason === 'no_channels'
-          ? '未配置渠道，已存档'
-          : result.reason === 'partial_failure'
-            ? '部分渠道失败，已存档'
-            : result.reason === 'failed'
-              ? '渠道发送失败，已存档'
-              : result.reason
-    ElMessage.success(`${pushSlotLabel(slot)}信号：${action}，${delivery}`)
+    const feedback = signalPushFeedback(result)
+    const message = `${pushSlotLabel(slot)}信号：${action}，${feedback.message}`
+    if (feedback.type === 'success') ElMessage.success(message)
+    else if (feedback.type === 'warning') ElMessage.warning(message)
+    else ElMessage.error(message)
     await Promise.all([loadDetail(), loadPnl()])
   } catch (error) {
     ElMessage.error((error as { message?: string }).message ?? '信号推送失败')
@@ -315,6 +396,7 @@ async function refreshOperational(showLoading = false): Promise<void> {
   try {
     account.value = await runtimeApi.simulation(props.id)
     await loadDetail()
+    lastLoadedAt.value = Date.now()
     if (activeTab.value === 'kline') {
       void klineTabRef.value?.refresh()
     }
@@ -335,6 +417,7 @@ async function refreshAll(showLoading = true): Promise<void> {
       tasks.push(klineTabRef.value?.refresh() ?? Promise.resolve())
     }
     await Promise.all(tasks)
+    lastLoadedAt.value = Date.now()
   } catch (error) {
     loadError.value = (error as { message?: string }).message ?? '仿真策略读取失败'
   } finally {
@@ -424,10 +507,12 @@ watch(
 onMounted(async () => {
   activeTab.value = tabFromRoute()
   await refreshAll()
+  releasePageRefresh = registerPageRefresh(() => refreshAll(false))
   restartRefresh()
 })
 
 onUnmounted(() => {
+  releasePageRefresh?.()
   stopRefresh?.()
   stopPnlRefresh?.()
 })
@@ -450,6 +535,7 @@ onUnmounted(() => {
           <span>代码 v{{ account.strategy_version_no }}</span>
           <span>{{ account.market }}/{{ account.symbol }} · {{ account.period }}</span>
           <span>回测 #{{ account.backtest_run_id ?? '--' }}</span>
+          <DataFreshness :updated-at="lastLoadedAt" :loading="loading" :stale="Boolean(loadError)" />
         </div>
       </div>
 
@@ -627,11 +713,16 @@ onUnmounted(() => {
                   @change="(val: string | number | boolean) => toggleSignalPush(Boolean(val))"
                 />
                 <el-switch v-model="changedOnly" active-text="仅看目标变化" />
+                <el-switch
+                  v-model="pushEvaluate"
+                  active-text="发送前重跑策略"
+                  title="开启后会先重新运行策略，可能产生订单，再发送信号"
+                />
                 <el-button
                   size="small"
                   :loading="pushing === 'morning'"
                   :disabled="!signalPushEnabled"
-                  :title="signalPushEnabled ? '立即生成并发送早盘信号' : '请先开启发送信号开关'"
+                  :title="signalPushEnabled ? '补发早盘信号' : '请先开启发送信号开关'"
                   @click="pushSignal('morning')"
                 >
                   早盘信号
@@ -640,7 +731,7 @@ onUnmounted(() => {
                   size="small"
                   :loading="pushing === 'close'"
                   :disabled="!signalPushEnabled"
-                  :title="signalPushEnabled ? '立即生成并发送收盘信号' : '请先开启发送信号开关'"
+                  :title="signalPushEnabled ? '补发收盘信号' : '请先开启发送信号开关'"
                   @click="pushSignal('close')"
                 >
                   收盘信号
@@ -650,7 +741,7 @@ onUnmounted(() => {
                   size="small"
                   :loading="pushing === 'night'"
                   :disabled="!signalPushEnabled"
-                  :title="signalPushEnabled ? '立即生成并发送夜盘信号' : '请先开启发送信号开关'"
+                  :title="signalPushEnabled ? '补发夜盘信号' : '请先开启发送信号开关'"
                   @click="pushSignal('night')"
                 >
                   夜盘信号
@@ -671,9 +762,26 @@ onUnmounted(() => {
                 <template #default="{ row }">
                   <div class="signal-expand">
                     <div v-for="item in signalTargets(row)" :key="item.symbol" class="signal-target">
-                      <strong>{{ item.symbol }}</strong>
-                      <span>{{ targetLabel(item.target) }}</span>
-                      <span class="mono">参考价 {{ item.price == null ? '--' : fmt(item.price, 4) }}</span>
+                      <div class="signal-target__head">
+                        <strong>{{ item.name || item.symbol }}</strong>
+                        <span class="mono">{{ item.symbol }}</span>
+                        <span class="signal-target__tag">{{ targetLabel(item.target) }}</span>
+                      </div>
+                      <div class="signal-target__line">
+                        <span v-if="item.quantity !== null" class="mono">
+                          持仓 {{ n(Math.abs(item.quantity), 0) }}
+                        </span>
+                        <span v-if="item.avgPrice" class="mono">成本 {{ fmt(item.avgPrice, 3) }}</span>
+                        <span class="mono">参考价 {{ item.price == null ? '--' : fmt(item.price, 4) }}</span>
+                      </div>
+                      <div v-if="item.pnl !== null || item.holdingText" class="signal-target__line">
+                        <span v-if="item.pnl !== null" :class="item.pnl >= 0 ? 'up' : 'down'">
+                          盈亏 {{ n(item.pnl) }}（{{ pct(item.pnlPct) }}）
+                        </span>
+                        <span v-if="item.holdingText">持有 {{ item.holdingText }}</span>
+                        <span v-if="item.source === 'estimate'" class="muted">按参考价估算</span>
+                        <span v-else-if="item.source === 'orders'" class="muted">按成交记录</span>
+                      </div>
                     </div>
                     <el-empty v-if="!signalTargets(row).length" description="该信号目标为空仓" :image-size="44" />
                   </div>
@@ -711,6 +819,23 @@ onUnmounted(() => {
               </el-table-column>
               <el-table-column label="目标仓位" min-width="280" show-overflow-tooltip>
                 <template #default="{ row }">{{ signalSummary(row) }}</template>
+              </el-table-column>
+              <el-table-column label="持仓/平仓盈亏" min-width="230" show-overflow-tooltip>
+                <template #default="{ row }">
+                  <template v-if="signalDetailSummary(row)">
+                    <span :class="(signalDetailSummary(row)?.pnl ?? 0) >= 0 ? 'up' : 'down'">
+                      {{ n(signalDetailSummary(row)?.pnl) }}
+                    </span>
+                    <span v-if="signalDetailSummary(row)?.pnlPct !== null" class="muted">
+                      （{{ pct(signalDetailSummary(row)?.pnlPct) }}）
+                    </span>
+                    <span class="muted">
+                      · {{ signalDetailSummary(row)?.count }} 只 · 持有
+                      {{ signalDetailSummary(row)?.holdingText || '—' }}
+                    </span>
+                  </template>
+                  <span v-else class="muted">--</span>
+                </template>
               </el-table-column>
               <el-table-column prop="source" label="数据源" min-width="180" show-overflow-tooltip />
               <el-table-column label="订单" width="76" align="right">
@@ -751,6 +876,18 @@ onUnmounted(() => {
               </el-table-column>
               <el-table-column label="最新价" width="100" align="right">
                 <template #default="{ row }">{{ fmt(row.last_price, 3) }}</template>
+              </el-table-column>
+              <el-table-column label="持有时间" width="110" align="right">
+                <template #default="{ row }">
+                  <el-tooltip
+                    v-if="row.opened_at"
+                    :content="`建仓时间 ${dateTime(row.opened_at)}`"
+                    placement="top"
+                  >
+                    <span>{{ holdingText(row.opened_at) }}</span>
+                  </el-tooltip>
+                  <span v-else class="muted">--</span>
+                </template>
               </el-table-column>
               <el-table-column label="市值" width="120" align="right">
                 <template #default="{ row }">{{ n(row.market_value) }}</template>
@@ -856,8 +993,12 @@ onUnmounted(() => {
     </template>
 
     <section v-else-if="!loading" class="terminal-panel empty-detail">
-      <el-empty description="没有找到这条仿真策略" :image-size="80">
-        <el-button type="primary" @click="router.push('/runtime')">返回策略列表</el-button>
+      <el-empty
+        :description="loadError ? '仿真详情未加载，请检查服务后重试' : '没有找到这条仿真策略'"
+        :image-size="80"
+      >
+        <el-button v-if="loadError" type="primary" @click="refreshAll()">重新加载</el-button>
+        <el-button v-else type="primary" @click="router.push('/runtime')">返回策略列表</el-button>
       </el-empty>
     </section>
 
@@ -1085,15 +1226,15 @@ h1 {
 
 .signal-expand {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
   gap: 8px;
   padding: 8px 18px;
 }
 
 .signal-target {
-  display: grid;
-  grid-template-columns: minmax(80px, 1fr) auto;
-  gap: 3px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   padding: 8px 10px;
   border: 1px solid var(--qp-border);
   border-radius: var(--qp-radius-sm);
@@ -1101,8 +1242,28 @@ h1 {
   font-size: var(--qp-font-caption);
 }
 
+.signal-target__head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.signal-target__head strong {
+  font-size: var(--qp-font-body-sm);
+}
+
+.signal-target__tag {
+  color: var(--qp-muted-2);
+}
+
+.signal-target__line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+
 .signal-target .mono {
-  grid-column: 1 / -1;
   color: var(--qp-muted-2);
 }
 

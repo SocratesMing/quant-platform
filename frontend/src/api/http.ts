@@ -88,7 +88,7 @@ export function toFailure(error: unknown): ApiFailure {
     const unreachable = !error.response || gatewayDown
     if (unreachable) connectivity.markOffline(error)
     return {
-      message: detail ?? (unreachable ? '后端服务不可达，已切换到离线演示数据' : error.message),
+      message: detail ?? (unreachable ? '后端服务不可达' : error.message),
       status,
       offline: unreachable,
     }

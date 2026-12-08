@@ -214,8 +214,11 @@ def _template_cases() -> dict[str, tuple[str, dict[str, Any]]]:
     return cases
 
 
-def _all_cases() -> dict[str, tuple[str, dict[str, Any]]]:
-    return {**_workspace_cases(), **_template_cases()}
+def _all_cases(*, include_workspace: bool = True) -> dict[str, tuple[str, dict[str, Any]]]:
+    templates = _template_cases()
+    if not include_workspace:
+        return templates
+    return {**_workspace_cases(), **templates}
 
 
 def _normalized(value: Any) -> Any:
@@ -254,15 +257,30 @@ def create_baseline() -> None:
     print(f"wrote {OUTPUT}")
 
 
-def verify() -> None:
+def verify(
+    *,
+    include_workspace: bool = True,
+    report_path: Path | None = None,
+    raise_on_failure: bool = True,
+) -> dict[str, Any]:
+    """Compare current strategy results with the frozen baseline.
+
+    ``include_workspace=False`` only checks built-in templates.  Workspace
+    strategies live under the local, git-ignored ``backend/data/strategies``
+    directory, so CI and clean checkouts can verify the deterministic template
+    contract while a developer machine can still run the full local check.
+    """
     baseline = json.loads(OUTPUT.read_text(encoding="utf-8"))
-    current_cases = _all_cases()
+    current_cases = _all_cases(include_workspace=include_workspace)
     expected_cases = dict(baseline["cases"])
+    if not include_workspace:
+        expected_cases = {key: value for key, value in expected_cases.items() if key.startswith("template/")}
     missing = sorted(set(expected_cases) - set(current_cases))
     extra = sorted(set(current_cases) - set(expected_cases))
     failures: list[dict[str, Any]] = []
     report: dict[str, Any] = {
         "schema_version": 1,
+        "scope": "all" if include_workspace else "templates",
         "expected_cases": len(expected_cases),
         "current_cases": len(current_cases),
         "missing": missing,
@@ -295,7 +313,9 @@ def verify() -> None:
     report["extra"] = extra
     if missing or extra:
         report["failed"] += 1
-    REPORT.write_text(
+    target = report_path or REPORT
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
@@ -303,9 +323,10 @@ def verify() -> None:
         f"verified {report['passed']} / {report['expected_cases']} cases; "
         f"failures={len(failures) + (1 if missing or extra else 0)}"
     )
-    print(f"wrote {REPORT}")
-    if failures or missing or extra:
+    print(f"wrote {target}")
+    if raise_on_failure and (failures or missing or extra):
         raise SystemExit(1)
+    return report
 
 
 def native_smoke() -> None:

@@ -39,6 +39,7 @@ import {
   resolveMonacoLanguage,
 } from '@/utils/monaco'
 import { dateTimeShort } from '@/utils/format'
+import { registerPageRefresh } from '@/utils/pageRefresh'
 import { readPanelWidth, readWorkspace, writeWorkspace } from '@/utils/workspaceStorage'
 
 const props = defineProps<{ id: number }>()
@@ -99,6 +100,7 @@ const cursor = ref<CursorState>({ line: 1, column: 1, selectionLength: 0 })
 
 let analysisTimer: number | null = null
 let analysisRequestId = 0
+let releasePageRefresh: (() => void) | null = null
 
 const markets: Record<string, string> = {
   a_share: 'A 股',
@@ -700,12 +702,18 @@ watch(fontSize, (v) => writeWorkspace('ide.fontSize', v))
 watch(renderSideBySide, (v) => writeWorkspace('ide.diffSideBySide', v))
 
 onMounted(async () => {
+  releasePageRefresh = registerPageRefresh(async () => {
+    if (dirty.value) throw new Error('策略代码有未保存改动，请先保存')
+    await load()
+    await loadWorkspace()
+  })
   window.addEventListener('keydown', onWorkbenchKeydown)
   await load()
   await loadWorkspace()
 })
 
 onBeforeUnmount(() => {
+  releasePageRefresh?.()
   window.removeEventListener('keydown', onWorkbenchKeydown)
   analysisRequestId += 1
   if (analysisTimer !== null) window.clearTimeout(analysisTimer)

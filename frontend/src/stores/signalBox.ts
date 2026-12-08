@@ -44,6 +44,8 @@ interface SignalBoxState {
   desktop: boolean
   permission: string
   timer: number | null
+  lastUpdatedAt: number | null
+  error: string
 }
 
 export const useSignalBoxStore = defineStore('signalBox', {
@@ -58,6 +60,8 @@ export const useSignalBoxStore = defineStore('signalBox', {
     desktop: false,
     permission: 'default',
     timer: null,
+    lastUpdatedAt: null,
+    error: '',
   }),
   actions: {
     start() {
@@ -93,12 +97,14 @@ export const useSignalBoxStore = defineStore('signalBox', {
         this.items = mergeSignalPages(this.items, payload.items)
         this.unread = payload.unread
         this.hasMore = payload.has_more
+        this.lastUpdatedAt = Date.now()
+        this.error = ''
         if (payload.items.length) {
           this.latestId = Math.max(...payload.items.map((item) => item.id), this.latestId)
         }
         writeLeader(Date.now())
-      } catch {
-        /* 轮询失败保持静默，下个周期再试 */
+      } catch (error) {
+        this.error = (error as { message?: string }).message ?? '信号盒子刷新失败'
       } finally {
         this.loading = false
       }

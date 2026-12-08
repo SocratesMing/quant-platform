@@ -196,6 +196,7 @@ class SimulationSignalRead(BaseModel):
     source: str = ""
     targets: dict[str, float] = Field(default_factory=dict)
     prices: dict[str, float] = Field(default_factory=dict)
+    details: dict[str, Any] = Field(default_factory=dict, description="逐标的名称/盈亏/持有时间等明细")
     slot: str = "bar"
     action: str = ""
     action_cn: str = ""

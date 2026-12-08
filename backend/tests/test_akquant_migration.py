@@ -5,6 +5,7 @@ from pathlib import Path
 
 import akquant as aq
 import pandas as pd
+import pytest
 
 from app.services.strategy.analysis import analyze_strategy
 from app.services.strategy.runtime import strategy_runtime
@@ -12,7 +13,6 @@ from app.services.strategy.templates import TEMPLATES, _load_akquant_source
 
 BACKEND = Path(__file__).resolve().parents[1]
 STRATEGY_ROOT = BACKEND / "data" / "strategies"
-VERIFY_REPORT = BACKEND / "tests" / "fixtures" / "akquant_migration_verify.json"
 
 
 def test_every_template_is_an_akquant_strategy() -> None:
@@ -24,8 +24,10 @@ def test_every_template_is_an_akquant_strategy() -> None:
 
 
 def test_every_workspace_strategy_is_an_akquant_strategy() -> None:
+    """校验本地策略工作区中的代码；工作区不在版本库内，因此为空时跳过。"""
     paths = sorted(STRATEGY_ROOT.glob("*/strategy.py"))
-    assert len(paths) == 27
+    if not paths:
+        pytest.skip("backend/data/strategies 为空，跳过本机策略工作区检查")
     for path in paths:
         namespace = strategy_runtime.load(path.read_text(encoding="utf-8"))
         assert namespace.strategy_cls is not None, path
@@ -108,12 +110,23 @@ def test_native_akquant_strategy_smoke() -> None:
     assert result.metrics_df.loc["end_market_value", "value"] > 0
 
 
-def test_frozen_akquant_migration_verification_passes() -> None:
+def test_frozen_template_verification_passes(tmp_path: Path) -> None:
+    """CI 只校验可复现的内置模板；本机工作区用脚本做全量校验。
+
+    ``verify()`` 默认会写回 ``tests/fixtures/akquant_migration_verify.json``，
+    测试里显式指定临时报告路径，避免运行测试修改被跟踪的 fixture。
+    """
     import scripts.verify_akquant_migration as verification
 
-    verification.verify()
-    report = json.loads(VERIFY_REPORT.read_text(encoding="utf-8"))
-    assert report["passed"] == report["expected_cases"] == 33
+    report_path = tmp_path / "akquant_migration_verify.json"
+    report = verification.verify(
+        include_workspace=False,
+        report_path=report_path,
+        raise_on_failure=False,
+    )
+    assert report["expected_cases"] >= len(verification._template_cases())
+    assert report["passed"] == report["expected_cases"]
     assert report["failed"] == 0
     assert report["missing"] == []
     assert report["extra"] == []
+    assert json.loads(report_path.read_text(encoding="utf-8"))["scope"] == "templates"

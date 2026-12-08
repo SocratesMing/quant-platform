@@ -17,6 +17,7 @@ from app.core.config import settings
 from app.db.models import (
     SimulationAccount,
     SimulationEquityPoint,
+    SimulationOrder,
     SimulationPosition,
     SimulationSignal,
 )
@@ -777,6 +778,135 @@ async def test_auto_signal_skips_unchanged_target_but_manual_push_resends(
     assert changed.reason == "sent"
     assert len(deliveries) == 2
     assert "M0 豆粕连续：开多｜仓位 100.00%｜价格 3,105" in deliveries[-1]
+
+    async with SessionFactory() as cleanup:
+        row = await cleanup.get(SimulationAccount, account_id)
+        if row is not None:
+            await cleanup.delete(row)
+            await cleanup.commit()
+
+
+async def test_manual_signal_push_refreshes_hourly_pnl_snapshot(
+    client: httpx.AsyncClient,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path,
+) -> None:
+    monkeypatch.setattr(settings, "simulation_signal_outbox", tmp_path)
+    monkeypatch.setattr(
+        "app.services.simulation.signal_push.is_trading_day",
+        lambda *args, **kwargs: True,
+    )
+    monkeypatch.setattr(
+        "app.services.simulation.analytics.is_trading_day",
+        lambda *args, **kwargs: True,
+    )
+
+    async def fake_deliver(message: str, *, account_id: int = 0):
+        del message, account_id
+        return (
+            [{"channel": "local", "enabled": True, "sent": True, "error": ""}],
+            "sent",
+        )
+
+    async def fake_quotes(account, symbols, fallback):
+        del account, fallback
+        return {symbol: 12.0 for symbol in symbols}
+
+    async def fake_reference_prices(market, symbols, fallback):
+        del market, fallback
+        return {symbol: 12.0 for symbol in symbols}
+
+    monkeypatch.setattr(signal_notifier, "_deliver", fake_deliver)
+    monkeypatch.setattr(signal_notifier, "_reference_prices", fake_reference_prices)
+    monkeypatch.setattr(simulation_engine, "_quotes", fake_quotes)
+
+    started_at = datetime.now()
+    old_snapshot_time = (started_at - timedelta(hours=1)).isoformat(timespec="seconds")
+    async with SessionFactory() as session:
+        account = SimulationAccount(
+            name=f"补发刷新损益-{uuid.uuid4().hex[:6]} · 仿真",
+            status="running",
+            auto_start=True,
+            strategy_version_no=1,
+            code_snapshot="",
+            market="a_share",
+            symbol="600000",
+            period="1d",
+            params={},
+            execution={"symbols": [], "history_bars": 100, "position_pct": 0.1},
+            notional_capital=10_000,
+            cash=9_000,
+            equity=10_000,
+            position_value=1_000,
+            last_targets={"600000": 1.0},
+            last_market_time="2026-11-24T00:00",
+        )
+        session.add(account)
+        await session.flush()
+        session.add_all(
+            [
+                SimulationPosition(
+                    simulation_id=account.id,
+                    symbol="600000",
+                    name="浦发银行",
+                    quantity=100,
+                    avg_price=10,
+                    last_price=10,
+                    market_value=1_000,
+                    unrealized_pnl=0,
+                    opened_at=started_at - timedelta(days=2),
+                ),
+                SimulationEquityPoint(
+                    simulation_id=account.id,
+                    time=old_snapshot_time,
+                    cash=9_000,
+                    equity=10_000,
+                    position_value=1_000,
+                    margin_used=0,
+                    realized_pnl=0,
+                    unrealized_pnl=0,
+                    total_fees=0,
+                    exposure=0.1,
+                ),
+            ]
+        )
+        await session.commit()
+        account_id = account.id
+
+    result = await signal_notifier.push_account(
+        account_id,
+        "close",
+        force=True,
+        evaluate=False,
+    )
+    assert result.dispatched is True
+
+    response = await client.get(
+        f"/runtime/simulations/{account_id}/pnl",
+        params={"interval": "hourly"},
+    )
+    assert response.status_code == 200, response.text
+    points = response.json()["points"]
+    assert points[-1]["equity"] == 10_200
+    assert datetime.fromisoformat(points[-1]["time"]) >= started_at.replace(
+        minute=0,
+        second=0,
+        microsecond=0,
+    )
+
+    async with SessionFactory() as session:
+        order_count = len(
+            (
+                await session.execute(
+                    select(SimulationOrder).where(
+                        SimulationOrder.simulation_id == account_id
+                    )
+                )
+            )
+            .scalars()
+            .all()
+        )
+        assert order_count == 0
 
     async with SessionFactory() as cleanup:
         row = await cleanup.get(SimulationAccount, account_id)

@@ -10,7 +10,7 @@
 | GET | `/markets/search` | `keyword`、`market?`、`limit`（≤1000） | 跨市场品种搜索，前缀命中优先排序 |
 | GET | `/markets/futures/catalog` | — | 期货交易所、分类、品种和主连合约目录 |
 | GET | `/markets/bonds/yields` | — | 中国与美国 1Y–30Y 国债收益率曲线、日变动 BP 与 2s10s 利差 |
-| GET | `/markets/bonds/yields/{region}/{tenor}/history` | `limit`（30–1000） | 单期限中美国债收益率日 OHLC K 线 |
+| GET | `/markets/bonds/yields/{region}/{tenor}/history` | `limit`（30–1000，默认 1000） | 单期限中美国债收益率日 OHLC K 线 |
 | GET | `/markets/{market}/symbols` | `keyword?`、`limit`（≤1000） | 单市场品种列表 |
 | GET | `/markets/{market}/kline` | `symbol`、`period`、`limit`、`start?`、`end?`、`adjust` | K 线 |
 | GET | `/markets/{market}/quote` | `symbol` | 实时快照 |

@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { dataApi } from '@/api'
 import SystemDiagnosticsCard from '@/components/SystemDiagnosticsCard.vue'
 import { useAppStore } from '@/stores/app'
 import { useSettingsStore } from '@/stores/settings'
 import { useSignalBoxStore } from '@/stores/signalBox'
+import { registerPageRefresh } from '@/utils/pageRefresh'
 import type {
   DataSourceMarketRoute,
   LlmProviderPreset,
@@ -27,6 +28,7 @@ const testResults = reactive<Record<string, SettingsTestResult>>({})
 const fallbackDatasource = ref<ProviderOverview | null>(null)
 const saving = ref(false)
 const activeSection = ref('datasource')
+let releasePageRefresh: (() => void) | null = null
 
 const appVersion = computed(() => app.systemInfo?.version ?? '0.2.0')
 const groups = computed(() => store.view?.groups ?? [])
@@ -322,11 +324,19 @@ async function loadFallbackDatasource() {
 }
 
 onMounted(async () => {
+  releasePageRefresh = registerPageRefresh(async () => {
+    if (dirtyKeys.value.length) throw new Error('设置页有未保存改动，请先保存')
+    await store.load()
+    await loadFallbackDatasource()
+    syncDrafts()
+  })
   await store.load()
   await loadFallbackDatasource()
   activeSection.value = groups.value[0]?.key ?? 'security'
   syncDrafts()
 })
+
+onUnmounted(() => releasePageRefresh?.())
 </script>
 
 <template>

@@ -11,6 +11,9 @@ from app.services.strategy.templates import TEMPLATES
 def test_every_builtin_strategy_uses_talib_indicators() -> None:
     forbidden_pandas_indicator_calls = (".rolling(", ".ewm(", ".pct_change(")
     for key, template in TEMPLATES.items():
+        if template.get("research"):
+            # 研究参考模板不是平台可执行的内置策略，只保留研究口径的快照。
+            continue
         code = str(template["code"])
         assert "import talib" in code, key
         assert "talib." in code, key

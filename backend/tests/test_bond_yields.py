@@ -220,3 +220,33 @@ async def test_bond_history_api_exposes_candles(monkeypatch) -> None:
 
     assert response.status_code == 200
     assert response.json()["bars"][0]["close"] == pytest.approx(4.936)
+
+
+async def test_bond_history_api_defaults_to_source_max(monkeypatch) -> None:
+    captured: list[int] = []
+
+    async def fake_history(region: str, tenor: int, limit: int):
+        assert (region, tenor) == ("cn", 10)
+        captured.append(limit)
+        return {
+            "region": "cn",
+            "region_name": "中国",
+            "name": "中国10年期国债",
+            "tenor_years": 10,
+            "period": "1d",
+            "source": "新浪财经",
+            "as_of": "2026-11-30",
+            "bars": [],
+        }
+
+    monkeypatch.setattr(markets.bond_yield_service, "history", fake_history)
+    transport = httpx.ASGITransport(app=app)
+    async with httpx.AsyncClient(
+        transport=transport,
+        base_url="http://test/api/v1",
+        timeout=10,
+    ) as client:
+        response = await client.get("/markets/bonds/yields/cn/10/history")
+
+    assert response.status_code == 200
+    assert captured == [1000]

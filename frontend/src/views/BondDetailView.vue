@@ -5,6 +5,7 @@ import { marketApi } from '@/api'
 import DetailHeader from '@/components/DetailHeader.vue'
 import KLineChart from '@/components/KLineChart.vue'
 import { barTime, dateTime } from '@/utils/format'
+import { registerPageRefresh } from '@/utils/pageRefresh'
 import { bpsText, yieldHistorySummary } from '@/utils/bondYields'
 import type { BondYieldHistory, KlineBar } from '@/types'
 
@@ -16,11 +17,12 @@ const router = useRouter()
 const tenor = computed(() => Number(route.params.tenor ?? 0))
 const label = computed(() => `${tenor.value}Y`)
 const region = ref<Region>('cn')
-const windowSize = ref(250)
+const windowSize = ref(1000)
 const histories = ref<Record<Region, BondYieldHistory | null>>({ cn: null, us: null })
 const loading = ref(false)
 const loadError = ref('')
 let requestId = 0
+let releasePageRefresh: (() => void) | null = null
 
 const selected = computed(() => histories.value[region.value])
 const bars = computed<KlineBar[]>(() => selected.value?.bars ?? [])
@@ -53,8 +55,8 @@ async function load() {
   loading.value = true
   loadError.value = ''
   const [china, us] = await Promise.allSettled([
-    marketApi.bondYieldHistory('cn', tenor.value, 500),
-    marketApi.bondYieldHistory('us', tenor.value, 500),
+    marketApi.bondYieldHistory('cn', tenor.value, 1000),
+    marketApi.bondYieldHistory('us', tenor.value, 1000),
   ])
   if (currentRequest !== requestId) return
   histories.value = {
@@ -94,8 +96,12 @@ watch(
   },
 )
 
-onMounted(() => void load())
+onMounted(() => {
+  releasePageRefresh = registerPageRefresh(load)
+  void load()
+})
 onUnmounted(() => {
+  releasePageRefresh?.()
   requestId += 1
 })
 </script>
@@ -141,7 +147,8 @@ onUnmounted(() => {
             { label: '3月', value: 63 },
             { label: '6月', value: 126 },
             { label: '1年', value: 250 },
-            { label: '全部', value: 500 },
+            { label: '3年', value: 750 },
+            { label: '全部', value: 1000 },
           ]"
           :key="option.value"
           type="button"

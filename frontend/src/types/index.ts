@@ -446,6 +446,7 @@ export interface BacktestRunSummary {
   trade_count: number
   duration_ms: number
   created_at: string | null
+  live_status?: 'live' | 'published' | 'none' | string
 }
 
 // ---------------------------------------------------------------- 策略运行中心

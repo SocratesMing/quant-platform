@@ -8,6 +8,7 @@ import { useRealtimeStore } from '@/stores/realtime'
 import { marketApi } from '@/api'
 import SymbolSearch from '@/components/SymbolSearch.vue'
 import { dateTime } from '@/utils/format'
+import { registerPageRefresh } from '@/utils/pageRefresh'
 import { markRefreshed, registerRefresh } from '@/utils/refreshScheduler'
 import type { MarketKey, SymbolInfo, WatchQuote } from '@/types'
 
@@ -23,6 +24,7 @@ const candidate = ref<SymbolInfo[]>([])
 const adding = ref(false)
 const REFRESH_KEY = 'watchlist:quotes'
 let stopRefresh: (() => void) | null = null
+let releasePageRefresh: (() => void) | null = null
 let realtimeUnsubscribers: Array<() => void> = []
 
 const markets: Array<{ label: string; value: MarketKey }> = [
@@ -142,6 +144,7 @@ watch(
 
 onMounted(async () => {
   await Promise.all([store.reload(), sync.load(), loadCandidates()])
+  releasePageRefresh = registerPageRefresh(reloadAll)
   stopRefresh = registerRefresh(
     REFRESH_KEY,
     async () => {
@@ -152,6 +155,7 @@ onMounted(async () => {
 })
 
 onUnmounted(() => {
+  releasePageRefresh?.()
   stopRefresh?.()
   realtimeUnsubscribers.forEach((unsubscribe) => unsubscribe())
 })

@@ -5,16 +5,18 @@
  * 最新主力资金明细（超大 / 大 / 中 / 小单）+ 近期历史序列。
  * 东财大盘资金接口在当前网络不可达时，自动展示同花顺行业资金汇总并提示口径。
  */
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { ashareApi } from '@/api'
 import DetailHeader from '@/components/DetailHeader.vue'
 import MetricCard from '@/components/MetricCard.vue'
 import { blockIssues, fmt, money, pct, tone } from '@/utils/format'
+import { registerPageRefresh } from '@/utils/pageRefresh'
 import type { AshareFundFlowDetail } from '@/types'
 
 const data = ref<AshareFundFlowDetail | null>(null)
 const loading = ref(false)
 const loadError = ref('')
+let releasePageRefresh: (() => void) | null = null
 
 const latest = computed(() => data.value?.latest ?? {})
 const history = computed(() => [...(data.value?.history ?? [])].reverse())
@@ -32,7 +34,11 @@ async function load() {
   }
 }
 
-onMounted(load)
+onMounted(() => {
+  releasePageRefresh = registerPageRefresh(load)
+  void load()
+})
+onUnmounted(() => releasePageRefresh?.())
 </script>
 
 <template>

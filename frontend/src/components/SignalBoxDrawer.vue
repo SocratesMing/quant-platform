@@ -2,6 +2,7 @@
 /** 本地信号盒子：与企业微信同文的站内消息抽屉。 */
 import { computed, ref } from 'vue'
 import { ElMessage } from 'element-plus'
+import DataFreshness from '@/components/DataFreshness.vue'
 import { useSignalBoxStore } from '@/stores/signalBox'
 import { dateTime } from '@/utils/format'
 import type { LocalSignalMessage } from '@/types'
@@ -84,8 +85,24 @@ async function markAll(): Promise<void> {
           <el-radio-button value="strategy">策略</el-radio-button>
           <el-radio-button value="test">测试</el-radio-button>
         </el-radio-group>
-        <span class="muted">每 5 秒自动刷新</span>
+        <div class="box-refresh-state">
+          <DataFreshness
+            :updated-at="store.lastUpdatedAt"
+            :loading="store.loading"
+            :stale="Boolean(store.error)"
+          />
+          <span class="muted">每 5 秒自动刷新</span>
+        </div>
       </div>
+      <el-alert
+        v-if="store.error"
+        type="warning"
+        :closable="false"
+        show-icon
+        :title="store.error"
+      >
+        <el-button size="small" @click="store.refresh()">重试</el-button>
+      </el-alert>
 
       <el-empty
         v-if="!visible.length"
@@ -159,6 +176,12 @@ async function markAll(): Promise<void> {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
+}
+
+.box-refresh-state {
+  display: inline-flex;
+  align-items: center;
   gap: 8px;
 }
 

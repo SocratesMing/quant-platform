@@ -20,8 +20,6 @@ from app.schemas.market import (
 )
 from app.services.appconfig import store as store_module
 from app.services.market.base import MarketAdapter
-from app.services.market.chain import ChainAdapter
-from app.services.market.catalog import MARKET_INFO
 from app.services.market.registry import (
     _chain_for,
     datasource_overview,

@@ -38,7 +38,7 @@ def provider_headers(provider_id: str) -> dict[str, str]:
         "User-Agent": "Quant-Research-Platform/0.2.0",
     }
     if provider_id == "opencode_go":
-        headers["x-opencode-session-id"] = _OPENCODE_SESSION_ID
+        headers["x-opencode-session"] = _OPENCODE_SESSION_ID
     elif provider_id == "openrouter":
         headers["HTTP-Referer"] = "http://127.0.0.1:5175"
         headers["X-Title"] = "Quant Research Platform"

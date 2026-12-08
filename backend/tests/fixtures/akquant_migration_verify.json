@@ -1,10 +1,11 @@
 {
   "schema_version": 1,
-  "expected_cases": 33,
-  "current_cases": 33,
+  "scope": "all",
+  "expected_cases": 42,
+  "current_cases": 42,
   "missing": [],
   "extra": [],
-  "passed": 33,
+  "passed": 42,
   "failed": 0,
   "cases": {
     "template/breakout": {
@@ -53,6 +54,15 @@
       }
     },
     "template/stock_follow": {
+      "ok": true,
+      "checks": {
+        "mode": true,
+        "params": true,
+        "series_hash": true,
+        "result": true
+      }
+    },
+    "template/t0_nasdaq_gap": {
       "ok": true,
       "checks": {
         "mode": true,
@@ -241,7 +251,79 @@
         "result": true
       }
     },
+    "workspace/28-尾盘强势·三日持有 · LS-MOM3": {
+      "ok": true,
+      "checks": {
+        "mode": true,
+        "params": true,
+        "series_hash": true,
+        "result": true
+      }
+    },
+    "workspace/29-生猪多模型综合信号 · LH-ENSEMBLE": {
+      "ok": true,
+      "checks": {
+        "mode": true,
+        "params": true,
+        "series_hash": true,
+        "result": true
+      }
+    },
     "workspace/3-个股跟随 01·均衡趋势跟随": {
+      "ok": true,
+      "checks": {
+        "mode": true,
+        "params": true,
+        "series_hash": true,
+        "result": true
+      }
+    },
+    "workspace/30-T+0 ETF 首小时动量 · 同日平仓": {
+      "ok": true,
+      "checks": {
+        "mode": true,
+        "params": true,
+        "series_hash": true,
+        "result": true
+      }
+    },
+    "workspace/31-T+0 纳指ETF 隔夜反转 · 缺口选择": {
+      "ok": true,
+      "checks": {
+        "mode": true,
+        "params": true,
+        "series_hash": true,
+        "result": true
+      }
+    },
+    "workspace/32-生猪反转趋势策略 · LH-REVERSAL": {
+      "ok": true,
+      "checks": {
+        "mode": true,
+        "params": true,
+        "series_hash": true,
+        "result": true
+      }
+    },
+    "workspace/33-AI 策略 12-01 211110-eba2": {
+      "ok": true,
+      "checks": {
+        "mode": true,
+        "params": true,
+        "series_hash": true,
+        "result": true
+      }
+    },
+    "workspace/34-AI 策略 12-01 214343-729a": {
+      "ok": true,
+      "checks": {
+        "mode": true,
+        "params": true,
+        "series_hash": true,
+        "result": true
+      }
+    },
+    "workspace/35-AI 策略 12-01 220616-fe04": {
       "ok": true,
       "checks": {
         "mode": true,

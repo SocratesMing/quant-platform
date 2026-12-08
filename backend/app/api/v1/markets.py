@@ -80,7 +80,7 @@ async def bond_yields() -> BondYieldOverview:
 async def bond_yield_history(
     region: str,
     tenor: int,
-    limit: int = Query(500, ge=30, le=1000),
+    limit: int = Query(1000, ge=30, le=1000),
 ) -> BondYieldHistory:
     if region not in {"cn", "us"}:
         raise HTTPException(status_code=404, detail="不支持的国债市场")

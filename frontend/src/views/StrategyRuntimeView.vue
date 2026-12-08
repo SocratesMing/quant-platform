@@ -4,8 +4,10 @@ import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { runtimeApi } from '@/api'
+import DataFreshness from '@/components/DataFreshness.vue'
 import MetricCard from '@/components/MetricCard.vue'
 import { SIMULATION_OPERATIONAL_REFRESH_MS } from '@/config/simulation'
+import { registerPageRefresh } from '@/utils/pageRefresh'
 import { registerRefresh } from '@/utils/refreshScheduler'
 import { compact, dateTimeShort } from '@/utils/format'
 import type {
@@ -26,7 +28,9 @@ const loadError = ref('')
 const keyword = ref('')
 const statusFilter = ref<'all' | SimulationStatus>('all')
 const togglingSignalIds = ref<Record<number, boolean>>({})
+const lastLoadedAt = ref<number | null>(null)
 let stopRefresh: (() => void) | null = null
+let releasePageRefresh: (() => void) | null = null
 
 const signalEnabledCount = computed(
   () => accounts.value.filter((account) => account.execution.signal_push_enabled !== false).length,
@@ -102,9 +106,10 @@ async function load(showLoading = true): Promise<void> {
     summary.value = nextSummary
     accounts.value = nextAccounts
     liveStatus.value = live
+    lastLoadedAt.value = Date.now()
   } catch (error) {
     loadError.value = (error as { message?: string }).message ?? '仿真策略列表读取失败'
-    ElMessage.error(loadError.value)
+    if (showLoading) ElMessage.error(loadError.value)
   } finally {
     if (showLoading) loading.value = false
   }
@@ -129,12 +134,16 @@ onMounted(async () => {
     return
   }
   await load()
+  releasePageRefresh = registerPageRefresh(() => load())
   stopRefresh = registerRefresh('runtime:simulation-list', () => load(false), {
     intervalMs: SIMULATION_OPERATIONAL_REFRESH_MS,
   })
 })
 
-onUnmounted(() => stopRefresh?.())
+onUnmounted(() => {
+  releasePageRefresh?.()
+  stopRefresh?.()
+})
 </script>
 
 <template>
@@ -150,10 +159,11 @@ onUnmounted(() => stopRefresh?.())
       </div>
       <div class="hero-actions">
         <el-tag :type="summary?.running ? 'success' : 'info'" effect="plain">
-          {{ summary?.running ?? 0 }} 个仿真运行中
+          {{ summary?.running ?? '--' }} 个仿真运行中
         </el-tag>
         <el-tag :type="signalEnabledCount ? 'primary' : 'info'" effect="plain">
-          信号发送 {{ signalEnabledCount }} / {{ accounts.length }}
+          信号发送
+          {{ accounts.length ? `${signalEnabledCount} / ${accounts.length}` : '--' }}
         </el-tag>
         <el-button :loading="loading" @click="load()">
           <el-icon><Refresh /></el-icon>刷新
@@ -179,8 +189,8 @@ onUnmounted(() => stopRefresh?.())
 
     <template v-if="activeMode === 'simulation'">
       <div class="summary-grid">
-        <MetricCard label="仿真策略" :value="summary?.total ?? 0" unit="个" />
-        <MetricCard label="运行 / 停止" :value="`${summary?.running ?? 0} / ${summary?.stopped ?? 0}`" />
+        <MetricCard label="仿真策略" :value="summary?.total ?? '--'" unit="个" />
+        <MetricCard label="运行 / 停止" :value="summary ? `${summary.running} / ${summary.stopped}` : '--'" />
         <MetricCard label="总权益" :value="compact(summary?.total_equity)" unit="元" tone="accent" />
         <MetricCard
           label="累计损益"
@@ -188,8 +198,8 @@ onUnmounted(() => stopRefresh?.())
           unit="元"
           :tone="(summary?.total_pnl ?? 0) >= 0 ? 'up' : 'down'"
         />
-        <MetricCard label="头寸 / 订单" :value="`${summary?.position_count ?? 0} / ${summary?.order_count ?? 0}`" />
-        <MetricCard label="已落库信号" :value="summary?.signal_count ?? 0" unit="条" />
+        <MetricCard label="头寸 / 订单" :value="summary ? `${summary.position_count} / ${summary.order_count}` : '--'" />
+        <MetricCard label="已落库信号" :value="summary?.signal_count ?? '--'" unit="条" />
       </div>
 
       <el-alert v-if="loadError" type="error" :closable="false" show-icon :title="loadError" />
@@ -201,6 +211,11 @@ onUnmounted(() => stopRefresh?.())
             <div class="terminal-panel__meta">
               当前发布 {{ accounts.length }} 个，筛选后 {{ filteredAccounts.length }} 个
             </div>
+            <DataFreshness
+              :updated-at="lastLoadedAt"
+              :loading="loading"
+              :stale="Boolean(loadError)"
+            />
           </div>
           <div class="list-tools">
             <el-input
@@ -221,15 +236,15 @@ onUnmounted(() => stopRefresh?.())
           </div>
         </header>
 
-        <el-table
-          v-if="filteredAccounts.length"
-          :data="filteredAccounts"
-          row-key="id"
-          size="small"
-          class="strategy-table"
-          :row-class-name="rowClassName"
-          @row-click="openDetail"
-        >
+        <template v-if="filteredAccounts.length">
+          <el-table
+            :data="filteredAccounts"
+            row-key="id"
+            size="small"
+            class="strategy-table"
+            :row-class-name="rowClassName"
+            @row-click="openDetail"
+          >
           <el-table-column label="策略 / 账户" min-width="260" show-overflow-tooltip>
             <template #default="{ row }">
               <div class="cell-title">{{ row.name }}</div>
@@ -301,10 +316,78 @@ onUnmounted(() => stopRefresh?.())
               </el-button>
             </template>
           </el-table-column>
-        </el-table>
+          </el-table>
 
-        <el-empty v-else description="没有符合条件的仿真策略，请从回测报告发布" :image-size="76">
-          <el-button type="primary" @click="router.push('/backtests')">前往回测中心</el-button>
+          <div class="mobile-account-list">
+            <article
+              v-for="row in filteredAccounts"
+              :key="`mobile-${row.id}`"
+              class="mobile-account-card"
+              :class="{ superseded: row.status === 'superseded' }"
+              @click="openDetail(row)"
+            >
+              <header>
+                <div class="mobile-account-title">
+                  <strong>{{ row.name }}</strong>
+                  <span>账户 #{{ row.id }} · v{{ row.strategy_version_no }}</span>
+                </div>
+                <el-tag size="small" :type="statusTone[row.status]" effect="plain">
+                  {{ statusText[row.status] ?? row.status }}
+                </el-tag>
+              </header>
+
+              <div class="mobile-account-metrics">
+                <div>
+                  <span>账户权益</span>
+                  <strong>{{ n(row.equity) }}</strong>
+                </div>
+                <div>
+                  <span>累计收益</span>
+                  <strong :class="row.total_return >= 0 ? 'up' : 'down'">
+                    {{ pct(row.total_return) }}
+                  </strong>
+                </div>
+                <div>
+                  <span>头寸 / 订单</span>
+                  <strong>{{ row.position_count }} / {{ row.order_count }}</strong>
+                </div>
+              </div>
+
+              <div class="mobile-account-meta">
+                <span>{{ row.market }} / {{ row.symbol }}</span>
+                <span>最近信号 {{ dateTimeShort(row.last_signal_time) || '等待首次求值' }}</span>
+              </div>
+
+              <footer>
+                <label @click.stop>
+                  <el-switch
+                    :model-value="isSignalPushEnabled(row)"
+                    size="small"
+                    :loading="Boolean(togglingSignalIds[row.id])"
+                    :disabled="row.status === 'superseded'"
+                    :aria-label="`${row.name} 发送信号开关`"
+                    @change="(val: string | number | boolean) => toggleSignalPush(row, Boolean(val))"
+                  />
+                  <span>发送信号</span>
+                </label>
+                <div>
+                  <el-button size="small" @click.stop="openSignals(row)">信号</el-button>
+                  <el-button size="small" type="primary" plain @click.stop="openDetail(row)">
+                    详情
+                  </el-button>
+                </div>
+              </footer>
+            </article>
+          </div>
+        </template>
+
+        <el-empty
+          v-else
+          :description="loadError ? '仿真数据未加载，请检查服务后重试' : '没有符合条件的仿真策略，请从回测报告发布'"
+          :image-size="76"
+        >
+          <el-button v-if="loadError" type="primary" @click="load()">重新加载</el-button>
+          <el-button v-else type="primary" @click="router.push('/backtests')">前往回测中心</el-button>
         </el-empty>
       </section>
     </template>
@@ -443,6 +526,102 @@ h1 {
   width: 100%;
 }
 
+.mobile-account-list {
+  display: none;
+}
+
+.mobile-account-card {
+  padding: 12px;
+  border-bottom: 1px solid var(--qp-border);
+  cursor: pointer;
+}
+
+.mobile-account-card.superseded {
+  opacity: 0.58;
+}
+
+.mobile-account-card header,
+.mobile-account-card footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.mobile-account-title {
+  min-width: 0;
+}
+
+.mobile-account-title strong,
+.mobile-account-title span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mobile-account-title strong {
+  color: var(--qp-text);
+  font-size: 13px;
+}
+
+.mobile-account-title span,
+.mobile-account-metrics span,
+.mobile-account-meta {
+  color: var(--qp-muted-2);
+  font-size: 11px;
+}
+
+.mobile-account-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  margin: 10px 0;
+  background: var(--qp-border);
+}
+
+.mobile-account-metrics > div {
+  min-width: 0;
+  padding: 8px;
+  background: var(--qp-panel-2);
+}
+
+.mobile-account-metrics span,
+.mobile-account-metrics strong {
+  display: block;
+}
+
+.mobile-account-metrics strong {
+  margin-top: 2px;
+  overflow: hidden;
+  color: var(--qp-text);
+  font-family: var(--qp-font-data);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mobile-account-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.mobile-account-card footer label {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 7px;
+  color: var(--qp-muted);
+  font-size: 11px;
+}
+
+.mobile-account-card footer > div {
+  display: flex;
+  gap: 6px;
+}
+
 .strategy-table :deep(.el-table__body tr) {
   cursor: pointer;
 }
@@ -549,6 +728,14 @@ h1 {
 
   .summary-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .strategy-table {
+    display: none;
+  }
+
+  .mobile-account-list {
+    display: block;
   }
 
   .row-error {

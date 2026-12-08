@@ -24,6 +24,7 @@ DUAL_MA = _load_akquant_source("dual_ma")
 RSI_REVERSION = _load_akquant_source("rsi_reversion")
 BREAKOUT = _load_akquant_source("breakout")
 MOMENTUM = _load_akquant_source("momentum")
+T0_NASDAQ_GAP = _load_akquant_source("t0_nasdaq_gap")
 
 TEMPLATES: dict[str, dict[str, Any]] = {
     "stock_follow": {
@@ -79,6 +80,18 @@ TEMPLATES: dict[str, dict[str, Any]] = {
         "period": "1d",
         "tags": ["动量", "择时"],
         "code": MOMENTUM,
+    },
+    "t0_nasdaq_gap": {
+        "name": "T+0 纳指ETF 隔夜反转",
+        "description": "研究参考：上一交易日纳斯达克下跌后，选开盘缺口最大的纳指 T+0 ETF，09:30 买入、15:00 卖出。平台单标的引擎无法读取外盘/横截面，完整组合见研究回测快照。",
+        "market": "a_share",
+        "symbol": "159509",
+        "period": "60m",
+        "tags": ["T+0", "纳指", "隔夜反转", "研究参考"],
+        # 研究参考模板不参与「必须能开仓 / 必须使用 TA-Lib」的通用模板契约：
+        # 它的完整逻辑依赖外盘收益和横截面，平台单标的引擎无法复现。
+        "research": True,
+        "code": T0_NASDAQ_GAP,
     },
 }
 

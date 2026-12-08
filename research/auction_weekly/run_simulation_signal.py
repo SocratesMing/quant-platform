@@ -25,6 +25,7 @@ from app.db.models import SimulationAccount, SimulationLog
 from app.db.session import SessionFactory, init_db
 from app.services.notify.channels import send_wecom
 from app.services.simulation.engine import TargetPlan, simulation_engine
+from app.services.portfolio.pnl import format_pnl_lines
 from signal_today import SignalUnavailable, generate_signal
 
 SHANGHAI = ZoneInfo("Asia/Shanghai")
@@ -58,17 +59,34 @@ def format_buy_message(payload: dict[str, Any], account: SimulationAccount) -> s
             f"竞价 {item['auction_price']:.3f}｜涨 {item['auction_gap']:.2%}｜"
             f"量比 {item['auction_volume_ratio']:.2f}｜得分 {item['score']:.3f}"
         )
+    pnl_lines = format_pnl_lines(
+        {str(item["symbol"]): float(item["auction_price"]) for item in payload["picks"]}
+    )
+    if pnl_lines:
+        lines.extend(("", *pnl_lines))
     lines.extend(("", "计划：等权买入，周五收盘前退出。仅供研究观察，不构成投资建议。"))
     return "\n".join(lines)[:2000]
 
 
-def format_exit_message(account: SimulationAccount) -> str:
-    return (
-        "【A股周频仿真退出】集合竞价·五强板块\n"
-        f"仿真账户：#{account.id} {account.name}\n"
-        f"执行时间：{datetime.now(tz=SHANGHAI).isoformat(timespec='seconds')}\n"
-        "本周仿真持仓已按周五收盘退出计划清仓。"
-    )
+def format_exit_message(account: SimulationAccount, orders: list[Any] | None = None) -> str:
+    lines = [
+        "【A股周频仿真退出】集合竞价·五强板块",
+        f"仿真账户：#{account.id} {account.name}",
+        f"执行时间：{datetime.now(tz=SHANGHAI).isoformat(timespec='seconds')}",
+        "本周仿真持仓已按周五收盘退出计划清仓。",
+    ]
+    realized = [order for order in (orders or []) if getattr(order, "realized_pnl", 0)]
+    if realized:
+        lines.append("")
+        lines.append("本周退出损益：")
+        total = 0.0
+        for order in realized:
+            amount = float(order.realized_pnl)
+            total += amount
+            name = f"{order.symbol} {order.name}".strip()
+            lines.append(f"{name}｜成交 {float(order.fill_price):.2f}｜{amount:+,.2f}")
+        lines.append(f"合计：{len(realized)} 笔｜{total:+,.2f}")
+    return "\n".join(lines)[:2000]
 
 
 def _next_monday(now: datetime) -> datetime:
@@ -222,7 +240,7 @@ async def run_exit(
             await session.commit()
             await session.refresh(account)
         if notify and (not already_notified or force):
-            await send_wecom(format_exit_message(account))
+            await send_wecom(format_exit_message(account, orders))
             params = dict(account.params or {})
             params["last_wecom_exit_date"] = today
             account.params = params

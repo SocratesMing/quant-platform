@@ -55,7 +55,7 @@ One API 或任意 OpenAI Chat Completions 兼容地址。
 
 - **OpenCode Go**：Base URL 为 `https://opencode.ai/inference/go/openai/v1`，
   支持 Go / Go Plus / Go Teams；模型使用 `kimi-k3`、`deepseek-v4.1-flash` 等 Console ID。
-  请求会自动带稳定的 `x-opencode-session-id` 和平台 User-Agent。
+  请求会自动带稳定的 `x-opencode-session` 和平台 User-Agent。
 - **Ollama**：默认 `http://127.0.0.1:11434/v1`，允许不填写 API Key。
 - **自定义 URL**：可选择「自定义 / OpenAI 兼容」并填写完整根地址；
   本地 `localhost` / `127.0.0.1` 地址在省略协议时自动使用 `http`。

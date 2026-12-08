@@ -13,6 +13,7 @@ import { backtestApi } from '@/api'
 import { useBacktestStore } from '@/stores/backtest'
 import BacktestForm from '@/components/BacktestForm.vue'
 import { dateTime } from '@/utils/format'
+import { registerPageRefresh } from '@/utils/pageRefresh'
 import { registerRefresh } from '@/utils/refreshScheduler'
 import type { BacktestJob, BacktestResult, BacktestRunSummary, MarketKey } from '@/types'
 
@@ -25,7 +26,10 @@ const presetStrategyId = ref<number | null>(null)
 const strategyFilter = ref<number | null>(null)
 const pageSize = ref(20)
 const activePanel = ref<'history' | 'jobs'>('history')
+const sortBy = ref<'created_at' | 'total_return' | 'live_status'>('created_at')
+const sortOrder = ref<'asc' | 'desc'>('desc')
 let stopJobRefresh: (() => void) | null = null
+let releasePageRefresh: (() => void) | null = null
 
 const filters = reactive<{ keyword: string; market: MarketKey | undefined; status: string | undefined }>({
   keyword: '',
@@ -65,6 +69,24 @@ const statusText: Record<string, string> = {
   cancelled: '已取消',
 }
 
+const liveTone: Record<string, 'success' | 'warning' | 'info'> = {
+  live: 'success',
+  published: 'warning',
+  none: 'info',
+}
+
+const liveText: Record<string, string> = {
+  live: '已实盘',
+  published: '已发布',
+  none: '未实盘',
+}
+
+const liveHint: Record<string, string> = {
+  live: '已发布到运行中心，仿真账户运行中',
+  published: '已发布到运行中心，当前已停止',
+  none: '尚未发布到运行中心',
+}
+
 const recentJobs = computed(() => store.jobs.slice(0, 10))
 const runningJobCount = computed(
   () => store.jobs.filter((item) => item.status === 'running').length,
@@ -89,7 +111,26 @@ function load(page = 1) {
     status: filters.status,
     page,
     page_size: pageSize.value,
+    sort_by: sortBy.value,
+    sort_order: sortOrder.value,
   })
+}
+
+function onSortChange({ prop, order }: { prop: string; order: 'ascending' | 'descending' | null }) {
+  if (!order) {
+    sortBy.value = 'created_at'
+    sortOrder.value = 'desc'
+  } else if (prop === 'total_return') {
+    sortBy.value = 'total_return'
+    sortOrder.value = order === 'ascending' ? 'asc' : 'desc'
+  } else if (prop === 'live_status') {
+    sortBy.value = 'live_status'
+    sortOrder.value = order === 'ascending' ? 'asc' : 'desc'
+  } else {
+    sortBy.value = 'created_at'
+    sortOrder.value = order === 'ascending' ? 'asc' : 'desc'
+  }
+  load(1)
 }
 
 function search() {
@@ -170,12 +211,17 @@ onMounted(() => {
   if (typeof keyword === 'string') filters.keyword = keyword
   load(1)
   void store.loadJobs()
+  releasePageRefresh = registerPageRefresh(async () => {
+    load(store.query.page ?? 1)
+    await store.loadJobs()
+  })
   stopJobRefresh = registerRefresh('backtest:jobs', () => store.loadJobs(), {
     intervalMs: 5000,
   })
 })
 
 onUnmounted(() => {
+  releasePageRefresh?.()
   stopJobRefresh?.()
 })
 </script>
@@ -322,6 +368,7 @@ onUnmounted(() => {
         v-loading="store.loadingHistory"
         :data="store.history"
         style="width: 100%"
+        @sort-change="onSortChange"
       >
         <el-table-column prop="run_id" label="ID" width="70" align="right" />
         <el-table-column label="回测名称" min-width="200" show-overflow-tooltip>
@@ -340,7 +387,23 @@ onUnmounted(() => {
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="总收益" width="110" align="right">
+        <el-table-column prop="live_status" label="实盘" width="100" align="center" sortable="custom">
+          <template #default="{ row }">
+            <el-tooltip
+              :content="liveHint[row.live_status ?? 'none'] ?? liveHint.none"
+              placement="top"
+            >
+              <el-tag
+                size="small"
+                :type="liveTone[row.live_status ?? 'none'] ?? 'info'"
+                effect="plain"
+              >
+                {{ liveText[row.live_status ?? 'none'] ?? '未实盘' }}
+              </el-tag>
+            </el-tooltip>
+          </template>
+        </el-table-column>
+        <el-table-column prop="total_return" label="总收益" width="120" align="right" sortable="custom">
           <template #default="{ row }">
             <span :class="row.total_return >= 0 ? 'up' : 'down'">{{ percent(row.total_return) }}</span>
           </template>

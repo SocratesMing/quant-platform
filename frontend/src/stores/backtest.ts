@@ -15,6 +15,8 @@ export interface BacktestListQuery {
   keyword?: string
   page?: number
   page_size?: number
+  sort_by?: 'created_at' | 'total_return' | 'live_status'
+  sort_order?: 'asc' | 'desc'
 }
 
 let historyRequestId = 0

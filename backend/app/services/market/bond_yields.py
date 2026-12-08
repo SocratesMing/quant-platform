@@ -396,7 +396,7 @@ class BondYieldService:
         self,
         region: str,
         tenor: int,
-        limit: int = 250,
+        limit: int = 1000,
     ) -> BondYieldHistory:
         sina_yield_symbol(region, tenor)
         effective_limit = max(30, min(int(limit), 1000))

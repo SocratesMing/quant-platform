@@ -1,8 +1,8 @@
 """受限因子表达式、标准化与信号生成。
 
-因子公式是单表达式，而不是任意 Python 代码。AST 只允许 OHLCV 列、numpy
-函数和白名单内的 pandas Series 方法，既支持滚动均值 / 标准差 / 分位排名等
-常见因子写法，也避免文件、网络、导入和对象属性逃逸。
+因子公式是单表达式，而不是任意 Python 代码。AST 只允许 OHLCV 列、numpy、
+TA-Lib 函数和白名单内的 pandas Series 方法，既支持标准技术指标、滚动均值 /
+标准差 / 分位排名等常见因子写法，也避免文件、网络、导入和对象属性逃逸。
 """
 
 from __future__ import annotations
@@ -15,6 +15,7 @@ from typing import Any, Literal
 
 import numpy as np
 import pandas as pd
+import talib
 
 from app.schemas.factor import FactorPreview, FactorPreviewPoint, FactorStats
 
@@ -31,6 +32,36 @@ NP_FUNCTIONS = {
     "maximum",
     "minimum",
     "nan_to_num",
+}
+TALIB_FUNCTIONS = {
+    "ADOSC",
+    "ADX",
+    "ATR",
+    "BBANDS",
+    "CCI",
+    "DEMA",
+    "EMA",
+    "LINEARREG",
+    "MACD",
+    "MAX",
+    "MFI",
+    "MIN",
+    "MOM",
+    "NATR",
+    "OBV",
+    "ROC",
+    "ROCP",
+    "RSI",
+    "SMA",
+    "STDDEV",
+    "STOCH",
+    "SUM",
+    "TEMA",
+    "TRANGE",
+    "TRIX",
+    "VAR",
+    "WILLR",
+    "WMA",
 }
 SERIES_METHODS = {
     "abs",
@@ -65,6 +96,7 @@ SERIES_METHODS = {
     "shift",
     "std",
     "sum",
+    "to_numpy",
     "where",
 }
 ALLOWED_NODES = (
@@ -132,14 +164,21 @@ def _validate_nodes(tree: ast.AST) -> None:
         if not isinstance(node, ALLOWED_NODES):
             raise FactorError(f"因子表达式不允许语法 {type(node).__name__}")
         if isinstance(node, ast.Name) and (
-            node.id.startswith("_") or node.id not in {*COLUMNS, "np"}
+            node.id.startswith("_") or node.id not in {*COLUMNS, "np", "talib"}
         ):
             raise FactorError(f"未知或不允许的变量：{node.id}")
-        if isinstance(node, ast.Attribute) and (
-            node.attr.startswith("_")
-            or (node.attr not in SERIES_METHODS and node.attr not in NP_FUNCTIONS)
-        ):
-            raise FactorError(f"不允许访问属性 / 方法：{node.attr}")
+        if isinstance(node, ast.Attribute):
+            if node.attr.startswith("_"):
+                raise FactorError(f"不允许访问属性 / 方法：{node.attr}")
+            owner = node.value.id if isinstance(node.value, ast.Name) else ""
+            if owner == "talib":
+                allowed = node.attr in TALIB_FUNCTIONS
+            elif owner == "np":
+                allowed = node.attr in NP_FUNCTIONS
+            else:
+                allowed = node.attr in SERIES_METHODS
+            if not allowed:
+                raise FactorError(f"不允许访问属性 / 方法：{node.attr}")
         if isinstance(node, ast.keyword) and (node.arg or "").startswith("_"):
             raise FactorError("因子表达式不允许传入下划线开头的参数")
         if (
@@ -176,6 +215,7 @@ def evaluate_expression(frame: pd.DataFrame, expression: str) -> pd.Series:
     context: dict[str, Any] = {
         "__builtins__": {},
         "np": np,
+        "talib": talib,
         **{
             name: pd.to_numeric(frame[name], errors="coerce")
             if name in frame.columns

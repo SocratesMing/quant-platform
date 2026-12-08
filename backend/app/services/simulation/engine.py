@@ -27,10 +27,16 @@ from app.schemas.market import MarketKey, Period
 from app.schemas.simulation import SimulationExecutionConfig
 from app.services.backtest.instruments import InstrumentSpec, resolve_instrument
 from app.services.backtest.loader import load_bars, load_portfolio_frames
-from app.services.market.auction import AuctionSnapshot, AuctionSnapshotError, auction_service
+from app.services.market.auction import (
+    AuctionSnapshot,
+    AuctionSnapshotError,
+    auction_service,
+    supports_auction,
+)
 from app.services.market.catalog import find_symbol
 from app.services.market.service import market_service
 from app.services.market.symbols import symbol_cache
+from app.services.simulation.signal_details import build_detail
 from app.services.simulation.signal_push import derive_action, sign, summarize_actions
 from app.services.strategy.runtime import StrategyError, StrategyNamespace, strategy_runtime
 
@@ -230,7 +236,7 @@ class SimulationEngine:
         symbol = next((item for item in symbols if item), account.symbol)
         if not symbol:
             return ""
-        if market is MarketKey.A_SHARE:
+        if market is MarketKey.A_SHARE and supports_auction(symbol):
             try:
                 snapshots = await auction_service.fetch([symbol], stage="final")
             except AuctionSnapshotError as exc:
@@ -250,25 +256,21 @@ class SimulationEngine:
         return response.bars[-1].time if response.bars else ""
 
     async def refresh_market_data(self, account: SimulationAccount) -> int:
-        """失效本账户相关行情缓存，确保本轮读到上游最新数据。
+        """失效本账户的快照缓存，确保本轮读到最新报价。
 
-        行情中心默认带 TTL（K 线 60 秒、快照 3 秒），仅靠定时唤醒可能命中
-        旧缓存而跳过重算。这里按标签精确清理，不影响其它账户的缓存。
+        只清 ``quote:`` 标签，**不清 ``dataset:``（K 线）缓存**：K 线页与仿真评估
+        共用同一组 dataset 标签，而仿真每 15 秒一轮、每轮都清，会让页面每次都是
+        冷缓存、回源几秒。日线在一个轮询周期内不会变化，60 秒 TTL 足够。
         """
         execution = _execution(account)
         market = MarketKey(account.market)
-        period = Period(account.period)
-        adjust = _adjust(market)
         symbols = [account.symbol, *execution.symbols]
         if market is MarketKey.A_SHARE:
             symbols.append("000300")
         tags: set[str] = set()
         for symbol in dict.fromkeys(item for item in symbols if item):
-            tags.add(f"dataset:{market.value}:{symbol}:{period.value}:{adjust}")
             tags.add(f"quote:{market.value}:{symbol}")
             if market is MarketKey.A_SHARE:
-                # 组合策略与基准固定使用 A 股日线前复权。
-                tags.add(f"dataset:a_share:{symbol}:1d:qfq")
                 tags.add(f"quote:a_share:{symbol}")
         return cache.invalidate_tags(tags)
 
@@ -290,11 +292,29 @@ class SimulationEngine:
                 raise SimulationExecutionError("组合策略没有候选池 symbols / universe")
             auctions: dict[str, AuctionSnapshot] = {}
             if market is MarketKey.A_SHARE:
-                try:
-                    auctions = await auction_service.fetch(symbols, stage="final")
-                except AuctionSnapshotError as exc:
-                    raise SimulationExecutionError(str(exc)) from exc
-                symbols = [symbol for symbol in symbols if symbol in auctions]
+                auction_symbols = [
+                    symbol for symbol in symbols if supports_auction(symbol)
+                ]
+                if auction_symbols:
+                    try:
+                        auctions = await auction_service.fetch(
+                            auction_symbols, stage="final"
+                        )
+                    except AuctionSnapshotError as exc:
+                        raise SimulationExecutionError(str(exc)) from exc
+                    missing = [
+                        symbol for symbol in auction_symbols if symbol not in auctions
+                    ]
+                    if missing:
+                        raise SimulationExecutionError(
+                            "Fuyao 集合竞价快照缺少仿真标的：" + ", ".join(missing)
+                        )
+                # ETF / 基金没有竞价快照，保留其行情帧继续参与组合计算。
+                symbols = [
+                    symbol
+                    for symbol in symbols
+                    if symbol in auctions or not supports_auction(symbol)
+                ]
                 if not symbols:
                     raise SimulationExecutionError(
                         "Fuyao 集合竞价快照没有返回任何候选标的"
@@ -307,9 +327,13 @@ class SimulationEngine:
             )
             if auctions:
                 frames = {
-                    symbol: _with_auction_bar(frame, auctions[symbol])
+                    symbol: (
+                        _with_auction_bar(frame, auctions[symbol])
+                        if symbol in auctions
+                        else frame
+                    )
                     for symbol, frame in frames.items()
-                    if symbol in auctions
+                    if symbol in auctions or not supports_auction(symbol)
                 }
                 signal_snapshot = max(auctions.values(), key=lambda item: item.timestamp_ms)
                 market_frame = _with_neutral_market_date(market_frame, signal_snapshot)
@@ -332,10 +356,17 @@ class SimulationEngine:
             }
             if auctions:
                 prices = {
-                    symbol: auction.auction_price
-                    for symbol, auction in auctions.items()
-                    if symbol in targets
+                    symbol: float(frames[symbol]["close"].iloc[-1])
+                    for symbol in targets
+                    if symbol in frames and symbol not in auctions
                 }
+                prices.update(
+                    {
+                        symbol: auction.auction_price
+                        for symbol, auction in auctions.items()
+                        if symbol in targets
+                    }
+                )
                 signal_time = _auction_signal_time(signal_snapshot)
                 auction_source = "auction:fuyao:final"
             else:
@@ -369,7 +400,7 @@ class SimulationEngine:
             adjust=_adjust(market),
         )
         snapshot: AuctionSnapshot | None = None
-        if market is MarketKey.A_SHARE:
+        if market is MarketKey.A_SHARE and supports_auction(account.symbol):
             try:
                 snapshots = await auction_service.fetch([account.symbol], stage="final")
             except AuctionSnapshotError as exc:
@@ -600,21 +631,39 @@ class SimulationEngine:
         )
         auction_payload = dict(plan.auction)
         if market is MarketKey.A_SHARE:
-            try:
-                auctions = await auction_service.fetch(all_symbols, stage="final")
-            except AuctionSnapshotError as exc:
-                raise SimulationExecutionError(str(exc)) from exc
-            missing = [symbol for symbol in all_symbols if symbol not in auctions]
-            if missing:
-                raise SimulationExecutionError(
-                    "Fuyao 集合竞价快照缺少仿真标的：" + ", ".join(missing)
+            auction_symbols = [
+                symbol for symbol in all_symbols if supports_auction(symbol)
+            ]
+            quote_symbols = [
+                symbol for symbol in all_symbols if not supports_auction(symbol)
+            ]
+            prices: dict[str, float] = {}
+            if auction_symbols:
+                try:
+                    auctions = await auction_service.fetch(
+                        auction_symbols, stage="final"
+                    )
+                except AuctionSnapshotError as exc:
+                    raise SimulationExecutionError(str(exc)) from exc
+                missing = [
+                    symbol for symbol in auction_symbols if symbol not in auctions
+                ]
+                if missing:
+                    raise SimulationExecutionError(
+                        "Fuyao 集合竞价快照缺少仿真标的：" + ", ".join(missing)
+                    )
+                prices.update(
+                    {
+                        symbol: auctions[symbol].auction_price
+                        for symbol in auction_symbols
+                    }
                 )
-            prices = {
-                symbol: auctions[symbol].auction_price for symbol in all_symbols
-            }
-            auction_payload.update(
-                {symbol: auctions[symbol].to_dict() for symbol in all_symbols}
-            )
+                auction_payload.update(
+                    {symbol: auctions[symbol].to_dict() for symbol in auction_symbols}
+                )
+            if quote_symbols:
+                # 竞价快照只覆盖股票；ETF / 基金按最新行情价撮合，避免整户失败。
+                prices.update(await self._quotes(account, quote_symbols, plan.prices))
         else:
             prices = await self._quotes(account, all_symbols, plan.prices)
         positions, _ = await self._mark_positions(session, account, prices)
@@ -679,6 +728,19 @@ class SimulationEngine:
                 continue
             deltas.append((symbol, delta))
         deltas.sort(key=lambda item: 0 if item[1] < 0 else 1)
+
+        # 平仓信号明细：在撮合前快照持仓成本/建仓时间，成交后补充实际已实现损益。
+        pre_trade: dict[str, dict[str, Any]] = {}
+        for symbol, position in by_symbol.items():
+            ref_price = float(prices.get(symbol) or plan.prices.get(symbol) or 0.0) or 1.0
+            pre_trade[symbol] = {
+                "name": position.name or display_names.get(symbol, ""),
+                "quantity": float(position.quantity),
+                "avg_price": float(position.avg_price),
+                "opened_at": position.opened_at,
+                "multiplier": _instrument(account, symbol, execution, ref_price).multiplier,
+            }
+        signal_details: dict[str, dict[str, Any]] = {}
 
         created: list[SimulationOrder] = []
         for symbol, delta in deltas:
@@ -757,6 +819,25 @@ class SimulationEngine:
                 by_symbol[symbol] = position
             else:
                 by_symbol.pop(symbol, None)
+            if delta < 0 and symbol in pre_trade:
+                snapshot = pre_trade[symbol]
+                closed_qty = min(abs(delta), abs(snapshot["quantity"]))
+                detail = build_detail(
+                    symbol=symbol,
+                    name=snapshot["name"],
+                    quantity=snapshot["quantity"],
+                    avg_price=snapshot["avg_price"],
+                    price=fill,
+                    multiplier=snapshot["multiplier"],
+                    opened_at=snapshot["opened_at"],
+                    action="close" if position is None else "reduce",
+                    source="realized",
+                )
+                cost_value = abs(closed_qty * snapshot["avg_price"] * snapshot["multiplier"])
+                detail["closed_quantity"] = round(closed_qty, 6)
+                detail["pnl"] = round(realized_delta, 2)
+                detail["pnl_pct"] = round(realized_delta / cost_value, 6) if cost_value > 0 else None
+                signal_details[symbol] = detail
             order = SimulationOrder(
                 simulation_id=account.id,
                 order_ref=f"SIM-{uuid.uuid4().hex[:16].upper()}",
@@ -804,6 +885,7 @@ class SimulationEngine:
             plan,
             order_count=len(created),
             auction=auction_payload,
+            details=signal_details,
         )
         account.last_targets = {key: round(float(value), 6) for key, value in plan.targets.items()}
         account.last_signal_time = plan.signal_time
@@ -846,6 +928,19 @@ class SimulationEngine:
             for key in keys
         )
 
+    @staticmethod
+    def _plan_actions(prior: dict[str, float], targets: dict[str, float]) -> dict[str, str]:
+        """只比较「有持仓或新目标非零」的标的，避免候选池里的 0 目标淹没动作。
+
+        典型场景：周五清仓计划 ``targets={}``，但账户仍持有 5 只股票；
+        旧实现只遍历 ``targets``（空字典），动作会被误判为「空仓」。"""
+        focus = {symbol for symbol, value in prior.items() if abs(float(value)) > 1e-9}
+        focus |= {symbol for symbol, value in targets.items() if abs(float(value)) > 1e-9}
+        return {
+            symbol: derive_action(sign(prior.get(symbol, 0)), sign(targets.get(symbol, 0)))
+            for symbol in focus
+        }
+
     async def _record_signal(
         self,
         session: AsyncSession,
@@ -854,6 +949,7 @@ class SimulationEngine:
         *,
         order_count: int,
         auction: dict[str, Any] | None = None,
+        details: dict[str, Any] | None = None,
     ) -> None:
         signal_time = plan.signal_time or plan.market_time
         if not signal_time:
@@ -867,10 +963,7 @@ class SimulationEngine:
         if existing is not None:
             return
         prior = dict(account.last_targets or {})
-        actions = {
-            symbol: derive_action(sign(prior.get(symbol, 0)), sign(target))
-            for symbol, target in plan.targets.items()
-        }
+        actions = self._plan_actions(prior, plan.targets)
         # 组合账户的候选池可能有几百只，未选中的目标都是 0；信号表只保存
         # 真正有目标或刚被调出的标的，避免前端和推送里出现整页 0 目标。
         active_targets = {
@@ -891,6 +984,7 @@ class SimulationEngine:
                 source=plan.source,
                 targets=self._normalized_values(active_targets),
                 prices=self._normalized_values(active_prices),
+                details=dict(details or {}),
                 slot="bar",
                 action=summarize_actions(actions) or ("flat" if not active_targets else ""),
                 changed=self._targets_changed(plan.targets, account.last_targets),

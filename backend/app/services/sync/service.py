@@ -383,6 +383,14 @@ class SyncService:
         for market in markets:
             info = MARKET_INFO.get(market)
             defaults = list(info.default_symbols) if info else []
+            if market is MarketKey.A_SHARE:
+                # 仿真账户常用的 ETF / 指数不在标的目录里，靠 extra 清单补齐本地历史，
+                # 否则每次 K 线缓存过期都要回源，一次要好几秒。
+                defaults.extend(
+                    str(item).strip()
+                    for item in settings.sync_extra_symbols
+                    if str(item).strip()
+                )
             canonical_adjust = default_adjust(market)
             targets: dict[str, list[str]] = {canonical_adjust: list(defaults)}
 

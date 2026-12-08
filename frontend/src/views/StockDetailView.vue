@@ -25,6 +25,7 @@ import StockFundFlowPanel from '@/components/StockFundFlowPanel.vue'
 import StockProfilePanel from '@/components/StockProfilePanel.vue'
 import { blockIssues, compact, dateTime, fmt, pct, tone } from '@/utils/format'
 import { matchesDataset, onDatasetChange } from '@/utils/dataEvents'
+import { registerPageRefresh } from '@/utils/pageRefresh'
 import { readPanelWidth, readWorkspace, writeWorkspace } from '@/utils/workspaceStorage'
 import type {
   AshareStockDetail,
@@ -158,6 +159,7 @@ let unsubscribeRealtime: (() => void) | null = null
 let unsubscribeRealtimeBook: (() => void) | null = null
 let suppressChartWatch = false
 let chartStorageWarningShown = false
+let releasePageRefresh: (() => void) | null = null
 
 function klineCacheKey() {
   return `detail.kline.${market.value}:${symbol.value}:${period.value}:${adjust.value}`
@@ -305,6 +307,10 @@ watch(adjust, () => {
   void loadKline()
 })
 onMounted(() => {
+  releasePageRefresh = registerPageRefresh(async () => {
+    load()
+    await loadStock()
+  })
   hydrateFromCache()
   load()
   void loadStock()
@@ -323,6 +329,7 @@ onMounted(() => {
   })
 })
 onUnmounted(() => {
+  releasePageRefresh?.()
   unsubscribeDataEvents?.()
   unsubscribeRealtime?.()
   unsubscribeRealtimeBook?.()

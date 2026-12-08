@@ -146,5 +146,7 @@ class BacktestRunSummary(BaseModel):
     trade_count: int = 0
     duration_ms: float = 0.0
     created_at: datetime | None = None
+    #: live=运行中心有运行中的仿真账户；published=已发布但当前未运行；none=未发布。
+    live_status: str = "none"
 
     model_config = {"from_attributes": True}

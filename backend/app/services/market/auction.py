@@ -17,6 +17,22 @@ SHANGHAI = ZoneInfo("Asia/Shanghai")
 MAX_BATCH_SIZE = 100
 CACHE_SECONDS = 8.0
 
+# Fuyao 集合竞价快照只覆盖 A 股股票；ETF / LOF / 基金在接口侧返回
+# code=3001 Target not found。这里按代码段区分，基金类改走行情价撮合。
+_FUND_PREFIXES = ("15", "16", "18", "50", "51", "52", "53", "56", "58")
+_A_SHARE_SUFFIXES = (".SH", ".SZ", ".BJ")
+
+
+def supports_auction(symbol: str) -> bool:
+    """该标的能否从 Fuyao 竞价快照取价（股票 True，ETF/基金 False）。"""
+    code = str(symbol or "").strip().upper()
+    for suffix in _A_SHARE_SUFFIXES:
+        if code.endswith(suffix):
+            code = code[: -len(suffix)]
+            break
+    return bool(code) and not code.startswith(_FUND_PREFIXES)
+
+
 
 class AuctionSnapshotError(RuntimeError):
     """Fuyao auction data is unavailable or not ready."""

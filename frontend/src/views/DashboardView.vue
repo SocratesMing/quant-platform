@@ -3,12 +3,15 @@ import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { marketApi } from '@/api'
+import DataFreshness from '@/components/DataFreshness.vue'
 import DataStorePanel from '@/components/DataStorePanel.vue'
 import SyncPanel from '@/components/SyncPanel.vue'
 import { useAppStore } from '@/stores/app'
 import { useRealtimeStore } from '@/stores/realtime'
 import { useWatchlistStore } from '@/stores/watchlist'
 import { MARKET_ORDER, marketPresentation } from '@/utils/markets'
+import { summarizeMarketPulse } from '@/utils/marketPulse'
+import { registerPageRefresh } from '@/utils/pageRefresh'
 import type { MarketKey, QuoteSnapshot } from '@/types'
 
 const router = useRouter()
@@ -21,7 +24,9 @@ const snapshotErrors = ref<Record<string, number>>({})
 const selectedMarket = ref<MarketKey>('a_share')
 const loading = ref(true)
 const addingSymbol = ref('')
+const snapshotUpdatedAt = ref<number | null>(null)
 let realtimeUnsubscribers: Array<() => void> = []
+let releasePageRefresh: (() => void) | null = null
 
 const liveSnapshots = computed(() =>
   Object.fromEntries(
@@ -48,26 +53,11 @@ const activeMarket = computed(() =>
   ?? null,
 )
 
-const activeStats = computed(() => {
-  const quotes = activeMarket.value?.quotes ?? []
-  const up = quotes.filter((quote) => quote.change_pct > 0).length
-  const down = quotes.filter((quote) => quote.change_pct < 0).length
-  const flat = quotes.length - up - down
-  const average = quotes.length
-    ? quotes.reduce((sum, quote) => sum + quote.change_pct, 0) / quotes.length
-    : 0
-  const leader = [...quotes].sort((left, right) => right.change_pct - left.change_pct)[0]
-  const total = quotes.length
-  return {
-    up,
-    down,
-    flat,
-    total,
-    upPct: total ? (up / total) * 100 : 0,
-    downPct: total ? (down / total) * 100 : 0,
-    average,
-    leader,
-  }
+const activeStats = computed(() => summarizeMarketPulse(activeMarket.value?.quotes ?? []))
+const breadthTone = computed(() => {
+  if (activeStats.value.upPct > 50) return 'up'
+  if (activeStats.value.upPct < 50) return 'down'
+  return ''
 })
 
 const quoteCount = computed(() =>
@@ -103,8 +93,9 @@ function syncSubscriptions(): void {
   }
 }
 
-async function loadSnapshots(): Promise<void> {
+async function loadSnapshots(): Promise<boolean> {
   loading.value = true
+  let successfulMarkets = 0
   try {
     await Promise.all(
       MARKET_ORDER.map(async (key) => {
@@ -112,12 +103,12 @@ async function loadSnapshots(): Promise<void> {
           const data = await marketApi.snapshot(key, 5)
           const valid = data.quotes.filter((item) => item.status !== 'error')
           snapshots.value = { ...snapshots.value, [key]: valid }
+          successfulMarkets += 1
           snapshotErrors.value = {
             ...snapshotErrors.value,
             [key]: data.quotes.length - valid.length,
           }
         } catch {
-          snapshots.value = { ...snapshots.value, [key]: [] }
           snapshotErrors.value = { ...snapshotErrors.value, [key]: 5 }
         }
       }),
@@ -125,10 +116,12 @@ async function loadSnapshots(): Promise<void> {
     if (!visibleMarkets.value.some((market) => market.key === selectedMarket.value)) {
       selectedMarket.value = visibleMarkets.value[0]?.key ?? 'a_share'
     }
+    if (successfulMarkets) snapshotUpdatedAt.value = Date.now()
     syncSubscriptions()
   } finally {
     loading.value = false
   }
+  return successfulMarkets > 0
 }
 
 function openMarket(market: MarketKey): void {
@@ -156,11 +149,15 @@ async function quickAdd(market: MarketKey, quote: QuoteSnapshot): Promise<void> 
 }
 
 onMounted(async () => {
+  releasePageRefresh = registerPageRefresh(async () => {
+    if (!(await loadSnapshots())) throw new Error('行情快照刷新失败')
+  })
   await app.bootstrap()
   await loadSnapshots()
 })
 
 onUnmounted(() => {
+  releasePageRefresh?.()
   realtimeUnsubscribers.forEach((unsubscribe) => unsubscribe())
   realtimeUnsubscribers = []
 })
@@ -169,16 +166,16 @@ onUnmounted(() => {
 <template>
   <div class="dashboard page-stack">
     <section class="pulse-board" aria-label="市场脉搏">
-      <div class="pulse-hero" :class="tone(activeStats.average)">
+      <div class="pulse-hero" :class="breadthTone">
         <div class="pulse-head">
-          <span class="pulse-label">市场脉搏</span>
+          <span class="pulse-label">样本上涨占比</span>
           <span class="pulse-market-pill">{{ activeMarket?.presentation.label ?? '市场' }}</span>
         </div>
-        <strong class="pulse-value data-value" :class="tone(activeStats.average)">
-          {{ pct(activeStats.average) }}
+        <strong class="pulse-value data-value" :class="breadthTone">
+          {{ activeStats.total ? `${activeStats.upPct.toFixed(0)}%` : '--' }}
         </strong>
         <span class="pulse-context">
-          默认样本平均涨跌幅 · {{ activeStats.total }} 标的
+          {{ activeStats.total }} 个默认样本 · 平均涨跌幅 {{ pct(activeStats.average) }}
         </span>
         <div v-if="activeStats.total" class="pulse-breadth-bar" aria-hidden="true">
           <i class="seg-up" :style="{ width: `${activeStats.upPct}%` }" />
@@ -229,10 +226,22 @@ onUnmounted(() => {
             <div>
               <div class="terminal-panel__title">
                 {{ activeMarket?.presentation.label ?? '市场' }}行情
-                <span class="status-dot success" />
+                <span
+                  class="status-dot"
+                  :class="
+                    app.offline || activeMarket?.failed || !activeMarket?.quotes.length
+                      ? 'warning'
+                      : 'success'
+                  "
+                />
               </div>
               <div class="terminal-panel__meta">
                 {{ quoteCount }} 个快照 · 点击标的进入图表
+                <DataFreshness
+                  :updated-at="snapshotUpdatedAt"
+                  :loading="loading"
+                  :stale="Boolean(activeMarket?.failed)"
+                />
               </div>
             </div>
             <div class="quote-actions">

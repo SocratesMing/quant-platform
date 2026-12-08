@@ -13,6 +13,7 @@ import IndexConstituentsPanel from '@/components/IndexConstituentsPanel.vue'
 import KLineChart from '@/components/KLineChart.vue'
 import MetricCard from '@/components/MetricCard.vue'
 import { blockIssues, barTime, compact, dateTime, fmt, money, pct, tone } from '@/utils/format'
+import { registerPageRefresh } from '@/utils/pageRefresh'
 import type { AshareIndexConstituents, AshareIndexDetail } from '@/types'
 
 const route = useRoute()
@@ -25,6 +26,7 @@ const consLoading = ref(false)
 const loadError = ref('')
 let detailRequestId = 0
 let constituentsRequestId = 0
+let releasePageRefresh: (() => void) | null = null
 
 const quote = computed(() => data.value?.quote ?? null)
 const bars = computed(() => data.value?.bars ?? [])
@@ -79,8 +81,12 @@ function toMarkets() {
 }
 
 watch(code, () => reload())
-onMounted(reload)
+onMounted(() => {
+  releasePageRefresh = registerPageRefresh(reload)
+  reload()
+})
 onUnmounted(() => {
+  releasePageRefresh?.()
   detailRequestId += 1
   constituentsRequestId += 1
 })

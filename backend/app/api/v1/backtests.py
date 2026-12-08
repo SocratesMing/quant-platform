@@ -13,7 +13,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import db_session, http_error
-from app.db.models import BacktestRun
+from app.db.models import BacktestRun, SimulationAccount
 from app.schemas.backtest import BacktestRequest, BacktestResult, BacktestRunSummary
 from app.schemas.common import Page
 from app.schemas.market import MarketKey, Period
@@ -95,6 +95,9 @@ async def cancel_backtest_job(job_id: str) -> dict[str, object]:
     return job
 
 
+LIVE_STATUS_RANK = {"none": 0, "published": 1, "live": 2}
+
+
 @router.get("", response_model=Page[BacktestRunSummary], summary="回测历史")
 async def list_backtests(
     strategy_id: int | None = None,
@@ -102,12 +105,16 @@ async def list_backtests(
     market: MarketKey | None = None,
     status_filter: str | None = Query(None, alias="status"),
     keyword: str | None = Query(None, description="按标的代码 / 名称模糊搜索"),
+    sort_by: str = Query(
+        "created_at",
+        pattern="^(created_at|total_return|live_status)$",
+        description="排序字段：created_at / total_return / live_status",
+    ),
+    sort_order: str = Query("desc", pattern="^(asc|desc)$"),
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=200),
     session: AsyncSession = Depends(db_session),
 ) -> Page[BacktestRunSummary]:
-    stmt = select(BacktestRun)
-    count_stmt = select(func.count(BacktestRun.id))
     conditions = []
     if strategy_id is not None:
         conditions.append(BacktestRun.strategy_id == strategy_id)
@@ -120,22 +127,72 @@ async def list_backtests(
     if keyword and keyword.strip():
         like = f"%{keyword.strip()}%"
         conditions.append(or_(BacktestRun.symbol.like(like), BacktestRun.name.like(like)))
-    for condition in conditions:
-        stmt = stmt.where(condition)
-        count_stmt = count_stmt.where(condition)
 
+    count_stmt = select(func.count(BacktestRun.id))
+    for condition in conditions:
+        count_stmt = count_stmt.where(condition)
     total = int((await session.execute(count_stmt)).scalar_one() or 0)
-    rows = list(
-        (
-            await session.execute(
-                stmt.order_by(BacktestRun.created_at.desc())
-                .offset((page - 1) * page_size)
-                .limit(page_size)
-            )
-        )
-        .scalars()
-        .all()
+
+    # 只取列表展示需要的列，避免把 equity_curve / trades 等大 JSON 拉进内存。
+    summary_columns = (
+        BacktestRun.id,
+        BacktestRun.name,
+        BacktestRun.strategy_id,
+        BacktestRun.factor_id,
+        BacktestRun.strategy_version_no,
+        BacktestRun.engine,
+        BacktestRun.market,
+        BacktestRun.symbol,
+        BacktestRun.period,
+        BacktestRun.status,
+        BacktestRun.metrics,
+        BacktestRun.duration_ms,
+        BacktestRun.created_at,
     )
+    rows = list(
+        (await session.execute(select(*summary_columns).where(*conditions))).all()
+    )
+    run_ids = [int(row.id) for row in rows]
+    strategy_ids = sorted({int(row.strategy_id) for row in rows if row.strategy_id})
+    by_run: dict[int, list[str]] = {}
+    by_strategy: dict[int, list[str]] = {}
+    if run_ids or strategy_ids:
+        links = []
+        if run_ids:
+            links.append(SimulationAccount.backtest_run_id.in_(run_ids))
+        if strategy_ids:
+            links.append(SimulationAccount.strategy_id.in_(strategy_ids))
+        sim_rows = (
+            await session.execute(
+                select(
+                    SimulationAccount.backtest_run_id,
+                    SimulationAccount.strategy_id,
+                    SimulationAccount.status,
+                ).where(
+                    SimulationAccount.status != "superseded",
+                    or_(*links),
+                )
+            )
+        ).all()
+        for item in sim_rows:
+            if item.backtest_run_id is not None:
+                by_run.setdefault(int(item.backtest_run_id), []).append(item.status)
+            if item.strategy_id is not None:
+                by_strategy.setdefault(int(item.strategy_id), []).append(item.status)
+
+    def live_status(row) -> str:
+        statuses = by_run.get(int(row.id), [])
+        if not statuses and row.strategy_id is not None:
+            statuses = by_strategy.get(int(row.strategy_id), [])
+        if "running" in statuses:
+            return "live"
+        if statuses:
+            return "published"
+        return "none"
+
+    def created_ts(row) -> float:
+        return row.created_at.timestamp() if row.created_at else 0.0
+
     items = [
         BacktestRunSummary(
             run_id=row.id,
@@ -154,10 +211,28 @@ async def list_backtests(
             trade_count=int((row.metrics or {}).get("trade_count", 0) or 0),
             duration_ms=row.duration_ms,
             created_at=row.created_at,
+            live_status=live_status(row),
         )
         for row in rows
     ]
-    return Page[BacktestRunSummary](total=total, page=page, page_size=page_size, items=items)
+
+    def sort_key(item: BacktestRunSummary) -> tuple[float, float]:
+        if sort_by == "total_return":
+            primary = item.total_return
+        elif sort_by == "live_status":
+            primary = float(LIVE_STATUS_RANK.get(item.live_status, 0))
+        else:
+            primary = item.created_at.timestamp() if item.created_at else 0.0
+        return (primary, item.created_at.timestamp() if item.created_at else 0.0)
+
+    items.sort(key=sort_key, reverse=sort_order == "desc")
+    start = (page - 1) * page_size
+    return Page[BacktestRunSummary](
+        total=total,
+        page=page,
+        page_size=page_size,
+        items=items[start : start + page_size],
+    )
 
 
 @router.post(
