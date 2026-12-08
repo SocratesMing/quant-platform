@@ -26,6 +26,7 @@ from app.main import app
 from app.schemas.market import MarketKey
 from app.schemas.simulation import SimulationExecutionConfig
 from app.services.market.auction import AuctionSnapshot, auction_service
+from app.services.market.symbols import symbol_cache
 from app.services.simulation import simulation_service
 from app.services.simulation.engine import TargetPlan, simulation_engine
 from app.services.simulation.signal_push import (
@@ -52,6 +53,23 @@ async def _database(monkeypatch: pytest.MonkeyPatch) -> None:
     await init_db()
     # 单元测试不参与真实信号的定时推送，避免污染 data/signal_outbox。
     monkeypatch.setattr(settings, "simulation_signal_push_enabled", False)
+
+
+@pytest.fixture(autouse=True)
+def _fixed_symbol_names(monkeypatch: pytest.MonkeyPatch) -> None:
+    """标的名称来自本地 akshare 缓存，CI 没有缓存时会回落到目录名。
+
+    信号文案测试只关心名称能稳定出现在消息里，因此固定 M0 的用户口径名称，
+    避免本机缓存（豆粕连续）与内置目录（豆粕主连）造成环境差异。
+    """
+    names = {"M0": "豆粕连续"}
+    monkeypatch.setattr(
+        symbol_cache,
+        "name_map",
+        lambda market, symbols: {
+            str(symbol): names.get(str(symbol), str(symbol)) for symbol in symbols
+        },
+    )
 
 
 @pytest.fixture(autouse=True)
